@@ -1,0 +1,323 @@
+{
+  "protocol": "onyx.dit-execution-evidence.v1",
+  "date": "2026-11-29",
+  "machine": {
+    "chip": "Apple M5 Max",
+    "unified_memory_gib": 36,
+    "os": "27.2.1"
+  },
+  "case": "teapot-1024.json",
+  "profile": "max-quality",
+  "weight_policy": "prefetch",
+  "modulation_cache": "warm",
+  "pack_semantic_digest": "022bcc74ac63f481b951e958626eaa1bf4b14e6d709712f1e0155112ccdd67bf",
+  "base_commit": "6126bf6b206b84eb8c2b6a8ed5acd70f7ba04350",
+  "candidate_source": "506fe9d",
+  "binary_sha256": {
+    "base": "a9c914674748aa3c3ecf1fa808e31bbe7b5518e10f4049473ae24e2d5f33293a",
+    "candidate": "9d3ed617090002555b806b0300b4db24e313bc559e718194a66357b0ea428de4"
+  },
+  "direct_latent_sha256": {
+    "base": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+    "candidate": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03"
+  },
+  "ctest": {
+    "passed": 25,
+    "failed": 0
+  },
+  "pytest": {
+    "passed": 80,
+    "failed": 0
+  },
+  "candidate_execution_example": {
+    "norm_mode": "gathered",
+    "gate_mode": "gathered",
+    "weight_policy": "prefetch",
+    "weight_read_bytes": "59514797120",
+    "prefetch_wait_ns": "443219",
+    "modulation_cache_status": "hit",
+    "q4_dispatches": {
+      "q4.mpsgraph.f32": "1208"
+    },
+    "graph_instances": "32",
+    "graph_cache_hits": "3364"
+  },
+  "method": "Release builds, same launcher and model pack, one warmup per arm, then three planned ABBA blocks per attempt.",
+  "decision": "inconclusive for timing; bitwise correctness confirmed",
+  "attempts": [
+    {
+      "timing_valid": false,
+      "summary": {
+        "base": {
+          "median_seconds": 17.799382895999997,
+          "block_medians_seconds": [
+            17.7617679165,
+            17.785891020999998,
+            23.863490499999997
+          ],
+          "block_drift_fraction": 0.34306533062052547,
+          "max_swap_delta_bytes": 0
+        },
+        "candidate": {
+          "median_seconds": 17.839188833999998,
+          "block_medians_seconds": [
+            17.717276917,
+            17.839188833999998,
+            18.0142425625
+          ],
+          "block_drift_fraction": 0.016646813275164755,
+          "max_swap_delta_bytes": 0
+        }
+      },
+      "samples": [
+        {
+          "block": 1,
+          "arm": "base",
+          "seconds": 17.722369833,
+          "dit_seconds": 13.899009583,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "1aa2d9f4-6f09-4987-9097-f2e78e3af0ba",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1935425536,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "candidate",
+          "seconds": 17.746102917,
+          "dit_seconds": 13.891705333,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "3b30f765-fb97-4961-843a-6da590fab7e5",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1938472960,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "candidate",
+          "seconds": 17.688450917,
+          "dit_seconds": 13.807746416,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "ec240fa2-7f52-490c-a9e5-36eeed46a443",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1938735104,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "base",
+          "seconds": 17.801166,
+          "dit_seconds": 13.915223792,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "6b6b2a4d-1fb2-478b-aa21-27118e805a69",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1938898944,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "base",
+          "seconds": 17.797599792,
+          "dit_seconds": 13.943988292,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "e4a4c3ca-520b-446a-858c-9bc9b40e8f52",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1938817024,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "candidate",
+          "seconds": 17.796153209,
+          "dit_seconds": 13.960676334,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "60e6763b-0a88-4a21-b1a1-afcc8e69f409",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938522112,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "candidate",
+          "seconds": 17.882224459,
+          "dit_seconds": 13.978978458,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "4f74759e-9dcc-4112-bcdb-ee9687a9264c",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938833408,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "base",
+          "seconds": 17.77418225,
+          "dit_seconds": 13.946509541,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "aaf7e62e-aa92-4974-89cf-a45ab6d11adf",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1935278080,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 3,
+          "arm": "base",
+          "seconds": 29.845711625,
+          "dit_seconds": 25.155470625,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "fbf2857b-5dc5-4c34-a706-c2b97b239a45",
+          "foreign_process_count": 4,
+          "sampled_peak_process_tree_rss_bytes": 1934426112,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 3,
+          "arm": "candidate",
+          "seconds": 18.083444583,
+          "dit_seconds": 14.146648125,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "103e7528-a74d-4924-9936-dff55933239d",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938636800,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 3,
+          "arm": "candidate",
+          "seconds": 17.945040542,
+          "dit_seconds": 14.049102875,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "c8e872a7-615c-4585-b898-70e8322a452b",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938587648,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 3,
+          "arm": "base",
+          "seconds": 17.881269375,
+          "dit_seconds": 14.0567135,
+          "swap_delta_bytes": 0,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "run_record_id": "95d3edd7-c249-4f89-b9e8-19a46c61925a",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1939095552,
+          "sampled_peak_process_tree_footprint_bytes": null
+        }
+      ],
+      "invalid_reason": "Foreign native activity and incumbent ABBA block drift greater than 5%."
+    },
+    {
+      "timing_valid": false,
+      "invalid_reason": "Retry stopped after two blocks when competing native GPU work inflated an incumbent sample.",
+      "samples": [
+        {
+          "block": 1,
+          "arm": "base",
+          "seconds": 17.469007166,
+          "dit_seconds": 13.432308417,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "dd9ad775-2ef1-4e0d-9159-2da4bb3c4e60",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 2033876992,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "candidate",
+          "seconds": 18.971828125,
+          "dit_seconds": 14.4105815,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "895da0a9-19bd-48c0-bf70-9e4bedd1aa2c",
+          "foreign_process_count": 0,
+          "sampled_peak_process_tree_rss_bytes": 1757069312,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "candidate",
+          "seconds": 17.563813708,
+          "dit_seconds": 13.761723708,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "2e44cb2e-b8d6-4ea0-8ec4-f1e9abc2f976",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938194432,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 1,
+          "arm": "base",
+          "seconds": 17.498010291,
+          "dit_seconds": 13.7308585,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "0d822e6b-e358-4b6b-8e2c-964328637ac2",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938751488,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "base",
+          "seconds": 17.373319333,
+          "dit_seconds": 13.594093583,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "6f94eada-4bf9-4d76-8ea7-762d82f57125",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938718720,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "candidate",
+          "seconds": 17.950742084,
+          "dit_seconds": 14.193997416,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "c7dfb4d4-cb97-4b1c-bacb-f2a65c79b093",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1938391040,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "candidate",
+          "seconds": 18.327523833,
+          "dit_seconds": 14.557906792,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "af4bc435-c754-40f9-9943-46f07e849e33",
+          "foreign_process_count": 1,
+          "sampled_peak_process_tree_rss_bytes": 1886633984,
+          "sampled_peak_process_tree_footprint_bytes": null
+        },
+        {
+          "block": 2,
+          "arm": "base",
+          "seconds": 97.857363208,
+          "dit_seconds": 91.364436167,
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+          "swap_delta_bytes": 0,
+          "run_record_id": "ef2b91cd-b287-4618-892c-f8fd4ffa5cf0",
+          "foreign_process_count": 3,
+          "sampled_peak_process_tree_rss_bytes": 2033975296,
+          "sampled_peak_process_tree_footprint_bytes": null
+        }
+      ]
+    }
+  ]
+}

@@ -16,3 +16,11 @@
 [Diffusers group offloading](https://huggingface.co/docs/diffusers/optimization/memory#group-offloading) overlaps loading groups of diffusion layers with GPU work. Onyx already overlaps the next local packed-weight read with the current block on unified memory. Measure foreground read delay and the whole-system footprint before adding a second residency policy.
 
 [DeepCache](https://arxiv.org/abs/2312.00858) reuses features across denoising steps. It changes the computed path and requires its own quality contract on the six-step H3 recipe. Packed-weight scheduling here requires byte-identical outputs. The two approaches therefore have independent acceptance criteria.
+
+## Episode 1 (2026-11-29)
+
+**Functional checks passed. Timing acceptance is inconclusive.** Both Release builds ran on the M5 Max with the same 1024² H3 W4 request. The direct DiT latent matched byte for byte, and all 22 completed generations, including warmups, matched the incumbent PNG hash. CTest passed 25 tests including the MLX and NAX probes. Pytest passed all 80 tests and the v1 schema comparison found only additive changes.
+
+The first ABBA attempt met the output check, but foreign native activity and 34.3% incumbent drift invalidated its timing. The second attempt was stopped after two blocks when another native run overlapped and the incumbent sample rose to 97.86 s. This host reported sampled process-tree RSS, with physical footprint unavailable through the replay sampler. No sample added swap. The evidence records both attempts and the runtime-reported variants. [Validation samples](../benchmarks/results/m5-max-36gb-dit-execution-evidence-v1.json)
+
+The M5 Max weight-policy decision remains the measured default prefetch policy from PR #17. Before promoting another weight-policy candidate, profile foreground waits on its target hardware and evaluate against that target's incumbent.
