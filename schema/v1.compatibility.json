@@ -2112,6 +2112,12 @@
         "type": 12,
         "type_name": ""
       },
+      "native_binary_sha256": {
+        "label": 1,
+        "number": 9,
+        "type": 12,
+        "type_name": ""
+      },
       "runtime_version": {
         "label": 1,
         "number": 3,
@@ -2134,6 +2140,88 @@
         "label": 1,
         "number": 8,
         "type": 12,
+        "type_name": ""
+      }
+    },
+    "onyx.trace.v1.DiTExecution": {
+      "gate_mode": {
+        "label": 1,
+        "number": 2,
+        "type": 9,
+        "type_name": ""
+      },
+      "graph_cache_hits": {
+        "label": 1,
+        "number": 11,
+        "type": 4,
+        "type_name": ""
+      },
+      "graph_instances": {
+        "label": 1,
+        "number": 10,
+        "type": 4,
+        "type_name": ""
+      },
+      "lazy_modulation": {
+        "label": 1,
+        "number": 8,
+        "type": 8,
+        "type_name": ""
+      },
+      "modulation_cache_status": {
+        "label": 1,
+        "number": 7,
+        "type": 9,
+        "type_name": ""
+      },
+      "norm_mode": {
+        "label": 1,
+        "number": 1,
+        "type": 9,
+        "type_name": ""
+      },
+      "prefetch_wait_ns": {
+        "label": 1,
+        "number": 6,
+        "type": 4,
+        "type_name": ""
+      },
+      "q4_dispatches": {
+        "label": 3,
+        "number": 9,
+        "type": 11,
+        "type_name": ".onyx.trace.v1.DiTExecution.Q4DispatchesEntry"
+      },
+      "weight_cache_budget_bytes": {
+        "label": 1,
+        "number": 4,
+        "type": 4,
+        "type_name": ""
+      },
+      "weight_policy": {
+        "label": 1,
+        "number": 3,
+        "type": 9,
+        "type_name": ""
+      },
+      "weight_read_bytes": {
+        "label": 1,
+        "number": 5,
+        "type": 4,
+        "type_name": ""
+      }
+    },
+    "onyx.trace.v1.DiTExecution.Q4DispatchesEntry": {
+      "key": {
+        "label": 1,
+        "number": 1,
+        "type": 9,
+        "type_name": ""
+      },
+      "value": {
+        "label": 1,
+        "number": 2,
+        "type": 4,
         "type_name": ""
       }
     },
@@ -2316,6 +2404,12 @@
       }
     },
     "onyx.trace.v1.StageTiming": {
+      "dit_execution": {
+        "label": 1,
+        "number": 6,
+        "type": 11,
+        "type_name": ".onyx.trace.v1.DiTExecution"
+      },
       "encode_time_ns": {
         "label": 1,
         "number": 2,

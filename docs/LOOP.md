@@ -37,6 +37,8 @@ A bitwise result is scoped to its build, device, and plan. Numerical equivalence
 - Retain every RunRecord and report medians, tails, and dispersion. Measure cold startup, warm latency, sustained load, and first-time compilation separately.
 - Use wall time and stage times for fixed-size H3 images. Enforce peak memory and swap constraints. Mark noisy results inconclusive or use additional measurements allowed by the case.
 
+For a DiT weight-policy comparison, use the current prefetch default as the baseline on the same device and pin the modulation cache state. Check the observed DiT execution in each record before comparing samples. Measure foreground wait separately from background reads, and keep both timings and working-set evidence. Require bitwise output, a bounded budget, and a reproducible end-to-end or footprint benefit for promotion. Candidate records without an explicit decision are inconclusive. [Contract and M5 Max comparison](../kernel-agent/contract-dit-execution-evidence.md)
+
 ## 5. Registration and rollback
 
 An accepted candidate passes applicable L0–L3 gates, respects regression and memory bounds, and shows a reproducible improvement above observed noise. A refactor may have a declared performance-neutral gate. Rebuild from pinned artifacts and a clean checkout, attach complete RunRecords, and retain the previous plan or kernel identity for rollback. External and internal candidates use the same process.

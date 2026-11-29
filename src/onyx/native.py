@@ -15,6 +15,7 @@ import numpy as np
 from safetensors.numpy import save_file
 from tokenizers import Tokenizer
 
+from onyx.artifacts import sha256_file
 from onyx.profiles import ProfileError, dit_cache_bytes, load_registry, registry_digest, resolve_profile, stage_weights
 
 
@@ -109,6 +110,7 @@ def main(argv=None):
     binary = args.native_bin.resolve()
     if not binary.is_file():
         raise FileNotFoundError(f"Native executable not found: {binary}")
+    native_binary_sha256 = sha256_file(binary)
     models = args.models.resolve()
     tokenizer = Tokenizer.from_file(str(models / "tokenizer/tokenizer.json"))
     ids = tokenizer.encode(args.prompt, add_special_tokens=False).ids[:4096]
@@ -118,6 +120,7 @@ def main(argv=None):
     timings = {}
     stage_logs = {}
     modulation_cache_status = None
+    dit_execution = None
     pruned = []
     with tempfile.TemporaryDirectory(prefix="onyx-native-") as temporary:
         work = Path(temporary)
@@ -172,15 +175,15 @@ def main(argv=None):
             stage_logs[name] = {"stdout": result.stdout, "stderr": result.stderr}
             if result.returncode:
                 raise RuntimeError(f"Native {name} failed: {result.stderr.strip()}")
-            verify_stage_echo(name, result.stdout, args.profile, declared_weights, declared_cache, prefetch.get(name, False),
-                              name == "dit" and modulation_cache is not None)
-            details = stage_details(name, result.stdout)
+            details = verify_stage_echo(name, result.stdout, args.profile, declared_weights, declared_cache,
+                                        prefetch.get(name, False), name == "dit" and modulation_cache is not None)
             if args.reference and name == "text" and details.get("vision_rows", 0) <= 0:
                 raise RuntimeError("The native text stage did not consume vision features. Rebuild onyx-native.")
             if name == "dit":
                 if details.get("reference_images", 0) != len(args.reference):
                     raise RuntimeError("The native DiT stage did not consume the requested references. Rebuild onyx-native.")
                 modulation_cache_status = details.get("modulation_cache")
+                dit_execution = details.get("execution")
         args.output.parent.mkdir(parents=True, exist_ok=True)
         partial = args.output.with_suffix(args.output.suffix + ".part")
         shutil.copyfile(work / "image.png", partial)
@@ -192,6 +195,8 @@ def main(argv=None):
             logging.getLogger(__name__).warning("Could not prune modulation cache %s: %s", modulation_cache, error)
     print(json.dumps({
         "backend": "onyx-native-cpp-metal",
+        "native_binary_sha256": native_binary_sha256,
+        "dit_execution": dit_execution,
         "profile": args.profile,
         "profile_knobs": profile_knobs,
         "profile_registry_sha256": registry_digest(),
@@ -245,7 +250,7 @@ def resolve_weight_prefetch(knob: str, requested: bool | None) -> bool:
 
 
 def verify_stage_echo(stage: str, stdout: str, profile: str, weights: str, cache_bytes: int = 0,
-                      prefetch: bool = False, modulation_cache: bool = False) -> None:
+                      prefetch: bool = False, modulation_cache: bool = False) -> dict:
     """Verify that the native stage reports the requested profile and settings."""
     details = stage_details(stage, stdout)
     if not details:
@@ -265,6 +270,13 @@ def verify_stage_echo(stage: str, stdout: str, profile: str, weights: str, cache
         status = details.get("modulation_cache")
         if modulation_cache != (status != "disabled"):
             raise RuntimeError(f"Native dit echoed modulation cache {status!r}, requested {modulation_cache}")
+        execution = details.get("execution")
+        if execution is not None:
+            expected = "prefetch" if prefetch else ("lru" if cache_bytes else "stream")
+            if (execution.get("weight_policy") != expected or
+                    execution.get("weight_cache_budget_bytes") != cache_bytes):
+                raise RuntimeError(f"Native dit execution disagrees with the requested {expected} policy or budget")
+    return details
 
 
 if __name__ == "__main__":

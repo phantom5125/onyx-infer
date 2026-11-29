@@ -175,6 +175,7 @@ std::vector<Tensor> GraphSession::run_outputs(const std::string& key,
     NSArray<MPSGraphTensor*>* targets;
     NSArray<MPSGraphTensor*>* placeholders;
     if (entry) {
+      ++graph_cache_hits_;
       graph = entry[@"graph"];
       targets = entry[@"targets"];
       placeholders = entry[@"inputs"];
@@ -490,6 +491,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
   const int64_t rows = x.elements() / k;
   if (mode == "nax" && x.dtype == MPSDataTypeBFloat16 && group_size == 64 && k % 64 == 0 && nax_available()) {
     Tensor result = linear_q4_nax(weight_name, weight, scales, x, n, k);
+    ++q4_dispatches_["q4.nax"];
     result.shape = output_shape;
     if (!has_bias) return result;
     return run("bias_add", {result, store.tensor(prefix + ".bias")}, output_shape, x.dtype,
@@ -511,6 +513,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
       Tensor result = mode == "simd"
           ? linear_q4_simd(store, weight_name, x, n, k, has_bias, bias)
           : linear_steel(store, weight_name, x, n, k, has_bias, bias);
+      ++q4_dispatches_[mode == "simd" ? "q4.simd" : "q4.steel"];
       result.shape = output_shape;
       return result;
     }
@@ -571,6 +574,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
     const float* y_host = y_f.data<float>();
     __fp16* out = static_cast<__fp16*>(result.buffer.contents);
     for (size_t index = 0; index < size_t(rows) * n; ++index) out[index] = __fp16(y_host[index]);
+    ++q4_dispatches_["q4.mlx"];
     if (!has_bias) return result;
     return run("bias_add", {result, store.tensor(prefix + ".bias")}, output_shape, x.dtype,
                ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
@@ -620,6 +624,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
         throw std::runtime_error("q4 mma64 command failed: " + std::string(command.error.localizedDescription.UTF8String));
       }
     }
+    ++q4_dispatches_["q4.mma64"];
     if (!has_bias) return result;
     return run("bias_add", {result, store.tensor(prefix + ".bias")}, output_shape, x.dtype,
                ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
@@ -643,6 +648,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
   if (has_bias) inputs.push_back(store.tensor(prefix + ".bias"));
   const char* graph_setting = std::getenv("ONYX_Q4_GRAPH");
   const std::string variant = graph_setting && *graph_setting && x.shape.size() == 2 ? graph_setting : "f32";
+  ++q4_dispatches_[variant == "f32-t" ? "q4.mpsgraph.f32-t" : "q4.mpsgraph.f32"];
   return run("linear:q4:" + std::to_string(group_size) + ":" + std::to_string(has_bias) + ":" + variant,
              inputs, output_shape, x.dtype,
              ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {

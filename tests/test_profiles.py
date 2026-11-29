@@ -30,6 +30,22 @@ from onyx.profiles import (
 EXPECTED_PROFILES = {"max-quality", "memory-min", "m5-fast", "speed-focus"}
 
 
+def test_native_dit_verifies_observed_weight_policy():
+    report = {
+        "stage": "dit",
+        "profile": "max-quality",
+        "prefetch_weights": True,
+        "weight_cache": {"budget": 0},
+        "modulation_cache": "disabled",
+    }
+    assert native.verify_stage_echo("dit", json.dumps(report), "max-quality", "stream", prefetch=True) == report
+    report["execution"] = {"weight_policy": "prefetch", "weight_cache_budget_bytes": 0}
+    assert native.verify_stage_echo("dit", json.dumps(report), "max-quality", "stream", prefetch=True) == report
+    report["execution"]["weight_policy"] = "stream"
+    with pytest.raises(RuntimeError, match="execution disagrees"):
+        native.verify_stage_echo("dit", json.dumps(report), "max-quality", "stream", prefetch=True)
+
+
 def test_registry_loads_and_declares_four_profiles():
     registry = load_registry()
     assert set(registry["profiles"]) == EXPECTED_PROFILES

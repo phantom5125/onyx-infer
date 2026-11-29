@@ -37,6 +37,7 @@ def arm(report, name, binary, env):
             "dit_native_seconds": dit["seconds"],
             "dit_prefetch_wait_seconds": dit.get("prefetch_wait_seconds", 0.0),
             "dit_read_bytes": dit.get("weight_cache", {}).get("read_bytes"),
+            "dit_execution": dit.get("execution"),
         })
     return {
         "binary": binary,
@@ -67,7 +68,8 @@ def main():
     parser.add_argument("--baseline-env", default=[], help="KEY=VALUE applied to the baseline arm; repeatable")
     parser.add_argument("--candidate-env", default=[], help="KEY=VALUE applied to the candidate arm; repeatable")
     parser.add_argument("--case-id", help="Case ID to record; the default is derived from the request size and seed")
-    parser.add_argument("--decision", default="accepted", choices=["accepted", "rejected", "inconclusive"])
+    parser.add_argument("--decision", default="inconclusive", choices=["accepted", "rejected", "inconclusive"],
+                        help="Record the decision after checking correctness, contention and resource limits")
     parser.add_argument("--note", action="append", default=[], help="Free-text caveat; repeatable")
     parser.add_argument("--attribution", type=Path, help="JSON file with free-form attribution facts")
     parser.add_argument("--output", type=Path, required=True)
