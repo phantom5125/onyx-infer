@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <string_view>
 
 namespace onyx {
 namespace {
@@ -83,6 +84,23 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
   GraphSession session(device);
   if (std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
+  const char* graph_batch_env = std::getenv("ONYX_TEXT_GRAPH_BATCH");
+  const bool graph_batch = graph_batch_env && std::string_view(graph_batch_env) == "1";
+  if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
+    throw std::runtime_error("Text graph batching requires MPSGraph linears");
+  }
+  const char* lookahead_env = std::getenv("ONYX_TEXT_PREFETCH_DEPTH");
+  const std::string_view lookahead = lookahead_env ? lookahead_env : "1";
+  const uint32_t prefetch_depth = lookahead == "4" ? 4 : lookahead == "2" ? 2 : 1;
+  constexpr uint32_t encoder_layers = 50;
+  const auto layer_prefix = [](uint32_t layer) {
+    return "model.language_model.layers." + std::to_string(layer) + ".";
+  };
+  if (options.prefetch_weights && prefetch_depth > 1) {
+    for (uint32_t layer = 0; layer < prefetch_depth; ++layer) {
+      store.prefetch(layer_prefix(layer), kLayerTensors);
+    }
+  }
   Tensor x = store.embedding("model.language_model.embed_tokens.weight", ids);
   std::unique_ptr<WeightStore> vision;
   Tensor positions{};
@@ -98,13 +116,13 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
     merge_visual_rows(x, vision->tensor("vision"), visual_rows, false);
   }
   auto [cosine, sine] = text_rope_angles(count, vision ? static_cast<const int32_t*>(positions.data()) : nullptr);
-  for (uint32_t layer = 0; layer < 50; ++layer) {
+  for (uint32_t layer = 0; layer < encoder_layers; ++layer) {
     @autoreleasepool {
-      const std::string prefix = "model.language_model.layers." + std::to_string(layer) + ".";
-      // The next layer's weights stream in while this layer computes.
-      if (options.prefetch_weights && layer + 1 < 50) {
-        store.prefetch("model.language_model.layers." + std::to_string(layer + 1) + ".", kLayerTensors);
+      const std::string prefix = layer_prefix(layer);
+      if (options.prefetch_weights && layer + prefetch_depth < encoder_layers) {
+        store.prefetch(layer_prefix(layer + prefetch_depth), kLayerTensors);
       }
+      if (graph_batch) session.begin_graph_batch();
       Tensor h = session.rms_norm(x, store.tensor(prefix + "input_layernorm.weight"), 1e-6);
       const std::string attention = prefix + "self_attn.";
       Tensor q = session.linear(store, attention + "q_proj", h);
@@ -131,6 +149,7 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
       Tensor hidden = session.multiply(session.silu(gate), up);
       hidden = session.linear(store, prefix + "mlp.down_proj", hidden);
       x = session.add(x, hidden);
+      if (graph_batch) session.finish_graph_batch();
       if (vision && layer < 3) {
         merge_visual_rows(x, vision->tensor("deepstack_" + std::to_string(layer)), visual_rows, true);
       }
@@ -141,10 +160,12 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
   save_tensor(output, "embedding", x);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   std::printf("{\"stage\":\"text\",\"profile\":\"%s\",\"tokens\":%llu,\"seconds\":%.6f,\"output\":\"%s\","
-              "\"vision_rows\":%lld,\"prefetch_weights\":%s,\"prefetch_wait_seconds\":%.6f}\n",
+              "\"vision_rows\":%lld,\"prefetch_weights\":%s,\"prefetch_wait_seconds\":%.6f,"
+              "\"graph_batch\":%s,\"prefetch_depth\":%u}\n",
               options.profile.c_str(), static_cast<unsigned long long>(count), seconds, output.c_str(),
               vision ? static_cast<long long>(visual_rows.shape[0]) : 0LL,
-              options.prefetch_weights ? "true" : "false", store.prefetch_wait_seconds());
+              options.prefetch_weights ? "true" : "false", store.prefetch_wait_seconds(), graph_batch ? "true" : "false",
+              options.prefetch_weights ? prefetch_depth : 0);
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
                 session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());

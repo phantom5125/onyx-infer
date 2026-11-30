@@ -47,3 +47,18 @@ Compare the three PNG hashes. In each JSON record, inspect `total_seconds`, `dit
 ## DiT modulation for reference edits
 
 Prefix `onyx native-generate` with `ONYX_DIT_INDEXED_MODULATION=1` to try the experimental path. It reads each token's modulation values from a compact table inside the normalization and residual graphs. A 16-reference, 1024×1024 output on the M5 Max measured a DiT child-process peak of 18.35 GiB with the option enabled and 20.22 GiB with the default path. Both outputs had the same PNG SHA-256. At 33,942 tokens the operator ABBA measured 79.25 ms on the default path and 45.39 ms with the option enabled. Another GPU job overlapped the candidate's complete generation, so the report excludes those end-to-end timings from speed comparisons. [Usage](QUICKSTART.md#edit-with-reference-images) · [Measurements](../benchmarks/results/m5-max-36gb-h3-ref16-adaln-v1.json)
+
+## M5 Max batched graph and W4 projection path
+
+For the local W4 `max-quality` profile on an M5 Max, these opt-in settings combine graph submission in the text encoder, a bounded two-block DiT pipeline, the existing Metal residual gate, and staged Q4 projections on the GPU neural accelerators. The staged kernel uses the original FP32 weight scales and keeps the existing W4S64 package. Small, biased, or unaligned projections use the regular path.
+
+```bash
+ONYX_TEXT_GRAPH_BATCH=1 ONYX_DIT_GRAPH_BATCH=2 ONYX_DIT_METAL_GATE=1 \
+  ONYX_DIT_Q4_NAX_FP32=1 uv run onyx native-generate \
+  --models artifacts/models/h3-w4 --profile max-quality \
+  --width 1024 --height 1024 --seed 42 --prompt "$prompt" --output candidate.png
+```
+
+On the final binary, six clean warm 1024² teapot samples per arm measured 16.88 → 10.86 s end to end (1.554×) and 13.22 → 7.25 s in DiT. Median DiT peak physical footprint fell from 6.46 to 5.00 GiB. Latent and PNG hashes matched, no sample increased swap, and both arms stayed within the 5% drift gate. Two final-binary moka-pot pairs measured 17.26 → 11.29 s (1.528×), also with exact outputs. Look for `graph_batch_mode` and `q4_nax_fp32_calls` in the DiT log to verify the effective execution mode. [Final 1K report](../benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json) · [Second prompt](../benchmarks/results/m5-max-36gb-dit-graph-final-prompt-v1.json) · [Experiment history](../benchmarks/kernel-experiments/m5-max-graph-critical-path-20261128.md)
+
+At 4096², three clean depth-1 samples and four clean depth-2 samples on the final binary measured 172.39 → 167.35 s end to end and 153.68 → 148.91 s in DiT. Depth 2 increased median peak DiT physical footprint from 10.06 to 13.21 GiB. Every included latent and PNG matched the stock hashes, no sample increased swap, and both arms stayed within the 5% drift gate. Use depth 2 for latency and depth 1 for lower memory; both remain opt-in pending M4 validation. [4K summary and raw reports](../benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json)

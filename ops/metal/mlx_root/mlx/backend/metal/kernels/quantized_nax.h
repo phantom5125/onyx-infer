@@ -1035,7 +1035,8 @@ template <
     short dst_ld,
     short tgp_size,
     short group_size,
-    short bits>
+    short bits,
+    typename Scale = T>
 struct QuantizedBlockLoaderStaged {
   MLX_MTL_CONST short pack_factor = get_pack_factor<bits, 8>();
   MLX_MTL_CONST short bytes_per_pack = get_bytes_per_pack<bits>();
@@ -1055,15 +1056,15 @@ struct QuantizedBlockLoaderStaged {
   const short bi;
   const short bj;
   const device uint8_t* src;
-  const device T* scales;
+  const device Scale* scales;
   const device T* biases;
   uint32_t raw[n_words];
-  T scale;
+  Scale scale;
   T bias;
 
   QuantizedBlockLoaderStaged(
       const device uint8_t* src_,
-      const device T* scales_,
+      const device Scale* scales_,
       const device T* biases_,
       const int src_ld,
       ushort simd_group_id,
@@ -1074,7 +1075,7 @@ struct QuantizedBlockLoaderStaged {
         src(src_ + bi * src_ld * bytes_per_pack / pack_factor +
             bj * bytes_per_pack),
         scales(scales_ + bi * src_ld / group_size),
-        biases(biases_ + bi * src_ld / group_size) {}
+        biases(biases_ ? biases_ + bi * src_ld / group_size : nullptr) {}
 
   // k: first column of the step
   void fetch(const int k) thread {
@@ -1085,7 +1086,7 @@ struct QuantizedBlockLoaderStaged {
     }
     const int g = (k + bj * pack_factor) / group_size;
     scale = scales[g];
-    bias = biases[g];
+    if constexpr (!metal::is_same_v<Scale, float>) bias = biases[g];
   }
 
   // Dequantize into registers, then write 8 values per store
@@ -1093,16 +1094,25 @@ struct QuantizedBlockLoaderStaged {
     constexpr short n_vals = n_reads * pack_factor;
     static_assert(n_vals % 8 == 0, "8-value stores");
     T v[n_vals];
-    // Unpack with shifts (constant indices keep it in registers)
-    uint8_t b[n_words * 4];
-    STEEL_PRAGMA_UNROLL
-    for (short i = 0; i < n_words * 4; i++) {
-      b[i] = uint8_t(raw[i / 4] >> (8 * (i % 4)));
-    }
-    STEEL_PRAGMA_UNROLL
-    for (short i = 0; i < n_reads; i++) {
-      dequantize<T, pack_factor, bits>(
-          b + i * bytes_per_pack, scale, bias, v + i * pack_factor);
+    if constexpr (metal::is_same_v<Scale, float>) {
+      static_assert(bits == 4, "Exact symmetric loader expects Q4");
+      STEEL_PRAGMA_UNROLL
+      for (short i = 0; i < n_vals; i++) {
+        const int nibble = int((raw[i / 8] >> (4 * (i % 8))) & 15);
+        v[i] = T(float(nibble - 8) * scale);
+      }
+    } else {
+      // Unpack with shifts (constant indices keep it in registers)
+      uint8_t b[n_words * 4];
+      STEEL_PRAGMA_UNROLL
+      for (short i = 0; i < n_words * 4; i++) {
+        b[i] = uint8_t(raw[i / 4] >> (8 * (i % 4)));
+      }
+      STEEL_PRAGMA_UNROLL
+      for (short i = 0; i < n_reads; i++) {
+        dequantize<T, pack_factor, bits>(
+            b + i * bytes_per_pack, scale, bias, v + i * pack_factor);
+      }
     }
     dst += bi * dst_ld + bj * pack_factor;
     STEEL_PRAGMA_UNROLL
@@ -1122,10 +1132,11 @@ template <
     int BM = 64,
     int BK = 64,
     int BN = 64,
-    int SM = 16>
+    int SM = 16,
+    typename Scale = T>
 METAL_FUNC void qmm_t_nax_staged_impl(
     const device uint32_t* w,
-    const device T* scales,
+    const device Scale* scales,
     const device T* biases,
     const device T* x,
     device U* y,
@@ -1154,7 +1165,8 @@ METAL_FUNC void qmm_t_nax_staged_impl(
       BK_padded,
       (BM / SM) * SIMD_SIZE,
       group_size,
-      bits>;
+      bits,
+      Scale>;
   using frag_t = typename BaseNAXFrag::template dtype_frag_t<T>;
 
   const int K_w = K * bytes_per_pack / pack_factor;
@@ -1165,7 +1177,7 @@ METAL_FUNC void qmm_t_nax_staged_impl(
   loader_w_t loader_w(
       (const device uint8_t*)w + y_col * K_w,
       scales + y_col * K_g,
-      biases + y_col * K_g,
+      biases ? biases + y_col * K_g : nullptr,
       K,
       simd_gid,
       simd_lid);

@@ -1,4 +1,5 @@
 #import "native.hpp"
+#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 
 #include <chrono>
 #include <limits>
@@ -53,7 +54,7 @@ void GraphSession::metal_gated_residual(Tensor& residual, const Tensor& value, c
   const auto start = std::chrono::steady_clock::now();
   if (!adaln_gate_pipeline_) adaln_gate_pipeline_ = load_gate(queue_.device);
   const GateParameters params{static_cast<uint32_t>(width / 4), gate_part};
-  id<MTLCommandBuffer> command = [queue_ commandBuffer];
+  id<MTLCommandBuffer> command = graph_batch_ ? graph_batch_.rootCommandBuffer : [queue_ commandBuffer];
   id<MTLComputeCommandEncoder> encoder = [command computeCommandEncoder];
   [encoder setComputePipelineState:adaln_gate_pipeline_];
   [encoder setBuffer:residual.buffer offset:residual.byte_offset atIndex:0];
@@ -63,11 +64,13 @@ void GraphSession::metal_gated_residual(Tensor& residual, const Tensor& value, c
   [encoder setBytes:&params length:sizeof(params) atIndex:4];
   [encoder dispatchThreads:MTLSizeMake(params.vectors_per_row, rows, 1) threadsPerThreadgroup:MTLSizeMake(128, 1, 1)];
   [encoder endEncoding];
-  [command commit];
-  [command waitUntilCompleted];
-  if (command.status != MTLCommandBufferStatusCompleted) {
-    throw std::runtime_error(std::string("Metal AdaLN gate command failed: ") +
-                             (command.error.localizedDescription.UTF8String ?: "unknown error"));
+  if (!graph_batch_) {
+    [command commit];
+    [command waitUntilCompleted];
+    if (command.status != MTLCommandBufferStatusCompleted) {
+      throw std::runtime_error(std::string("Metal AdaLN gate command failed: ") +
+                               (command.error.localizedDescription.UTF8String ?: "unknown error"));
+    }
   }
   if (profile_enabled_) {
     auto& timing = profile_["gated-residual-metal"];

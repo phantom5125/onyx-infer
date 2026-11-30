@@ -131,6 +131,12 @@ The 4K DiT peak physical footprint fell in each pair by 0.43–0.70 GiB. The dir
 
 After the AdaLN Metal gate merged, this campaign rebased onto it and decoupled the two dimensions: `ONYX_DIT_METAL_GATE` no longer forces the indexed gate, and `gate_mode` gains a `metal` value. A repeat paired campaign on that base (AB/BA/AB, same Release binary) measured 1024×1024 14.47 → 14.14 s DiT (−2.3%) and 4096×4096 197.78 → 191.32 s DiT (−3.3%), with the 4K DiT peak physical footprint 12.10 → 11.72 GiB. Latent and PNG hashes matched the v1 campaign and main at both sizes. [Rebase samples and verification](../benchmarks/results/m5-max-36gb-dit-indexed-rmsnorm-rebase-r2.json)
 
+## Bound DiT graph submission depth
+
+`ONYX_DIT_GRAPH_BATCH=1` encodes the existing graphs and Metal residual gates at a block boundary and waits before the next block. Setting the option to `2` allows one submitted block to remain in flight while the next block is encoded. The weight format, numerical outputs, prefetch policy, and default execution path are unchanged.
+
+On the final M5 Max build, clean 4096×4096 samples measured 172.39 → 167.35 s end to end and 153.68 → 148.91 s in DiT for depth 1 versus depth 2. Median DiT peak physical footprint increased from 10.06 to 13.21 GiB, with no swap growth and identical latent and PNG hashes. Depth 2 is the opt-in performance setting; depth 1 is the lower-memory setting. The measured memory headroom did not justify an intermediate-buffer reuse episode. M4 validation remains pending. [Contract](../kernel-agent/contract-dit-graph-batch.md) · [4K evidence](../benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json)
+
 ## Rejected experiments
 
 | Experiment | Result |

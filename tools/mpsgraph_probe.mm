@@ -46,6 +46,33 @@ bool native_view_test(id<MTLDevice> device) {
   return true;
 }
 
+bool graph_batch_test(id<MTLDevice> device) {
+  const std::vector<float> values{1, 2, 3, 4, 5, 6, 7, 8};
+  const auto buffer = [device newBufferWithBytes:values.data() length:values.size() * sizeof(float)
+                                        options:MTLResourceStorageModeShared];
+  const onyx::Tensor input{buffer, {2, 4}, MPSDataTypeFloat32};
+  onyx::GraphSession session(device);
+  for (bool defer_wait : {false, true}) {
+    onyx::Tensor twice;
+    @autoreleasepool {
+      session.begin_graph_batch();
+      const auto doubled = session.add(input, input);
+      twice = session.add(doubled, input);
+      session.finish_graph_batch(defer_wait);
+    }
+    session.begin_graph_batch();
+    const onyx::Tensor last = session.slice(twice, 0, 1, 1);
+    const onyx::Tensor output = session.add(last, last);
+    session.finish_graph_batch(defer_wait);
+    session.wait_for_graph_batch();
+    const float* actual = static_cast<const float*>(output.data());
+    for (int index = 0; index < 4; ++index) {
+      if (actual[index] != 6 * values[index + 4]) return false;
+    }
+  }
+  return true;
+}
+
 }  // namespace
 
 int main() {
@@ -122,8 +149,12 @@ int main() {
       }
     }
     const bool view_correct = native_view_test(device);
-    const bool correct = max_error < 0.05 && max_attention_error < 0.05 && view_correct;
-    std::printf("{\"matmul_max_abs_error\":%.8f,\"attention_max_abs_error\":%.8f,\"view_correct\":%s,\"correct\":%s}\n", max_error, max_attention_error, view_correct ? "true" : "false", correct ? "true" : "false");
+    const bool batch_correct = graph_batch_test(device);
+    const bool correct = max_error < 0.05 && max_attention_error < 0.05 && view_correct && batch_correct;
+    std::printf("{\"matmul_max_abs_error\":%.8f,\"attention_max_abs_error\":%.8f,"
+                "\"view_correct\":%s,\"batch_correct\":%s,\"correct\":%s}\n",
+                max_error, max_attention_error, view_correct ? "true" : "false",
+                batch_correct ? "true" : "false", correct ? "true" : "false");
     return correct ? 0 : 2;
   }
 }

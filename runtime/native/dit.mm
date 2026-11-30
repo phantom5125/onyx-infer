@@ -419,6 +419,14 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const size_t reference_images = references.grids.size();
   const char* metal_gate_env = std::getenv("ONYX_DIT_METAL_GATE");
   const bool metal_gate = metal_gate_env && std::string_view(metal_gate_env) == "1";
+  const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
+  const std::string_view graph_batch_setting = graph_batch_env ? graph_batch_env : "0";
+  const bool graph_pipeline = graph_batch_setting == "2";
+  const bool graph_split = graph_batch_setting == "split";
+  const bool graph_batch = graph_batch_setting == "1" || graph_pipeline || graph_split;
+  if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
+    throw std::runtime_error("DiT graph batching requires MPSGraph linears");
+  }
   const char* indexed_modulation_env = std::getenv("ONYX_DIT_INDEXED_MODULATION");
   const bool indexed_modulation = reference_images && indexed_modulation_env &&
       std::string_view(indexed_modulation_env) == "1";
@@ -443,6 +451,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   patches = session.reshape(patches, {24, static_cast<int64_t>(rows), 2, static_cast<int64_t>(columns), 2});
   patches = session.transpose(patches, {1, 3, 0, 2, 4});
   patches = session.reshape(patches, {static_cast<int64_t>(image_count), 96});
+  const char* nax_fp32_env = std::getenv("ONYX_DIT_Q4_NAX_FP32");
+  session.enable_q4_nax_fp32(nax_fp32_env && std::string_view(nax_fp32_env) == "1");
   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
   // where the next step's patch projection and block 0 follow the last block.
   const auto queue_block = [&](uint32_t layer) {
@@ -502,17 +512,24 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
         }
       }
       const std::string prefix = "blocks." + std::to_string(layer) + ".";
+      if (graph_batch) session.begin_graph_batch();
       Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine);
       apply_residual(x, attended, kAttentionGate);
       h = modulate(x, store.tensor(prefix + "norm2.weight"), kMlpShift);
+      if (graph_split) {
+        session.finish_graph_batch();
+        session.begin_graph_batch();
+      }
       Tensor hidden = mlp(session, store, prefix + "mlp", h);
       apply_residual(x, hidden, kMlpGate);
       if (layer + 1 < kDiTBlocks) {
         prepare_modulation(layer + 1);
         h = modulate(x, store.tensor("blocks." + std::to_string(layer + 1) + ".norm1.weight"), kAttentionShift);
       }
+      if (graph_batch) session.finish_graph_batch(graph_pipeline);
       }
     }
+    if (graph_pipeline) session.wait_for_graph_batch();
     if (lazy_modulation && step == 0 && !modulations[kDiTBlocks].buffer) {
       modulations[kDiTBlocks] = modulation_table(session, store, kDiTBlocks, temb);
     }
@@ -542,12 +559,14 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   std::printf("{\"stage\":\"dit\",\"profile\":\"%s\",\"steps\":6,\"seconds\":%.6f,\"output\":\"%s\","
               "\"reference_images\":%zu,\"indexed_modulation\":%s,\"metal_gate\":%s,\"norm_mode\":\"%s\",\"gate_mode\":\"%s\","
+              "\"graph_batch_mode\":\"%s\",\"q4_nax_fp32_calls\":%u,"
               "\"modulation_cache\":\"%s\",\"modulation_seconds\":%.6f,\"lazy_modulation\":%s,"
               "\"prefetch_weights\":%s,\"prefetch_wait_seconds\":%.6f,"
               "\"weight_cache\":{\"budget\":%llu,\"bytes\":%llu,\"entries\":%llu,\"hits\":%llu,\"read_calls\":%llu,\"read_bytes\":%llu}}\n",
               options.profile.c_str(), seconds, output.c_str(), reference_images, indexed_modulation ? "true" : "false",
               metal_gate ? "true" : "false",
               indexed_norm ? "indexed" : "gathered", metal_gate ? "metal" : (indexed_modulation ? "indexed" : "gathered"),
+              graph_batch ? graph_batch_setting.data() : "0", session.q4_nax_fp32_calls(),
               modulation_cache_status, modulation_seconds,
               lazy_modulation ? "true" : "false",
               options.prefetch_weights ? "true" : "false", store.prefetch_wait_seconds(),
