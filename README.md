@@ -67,6 +67,8 @@ These results come from the graph batching and FP32-scale NAX build merged in [#
 
 Each pair of settings produced byte-identical latents and PNGs, with zero swap growth in the included runs. Depth 1 uses less memory at 4K. These settings are opt-in and still await M4 Air validation. [Enable and reproduce the measured settings](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
 
+The 0.5.0 release check measured the stock path at 17.13 s on main and 17.20 s with execution recording (whole process, six samples per arm). [Release validation](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [Changelog](CHANGELOG.md#050)
+
 ### Earlier native benchmarks
 
 H3 W4 teapot request, seed 42, six sampling steps, and the `max-quality` profile. Peak memory is sampled process-tree RSS.
@@ -78,6 +80,12 @@ H3 W4 teapot request, seed 42, six sampling steps, and the `max-quality` profile
 | MacBook Air M4, 24 GB | 1024×1024 | 174.98 s median (3 runs) | 1.79 GiB | [v0.3.1, battery power](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
 
 The M5 Max runs used a warm DiT modulation cache. The first request computes the tables. [Benchmark methodology and results](docs/OPTIMIZATION_CAMPAIGN.md)
+
+<details><summary>November 18 historical experiment, four rounds, 1024² teapot</summary>
+
+![November 18 historical experiment, four rounds, 1024² teapot](site/assets/optimization-progress.gif)
+
+</details>
 
 ## Quick start
 

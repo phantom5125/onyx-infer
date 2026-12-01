@@ -1,6 +1,7 @@
 #import "native.hpp"
 
 #import <MPSNDArray/MPSNDArray.h>
+#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 #import <MetalPerformanceShadersGraph/MPSGraphActivationOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphArithmeticOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphGatherOps.h>
@@ -23,6 +24,7 @@ namespace mx = mlx::core;
 #include <limits>
 #include <cmath>
 #include <sstream>
+#include <string_view>
 #include <vector>
 #include <stdexcept>
 
@@ -143,10 +145,48 @@ std::vector<int64_t> broadcast_shape(const Tensor& x, const Tensor& y) {
   return result;
 }
 
+std::string_view q4_linear_mode() {
+  const char* linear = std::getenv("ONYX_Q4_LINEAR");
+  if (linear && *linear) return linear;
+  const char* backend = std::getenv("ONYX_Q4_BACKEND");
+  return backend && *backend ? backend : "mpsgraph";
+}
+
 }  // namespace
 
 GraphSession::GraphSession(id<MTLDevice> device) : queue_([device newCommandQueue]), graphs_([NSMutableDictionary new]) {
   if (!queue_) throw std::runtime_error("Could not create Metal command queue");
+}
+
+bool GraphSession::uses_mpsgraph_linears() {
+  return q4_linear_mode() == "mpsgraph";
+}
+
+void GraphSession::begin_graph_batch() {
+  if (graph_batch_) throw std::runtime_error("Metal graph batch is already open");
+  graph_batch_ = [MPSCommandBuffer commandBufferFromCommandQueue:queue_];
+  if (!graph_batch_) throw std::runtime_error("Metal graph batch allocation failed");
+}
+
+void GraphSession::finish_graph_batch(bool defer_wait) {
+  if (!graph_batch_) throw std::runtime_error("Metal graph batch is not open");
+  // MPS may have committed earlier segments on the same queue during encoding.
+  id<MTLCommandBuffer> next = graph_batch_.rootCommandBuffer;
+  [graph_batch_ commit];
+  graph_batch_ = nil;
+  wait_for_graph_batch();
+  submitted_graph_batch_ = next;
+  if (!defer_wait) wait_for_graph_batch();
+}
+
+void GraphSession::wait_for_graph_batch() {
+  id<MTLCommandBuffer> submitted = submitted_graph_batch_;
+  if (!submitted) return;
+  [submitted waitUntilCompleted];
+  submitted_graph_batch_ = nil;
+  if (submitted.status != MTLCommandBufferStatusCompleted) {
+    throw std::runtime_error("Metal graph batch failed: " + std::string(submitted.error.localizedDescription.UTF8String ?: "unknown error"));
+  }
 }
 
 Tensor GraphSession::run(const std::string& key,
@@ -217,7 +257,12 @@ std::vector<Tensor> GraphSession::run_outputs(const std::string& key,
                                                                      dataType:output_dtype];
       results.push_back(result);
     }
-    [graph runWithMTLCommandQueue:queue_ feeds:feeds targetOperations:nil resultsDictionary:outputs];
+    if (graph_batch_) {
+      [graph encodeToCommandBuffer:graph_batch_ feeds:feeds targetOperations:nil resultsDictionary:outputs
+                executionDescriptor:nil];
+    } else {
+      [graph runWithMTLCommandQueue:queue_ feeds:feeds targetOperations:nil resultsDictionary:outputs];
+    }
     if (profile_enabled_) {
       auto& entry = profile_[key];
       entry.first += 1;
@@ -458,10 +503,7 @@ Tensor GraphSession::linear_q4_simd(WeightStore& store, const std::string& weigh
 
 Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x) {
   const std::string weight_name = prefix + ".weight";
-  const char* linear_override = std::getenv("ONYX_Q4_LINEAR");
-  const char* backend_override = std::getenv("ONYX_Q4_BACKEND");
-  const std::string mode = linear_override && *linear_override ? linear_override
-      : backend_override && *backend_override ? backend_override : "mpsgraph";
+  const std::string_view mode = q4_linear_mode();
   Tensor weight = store.tensor(weight_name);
   const bool quantized = weight.dtype == MPSDataTypeUInt4;
   const bool has_bias = store.has(prefix + ".bias");
@@ -489,6 +531,15 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
   const int64_t k = x.shape.back();
   const int64_t n = weight.shape[0];
   const int64_t rows = x.elements() / k;
+  // Preserve the MPSGraph path for tiny, non-aligned, and biased projections.
+  if (q4_nax_fp32_ && mode == "mpsgraph" && !has_bias && x.shape.size() == 2 && rows >= 256 &&
+      x.dtype == MPSDataTypeBFloat16 && x.byte_offset % 8 == 0 && weight.byte_offset % 4 == 0 &&
+      scales.byte_offset % 4 == 0 && group_size == 64 && n % 64 == 0 && k % 64 == 0 && nax_available()) {
+    Tensor result = linear_q4_nax(weight_name, weight, scales, x, n, k, true);
+    ++q4_nax_fp32_calls_;
+    ++q4_dispatches_["q4.nax.fp32-scale"];
+    return result;
+  }
   if (mode == "nax" && x.dtype == MPSDataTypeBFloat16 && group_size == 64 && k % 64 == 0 && nax_available()) {
     Tensor result = linear_q4_nax(weight_name, weight, scales, x, n, k);
     ++q4_dispatches_["q4.nax"];

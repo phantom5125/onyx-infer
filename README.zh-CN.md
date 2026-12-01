@@ -58,6 +58,8 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 每项对照的 latent 和 PNG 均逐字节一致，纳入统计的样本均未增加 swap。4K 下深度 1 更省内存。以上加速设置需显式开启，M4 Air 验证仍待完成。[启用与复现实测配置](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
 
+0.5.0 合入验证测得默认路径完整进程耗时中位数为 17.13 秒（main）和 17.20 秒（开启执行记录），每组 6 次。[验证数据](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [变更记录](CHANGELOG.md#050)
+
 ### 早期原生推理实测
 
 使用 H3 W4 茶壶请求、种子 42、六步采样和 `max-quality` 档位。峰值内存为采样所得的进程树 RSS。
@@ -69,6 +71,12 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 | MacBook Air M4，24 GB | 1024×1024 | 174.98 秒（3 次中位数） | 1.79 GiB | [v0.3.1，电池供电](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
 
 M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调制表。[基准方法与完整结果](docs/OPTIMIZATION_CAMPAIGN.md)
+
+<details><summary>11 月 18 日历史实验：四轮优化，1024² 茶壶</summary>
+
+![11 月 18 日历史实验：四轮优化，1024² 茶壶](site/assets/optimization-progress.gif)
+
+</details>
 
 ## 快速开始
 

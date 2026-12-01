@@ -24,3 +24,7 @@
 The first ABBA attempt met the output check, but foreign native activity and 34.3% incumbent drift invalidated its timing. The second attempt was stopped after two blocks when another native run overlapped and the incumbent sample rose to 97.86 s. This host reported sampled process-tree RSS, with physical footprint unavailable through the replay sampler. No sample added swap. The evidence records both attempts and the runtime-reported variants. [Validation samples](../benchmarks/results/m5-max-36gb-dit-execution-evidence-v1.json)
 
 The M5 Max weight-policy decision remains the measured default prefetch policy from PR #17. Before promoting another weight-policy candidate, profile foreground waits on its target hardware and evaluate against that target's incumbent.
+
+## Integration with main (2026-12-01)
+
+Three uncontended warm ABBA/BAAB/ABBA blocks against main 09b9438 passed the 3% whole-process gate. Medians were 17.130 s for main and 17.199 s for the release (+0.40%). DiT medians were 13.243 and 13.262 s. All 12 measured latents and PNGs matched. Release CTest passed 26/26 and pytest passed 82/82. [Raw measurements](../benchmarks/results/m5-max-36gb-release-050-main-parity.json)
