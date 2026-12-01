@@ -17,6 +17,7 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <unordered_map>
 #include <vector>
@@ -67,7 +68,8 @@ class WeightStore {
   // results and wait for a read that is still in flight.
   void prefetch(const std::string& prefix, const std::vector<std::string>& suffixes);
   void finish_prefetch();
-  double prefetch_wait_seconds() const { return prefetch_wait_ns_ / 1e9; }
+  uint64_t prefetch_wait_ns() const { return prefetch_wait_ns_; }
+  double prefetch_wait_seconds() const { return prefetch_wait_ns() / 1e9; }
   uint64_t bytes_read() const { return bytes_read_; }
   uint64_t read_calls() const { return read_calls_; }
   double read_seconds() const { return read_ns_ / 1e9; }
@@ -172,12 +174,17 @@ class GraphSession {
   uint32_t q4_nax_fp32_calls() const { return q4_nax_fp32_calls_; }
   void enable_profiling(bool enabled) { profile_enabled_ = enabled; }
   std::string profile_json() const;
+  const std::map<std::string_view, uint64_t>& q4_dispatches() const { return q4_dispatches_; }
+  uint64_t graph_instances() const { return graphs_.count; }
+  uint64_t graph_cache_hits() const { return graph_cache_hits_; }
 
  private:
   id<MTLCommandQueue> queue_;
   MPSCommandBuffer* graph_batch_ = nil;
   id<MTLCommandBuffer> submitted_graph_batch_ = nil;
   NSMutableDictionary* graphs_;
+  uint64_t graph_cache_hits_ = 0;
+  std::map<std::string_view, uint64_t> q4_dispatches_;
   std::map<std::string, Tensor> zero_cache_;
   id<MTLComputePipelineState> adaln_gate_pipeline_ = nil;
   bool profile_enabled_ = false;

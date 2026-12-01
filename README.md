@@ -55,6 +55,22 @@ chunked attention to run H3 within that budget.
 
 ## Benchmarks
 
+### Opt-in DiT performance on M5 Max
+
+These results come from the graph batching and FP32-scale NAX build merged in [#20](https://github.com/phantom5125/onyx-infer/pull/20), ahead of 0.5.0 release validation. Both arms used an M5 Max with 36 GiB of unified memory, H3 W4, `max-quality`, seed 42, six sampling steps, and a warm DiT modulation cache.
+
+| Request | Compared settings | Median end-to-end time | Speedup | Median peak DiT physical footprint | Samples per arm |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [1024×1024 teapot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json) | Default settings → opt-in settings | 16.88 s → **10.86 s** | **1.55×** | 6.46 → 5.00 GiB | 6 / 6 |
+| [1024×1024 moka pot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-prompt-v1.json) | Default settings → opt-in settings | 17.26 s → **11.29 s** | **1.53×** | 6.47 → 4.88 GiB | 2 / 2 |
+| [4096×4096 teapot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json) | Opt-in DiT depth 1 → depth 2 | 172.39 s → **167.35 s** | **1.03×** | 10.05 → 13.21 GiB | 3 / 4 |
+
+Each pair of settings produced byte-identical latents and PNGs, with zero swap growth in the included runs. Depth 1 uses less memory at 4K. These settings are opt-in and still await M4 Air validation. [Enable and reproduce the measured settings](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
+
+The 0.5.0 release check measured the stock path at 17.13 s on main and 17.20 s with execution recording (whole process, six samples per arm). [Release validation](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [Changelog](CHANGELOG.md#050)
+
+### Earlier native benchmarks
+
 H3 W4 teapot request, seed 42, six sampling steps, and the `max-quality` profile. Peak memory is sampled process-tree RSS.
 
 | Hardware | Resolution | Wall time | Peak RSS | Record |
@@ -64,6 +80,12 @@ H3 W4 teapot request, seed 42, six sampling steps, and the `max-quality` profile
 | MacBook Air M4, 24 GB | 1024×1024 | 174.98 s median (3 runs) | 1.79 GiB | [v0.3.1, battery power](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
 
 The M5 Max runs used a warm DiT modulation cache. The first request computes the tables. [Benchmark methodology and results](docs/OPTIMIZATION_CAMPAIGN.md)
+
+<details><summary>November 18 historical experiment, four rounds, 1024² teapot</summary>
+
+![November 18 historical experiment, four rounds, 1024² teapot](site/assets/optimization-progress.gif)
+
+</details>
 
 ## Quick start
 

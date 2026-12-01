@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.5.0
+
+Changes since v0.4.0.
+
+- Native image RunRecords include the native binary SHA-256 and observed DiT normalization, residual gate, Q4 dispatch counts, graph reuse, and weight policy. These fields extend the v1 schema and keep existing records replayable. [Trace schema](schema/onyx/trace/v1/trace.proto) · [Inspect the actual DiT path](docs/NATIVE_TUNING.md#inspect-the-actual-dit-path)
+- H3 W4 image editing accepts up to 16 ordered reference images through the CLI. [Setup and examples](docs/QUICKSTART.md#edit-with-reference-images)
+- OnyxTileVAE adds fused decoder subgraphs and rolling image assembly on top of batched tiles. In a fixed-latent 4K decode on M5 Max, the median fell from 26.35 s to 18.87 s, with byte-identical PNGs. [OnyxTileVAE measurements](site/blog/posts/onyx-tile-vae.md)
+- The default profile overlaps DiT weight reads with GPU work and persists DiT modulation tables across requests. The optional `m5-fast` profile uses M5 neural accelerators for Q4 linear layers and follows a separate numerical path. [Prefetch results](docs/OPTIMIZATION_CAMPAIGN.md#dit-weight-prefetch-on-m5-max) · [Cache behavior](docs/NATIVE_TUNING.md) · [Execution profiles](docs/PROFILES.md)
+- OnyxAdaLN adds an opt-in in-place Metal residual gate and a standalone indexed RMSNorm option for text-only DiT. [Metal gate results](docs/OPTIMIZATION_CAMPAIGN.md#onyxadaln-in-place-gated-residual) · [Indexed RMSNorm results](docs/OPTIMIZATION_CAMPAIGN.md#indexed-rmsnorm-for-text-only-adaln)
+- The DiT trace change passed bitwise latent and PNG checks on a pinned 1024×1024 request. The integrated build passed 26 native tests and 82 Python tests. The clean stock-path repeat measured 17.13 s on main and 17.20 s with the new counters. Both outputs matched in all 12 timed requests. [Release validation](benchmarks/results/m5-max-36gb-release-050-main-parity.json)
+
+## Earlier releases
+
+[GitHub Releases](https://github.com/phantom5125/onyx-infer/releases)

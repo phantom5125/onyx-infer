@@ -557,15 +557,33 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   latent = session.reshape(latent, {24, static_cast<int64_t>(rows * 2), static_cast<int64_t>(columns * 2)});
   save_tensor(output, "latent", latent);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+  const char* norm_mode = indexed_norm ? "indexed" : "gathered";
+  const char* gate_mode = metal_gate ? "metal" : (indexed_modulation ? "indexed" : "gathered");
+  const char* weight_policy = options.prefetch_weights ? "prefetch" : (options.cache_bytes ? "lru" : "stream");
+  NSMutableDictionary* dispatches = [NSMutableDictionary new];
+  for (const auto& [variant, calls] : session.q4_dispatches()) {
+    dispatches[[NSString stringWithUTF8String:variant.data()]] = @(calls);
+  }
+  NSDictionary* execution = @{
+    @"norm_mode": @(norm_mode), @"gate_mode": @(gate_mode),
+    @"weight_policy": @(weight_policy), @"weight_cache_budget_bytes": @(store.cache_budget()),
+    @"weight_read_bytes": @(store.bytes_read()), @"prefetch_wait_ns": @(store.prefetch_wait_ns()),
+    @"modulation_cache_status": @(modulation_cache_status), @"lazy_modulation": @(lazy_modulation),
+    @"q4_dispatches": dispatches, @"graph_instances": @(session.graph_instances()),
+    @"graph_cache_hits": @(session.graph_cache_hits()),
+  };
+  NSData* execution_data = [NSJSONSerialization dataWithJSONObject:execution options:0 error:nil];
+  NSString* execution_json = [[NSString alloc] initWithData:execution_data encoding:NSUTF8StringEncoding];
   std::printf("{\"stage\":\"dit\",\"profile\":\"%s\",\"steps\":6,\"seconds\":%.6f,\"output\":\"%s\","
               "\"reference_images\":%zu,\"indexed_modulation\":%s,\"metal_gate\":%s,\"norm_mode\":\"%s\",\"gate_mode\":\"%s\","
               "\"graph_batch_mode\":\"%s\",\"q4_nax_fp32_calls\":%u,"
               "\"modulation_cache\":\"%s\",\"modulation_seconds\":%.6f,\"lazy_modulation\":%s,"
               "\"prefetch_weights\":%s,\"prefetch_wait_seconds\":%.6f,"
-              "\"weight_cache\":{\"budget\":%llu,\"bytes\":%llu,\"entries\":%llu,\"hits\":%llu,\"read_calls\":%llu,\"read_bytes\":%llu}}\n",
+              "\"weight_cache\":{\"budget\":%llu,\"bytes\":%llu,\"entries\":%llu,\"hits\":%llu,\"read_calls\":%llu,\"read_bytes\":%llu},"
+              "\"execution\":%s}\n",
               options.profile.c_str(), seconds, output.c_str(), reference_images, indexed_modulation ? "true" : "false",
               metal_gate ? "true" : "false",
-              indexed_norm ? "indexed" : "gathered", metal_gate ? "metal" : (indexed_modulation ? "indexed" : "gathered"),
+              norm_mode, gate_mode,
               graph_batch ? graph_batch_setting.data() : "0", session.q4_nax_fp32_calls(),
               modulation_cache_status, modulation_seconds,
               lazy_modulation ? "true" : "false",
@@ -575,7 +593,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
               static_cast<unsigned long long>(store.cache_entries()),
               static_cast<unsigned long long>(store.cache_hits()),
               static_cast<unsigned long long>(store.read_calls()),
-              static_cast<unsigned long long>(store.bytes_read()));
+              static_cast<unsigned long long>(store.bytes_read()), execution_json.UTF8String);
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
                 session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());

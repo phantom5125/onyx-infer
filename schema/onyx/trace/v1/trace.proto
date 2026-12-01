@@ -16,6 +16,7 @@ message BuildIdentity {
   bytes metallib_sha256 = 6;
   repeated string kernel_variant_ids = 7;
   bytes source_tree_sha256 = 8;
+  bytes native_binary_sha256 = 9;
 }
 
 message RngExecution {
@@ -34,12 +35,28 @@ enum CacheState {
   CACHE_STATE_WARM = 3;
 }
 
+// Observations from a completed native H3 image DiT stage.
+message DiTExecution {
+  string norm_mode = 1;
+  string gate_mode = 2;
+  string weight_policy = 3;
+  uint64 weight_cache_budget_bytes = 4;
+  uint64 weight_read_bytes = 5;
+  uint64 prefetch_wait_ns = 6;
+  string modulation_cache_status = 7;
+  bool lazy_modulation = 8;
+  map<string, uint64> q4_dispatches = 9;
+  uint64 graph_instances = 10;
+  uint64 graph_cache_hits = 11;
+}
+
 message StageTiming {
   onyx.common.v1.StageIdentity stage = 1;
   uint64 encode_time_ns = 2;
   uint64 gpu_time_ns = 3;
   uint64 wall_time_ns = 4;
   uint64 peak_memory_bytes = 5;
+  DiTExecution dit_execution = 6;
 }
 
 message RunRecord {

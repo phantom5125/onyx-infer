@@ -77,8 +77,8 @@
 <div class="stats"><div class="wrap stats-grid">
   <div class="stat"><div class="num">33.1<em>B</em></div><div class="lbl">DiT parameters, group-wise W4, streamed</div></div>
   <div class="stat"><div class="num">16<em> MP</em></div><div class="lbl">4096×4096 direct generation, no upscaler</div></div>
-  <div class="stat"><div class="num">34.65<em> s</em></div><div class="lbl">1024×1024 median on M5 Max, six steps</div></div>
-  <div class="stat"><div class="num">1.86<em> GiB</em></div><div class="lbl">sampled peak process-tree RSS at 1024×1024</div></div>
+  <div class="stat"><div class="num">10.86<em> s</em></div><div class="lbl">Warm 1024² teapot, opt-in M5 Max path, six runs</div></div>
+  <div class="stat"><div class="num">5.00<em> GiB</em></div><div class="lbl">Median peak DiT physical footprint in those runs</div></div>
 </div></div>
 
 <!-- ================= OUTPUT ================= -->
@@ -191,6 +191,15 @@
     including the gaps we haven't closed yet.</p>
   </div>
 
+  <p>On M5 Max (36 GB), the warm 1024² teapot took 16.88 s with stock settings and 10.86 s on the opt-in path
+    (launcher medians, six runs per arm). Peak DiT physical footprint fell from 6.46 to 5.00 GiB.
+    <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json">Measured runs</a></p>
+  <p>The 0.5.0 stock-path release check measured complete process time at 17.13 s on main and 17.20 s with execution recording.
+    <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m5-max-36gb-release-050-main-parity.json">Release validation</a></p>
+  <h3>November 18 historical experiment</h3>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/optimization-progress.svg">
+    <img src="assets/optimization-progress.gif" width="960" height="540" style="max-width:100%;height:auto"
+      alt="Four optimization rounds for one 1024² teapot. Time fell from 42.30 to 34.65 seconds."></picture>
   <div class="tbl-card">
     <table>
       <thead><tr><th>Configuration</th><th class="mono">Commit</th><th class="mono">1024×1024 median</th><th>Output vs. baseline</th></tr></thead>

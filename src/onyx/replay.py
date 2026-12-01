@@ -219,11 +219,19 @@ def execute_case(case: Path, output_root: Path, command, args):
             continue
         if not isinstance(details, dict) or "stage_seconds" not in details:
             continue
+        image_native = details.get("backend") == "onyx-native-cpp-metal"
+        if image_native and details.get("native_binary_sha256"):
+            record.build.native_binary_sha256 = bytes.fromhex(details["native_binary_sha256"])
         for stage_index, (name, seconds) in enumerate(details["stage_seconds"].items()):
             timing = record.stages.add()
             timing.stage.stage_id = name
             timing.stage.stage_index = stage_index
             timing.wall_time_ns = round(float(seconds) * 1e9)
+            if name == "dit" and image_native and details.get("dit_execution") is not None:
+                json_format.ParseDict(details["dit_execution"], timing.dit_execution, ignore_unknown_fields=True)
+                for variant in sorted(timing.dit_execution.q4_dispatches):
+                    if variant not in record.build.kernel_variant_ids:
+                        record.build.kernel_variant_ids.append(variant)
         if "token_count" in details:
             record.metrics.add(name="text_tokens", value=details["token_count"], unit="tokens", source="runner")
     record.metrics.add(name="process_peak_rss", value=peak_rss, unit="bytes", source="psutil")

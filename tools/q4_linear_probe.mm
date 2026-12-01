@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <cstdlib>
 #include <chrono>
 #include <fstream>
 #include <random>
@@ -51,6 +52,7 @@ int main() {
     // reaches the neural-accelerator kernel that bounds the output columns.
     const uint32_t widths[] = {5376, 5360};
     bool all_pass = true;
+    uint64_t expected_dispatches = 0;
     for (const uint32_t n : widths) {
     const size_t packed_count = size_t(n) * k / 2;
     const size_t scale_count = size_t(n) * (k / group);
@@ -110,12 +112,22 @@ int main() {
                                                   options:MTLResourceStorageModeShared];
       onyx::Tensor x{activation_buffer, {test.rows, k}, test.dtype};
       onyx::Tensor y = session.linear(store, "w", x);
+      ++expected_dispatches;
+      // The first case uses FP16, so the BF16 NAX path must report its fallback.
+      const char* mode = std::getenv("ONYX_Q4_LINEAR");
+      if (expected_dispatches == 1 && mode && std::string_view(mode) == "nax" &&
+          !session.q4_dispatches().contains("q4.mpsgraph.f32") &&
+          !session.q4_dispatches().contains("q4.mpsgraph.f32-t")) {
+        std::fprintf(stderr, "FP16 NAX request did not record its MPSGraph fallback\n");
+        return 2;
+      }
       // Median wall time over 10 calls through the engine entry point.
       {
         std::vector<double> samples;
         for (int timing = 0; timing < 10; ++timing) {
           const auto begin = std::chrono::steady_clock::now();
           onyx::Tensor timed = session.linear(store, "w", x);
+          ++expected_dispatches;
           samples.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count());
         }
         std::sort(samples.begin(), samples.end());
@@ -154,6 +166,12 @@ int main() {
       std::printf("%s: max_abs_error %.4g max_relative_error %.4g %s\n", test.name, max_error, max_relative, all_pass ? "PASS" : "FAIL");
     }
     std::remove(store_path.c_str());
+    }
+    uint64_t dispatches = 0;
+    for (const auto& entry : session.q4_dispatches()) dispatches += entry.second;
+    if (dispatches != expected_dispatches) {
+      std::fprintf(stderr, "Expected one observed Q4 dispatch per linear call\n");
+      return 2;
     }
     if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10] && session.q4_nax_fp32_calls() != 11) {
       std::fprintf(stderr, "Expected eleven NAX calls on the aligned m1093 BF16 case, saw %u\n", session.q4_nax_fp32_calls());

@@ -46,6 +46,22 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 ## 性能实测
 
+### M5 Max 上可选的 DiT 加速
+
+以下数据来自已合并的 [#20](https://github.com/phantom5125/onyx-infer/pull/20)，涵盖图批处理和 FP32 scale NAX，0.5.0 发布构建仍需单独验证。各组均在配备 36 GiB 统一内存的 M5 Max 上使用 H3 W4、`max-quality` 档位、种子 42、六步采样，并命中 DiT 调制缓存。
+
+| 请求 | 对照设置 | 端到端耗时中位数 | 加速比 | DiT 峰值物理内存中位数 | 两组样本数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [1024×1024 茶壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json) | 默认设置 → 显式开启加速 | 16.88 秒 → **10.86 秒** | **1.55×** | 6.46 → 5.00 GiB | 6 / 6 |
+| [1024×1024 摩卡壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-prompt-v1.json) | 默认设置 → 显式开启加速 | 17.26 秒 → **11.29 秒** | **1.53×** | 6.47 → 4.88 GiB | 2 / 2 |
+| [4096×4096 茶壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json) | DiT 批处理深度 1 → 深度 2 | 172.39 秒 → **167.35 秒** | **1.03×** | 10.05 → 13.21 GiB | 3 / 4 |
+
+每项对照的 latent 和 PNG 均逐字节一致，纳入统计的样本均未增加 swap。4K 下深度 1 更省内存。以上加速设置需显式开启，M4 Air 验证仍待完成。[启用与复现实测配置](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
+
+0.5.0 合入验证测得默认路径完整进程耗时中位数为 17.13 秒（main）和 17.20 秒（开启执行记录），每组 6 次。[验证数据](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [变更记录](CHANGELOG.md#050)
+
+### 早期原生推理实测
+
 使用 H3 W4 茶壶请求、种子 42、六步采样和 `max-quality` 档位。峰值内存为采样所得的进程树 RSS。
 
 | 设备 | 分辨率 | 耗时 | 峰值 RSS | 测量记录 |
@@ -55,6 +71,12 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 | MacBook Air M4，24 GB | 1024×1024 | 174.98 秒（3 次中位数） | 1.79 GiB | [v0.3.1，电池供电](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
 
 M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调制表。[基准方法与完整结果](docs/OPTIMIZATION_CAMPAIGN.md)
+
+<details><summary>11 月 18 日历史实验：四轮优化，1024² 茶壶</summary>
+
+![11 月 18 日历史实验：四轮优化，1024² 茶壶](site/assets/optimization-progress.gif)
+
+</details>
 
 ## 快速开始
 
