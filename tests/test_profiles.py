@@ -263,6 +263,23 @@ def test_dit_lifetime_memory_keeps_footprint_and_rss_separate():
         native.dit_memory_measurements(stderr.splitlines()[0])
 
 
+@pytest.mark.parametrize(("priority", "message"), [("batch", "multi-request"), ("ttft", "output tokens")])
+def test_single_image_rejects_inapplicable_priority_before_loading_models(priority, message, capsys):
+    with pytest.raises(SystemExit) as error:
+        native_main(["--priority", priority, "--models", "absent", "--prompt", "test", "--output", "test.png"])
+    assert error.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+def test_priority_conflicts_with_legacy_profile_or_weight_overrides(capsys):
+    common = ["--priority", "performance", "--models", "unused", "--prompt", "test", "--output", "test.png"]
+    for override in (["--profile", "max-quality"], ["--dit-cache-mib", "100"], ["--no-prefetch-weights"]):
+        with pytest.raises(SystemExit) as error:
+            native_main(common + override)
+        assert error.value.code == 2
+        assert "--priority" in capsys.readouterr().err
+
+
 def test_weight_cache_budget_replaces_dit_prefetch(capsys):
     # The documented tuning, --dit-cache-mib 10240 with the default profile, must parse. The
     # run then stops at the missing tokenizer of the fixture instead of at an argument error.

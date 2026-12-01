@@ -57,7 +57,7 @@ chunked attention to run H3 within that budget.
 
 ### Opt-in DiT performance on M5 Max
 
-These results come from the graph batching and FP32-scale NAX build merged in [#20](https://github.com/phantom5125/onyx-infer/pull/20), ahead of 0.5.0 release validation. Both arms used an M5 Max with 36 GiB of unified memory, H3 W4, `max-quality`, seed 42, six sampling steps, and a warm DiT modulation cache.
+These results come from the graph batching and FP32-scale NAX build merged in [#20](https://github.com/phantom5125/onyx-infer/pull/20) on November 29. Both arms used an M5 Max with 36 GiB of unified memory, H3 W4, `max-quality`, seed 42, six sampling steps, and a warm DiT modulation cache.
 
 | Request | Compared settings | Median end-to-end time | Speedup | Median peak DiT physical footprint | Samples per arm |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -95,7 +95,7 @@ The [first-image guide](docs/QUICKSTART.md) covers the native build, verified ch
 - **Disk** — About **62 GB** of inference files, including the VAE, PDD heads, and tokenizer. Allow about **200 GB** for the original checkpoint and converted files, plus space for build tools.
 - **Tested hardware** — 1024×1024 generation on M4 Air (24 GB) and M5 Max (36 GB). The minimum supported unified memory is unverified.
 
-The default profile is `max-quality`. Choose `memory-min` to stream VAE weights, `m5-fast` to use the M5 neural accelerators with a different numerical path, or `speed-focus` to evaluate BF16 SIMD and DiT weight caching. [Execution profiles](docs/PROFILES.md)
+Choose `--priority performance` for image latency or `--priority low-memory` to stream VAE weights and minimize residency. The runtime selects the DiT implementation for the device and request. Without a priority, existing commands keep the `max-quality` default. [Execution priorities](docs/PROFILES.md)
 
 Native generation caches DiT modulation tables by default in `~/Library/Caches/onyx-infer/modulation`. Use `--modulation-cache <directory>` to choose a location or `--no-modulation-cache` to disable it. [Native tuning guide](docs/NATIVE_TUNING.md)
 

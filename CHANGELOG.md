@@ -11,6 +11,8 @@ Changes since v0.4.0.
 - OnyxAdaLN adds an opt-in in-place Metal residual gate and a standalone indexed RMSNorm option for text-only DiT. [Metal gate results](docs/OPTIMIZATION_CAMPAIGN.md#onyxadaln-in-place-gated-residual) · [Indexed RMSNorm results](docs/OPTIMIZATION_CAMPAIGN.md#indexed-rmsnorm-for-text-only-adaln)
 - The DiT trace change passed bitwise latent and PNG checks on a pinned 1024×1024 request. The integrated build passed 26 native tests and 82 Python tests. The clean stock-path repeat measured 17.13 s on main and 17.20 s with the new counters. Both outputs matched in all 12 timed requests. [Release validation](benchmarks/results/m5-max-36gb-release-050-main-parity.json)
 
+- Single-image generation and replay accept `--priority performance` and `--priority low-memory`. The DiT record includes the requested priority and effective submission depth. [Execution priorities](docs/PROFILES.md#user-priorities)
+
 ## Earlier releases
 
 [GitHub Releases](https://github.com/phantom5125/onyx-infer/releases)

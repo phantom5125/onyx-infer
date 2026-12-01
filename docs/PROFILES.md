@@ -2,7 +2,20 @@
 
 The profiles share the same W4 model, six-evaluation PDD recipe, and model identity. The profile registry controls execution choices. A new weight format, RNG, or sampling recipe requires a separate identity and validation. [Registry](../config/profiles/profiles.v1.json) · [Evidence report](BENCHMARKS.md)
 
-## Settings
+## User priorities
+
+Use `onyx native-generate --priority performance` or `--priority low-memory` with the usual model, prompt and output arguments. The benchmarks/run_native.py replay driver accepts the same option.
+
+| Priority | H3 single-image behavior |
+| --- | --- |
+| `performance` | Uses exact FP32-scale Q4 NAX projections, an in-place Metal gate and two-block DiT submission for text-only 1024² or 4096² generation on M5 Max with at least 36 GiB. Other devices and requests use the verified MPSGraph path. |
+| `low-memory` | Uses the memory-min plan, with streamed VAE weights, serial weight reads and individual graph submissions. |
+| `batch` | Requires a backend that schedules multiple requests together. H3 native-generate accepts one image per request and rejects this priority up front. |
+| `ttft` | Targets time to first output token. H3 returns an image and rejects this priority up front. |
+
+The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
+
+## Legacy profile settings
 
 | Profile | Text and DiT weights | VAE weights | VAE tiles | DiT weight cache | Weight prefetch | Q4 linear path |
 | --- | --- | --- | --- | --- | --- | --- | --- |

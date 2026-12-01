@@ -75,6 +75,9 @@ def test_replay_preserves_observed_native_dit_path(tmp_path):
             "graph_instances": 25,
             "graph_cache_hits": 2800,
         }
+        if mode == "indexed":
+            execution["graph_batch_depth"] = 2
+            execution["priority"] = "performance"
         report = {
             "backend": "onyx-native-cpp-metal",
             "native_binary_sha256": "ab" * 32,
@@ -94,6 +97,10 @@ def test_replay_preserves_observed_native_dit_path(tmp_path):
     assert execution.weight_read_bytes == 59_514_797_120
     assert execution.prefetch_wait_ns == 182_000
     assert execution.q4_dispatches == {"q4.mpsgraph.f32": 1208, "q4.nax": 4}
+    assert execution.priority == "performance"
+    assert not gathered.stages[1].dit_execution.HasField("priority")
+    assert execution.graph_batch_depth == 2
+    assert not gathered.stages[1].dit_execution.HasField("graph_batch_depth")
     assert execution.graph_cache_hits == 2800
     assert not indexed.stages[0].HasField("dit_execution")
     assert indexed.build.native_binary_sha256 == bytes.fromhex("ab" * 32)

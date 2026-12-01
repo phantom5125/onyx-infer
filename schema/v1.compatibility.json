@@ -2150,6 +2150,12 @@
         "type": 9,
         "type_name": ""
       },
+      "graph_batch_depth": {
+        "label": 1,
+        "number": 12,
+        "type": 13,
+        "type_name": ""
+      },
       "graph_cache_hits": {
         "label": 1,
         "number": 11,
@@ -2184,6 +2190,12 @@
         "label": 1,
         "number": 6,
         "type": 4,
+        "type_name": ""
+      },
+      "priority": {
+        "label": 1,
+        "number": 13,
+        "type": 9,
         "type_name": ""
       },
       "q4_dispatches": {

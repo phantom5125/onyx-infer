@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <chrono>
 #include <fstream>
 #include <random>
@@ -44,6 +45,7 @@ int main() {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     if (!device) { std::fprintf(stderr, "no device\n"); return 1; }
     onyx::GraphSession session(device);
+
     const bool fp32_nax = std::getenv("ONYX_TEST_Q4_NAX_FP32") != nullptr;
     session.enable_q4_nax_fp32(fp32_nax);
 
@@ -69,7 +71,7 @@ int main() {
           maximum = std::max(maximum, std::abs(float(quantized[size_t(row) * k + g * group + i])));
         }
         const float scale = maximum == 0.0f ? 1e-6f : maximum / 7.0f;
-        scales[size_t(row) * (k / group) + g] = scale;
+        scales[size_t(row) * (k / group) + g] = fp32_nax ? scale * (0.061f + 0.0013f * (g % 13)) : scale;
         for (uint32_t i = 0; i < group; ++i) {
           const uint32_t column = g * group + i;
           const uint8_t encoded = uint8_t(quantized[size_t(row) * k + column] + 8);
@@ -113,6 +115,33 @@ int main() {
       onyx::Tensor x{activation_buffer, {test.rows, k}, test.dtype};
       onyx::Tensor y = session.linear(store, "w", x);
       ++expected_dispatches;
+      if (fp32_nax && test.dtype == MPSDataTypeBFloat16 && n == 5376 && test.rows == 1093) {
+        onyx::GraphSession reference(device);
+        const auto expected = reference.linear(store, "w", x);
+        if (std::memcmp(y.data(), expected.data(), y.byte_size()) != 0) {
+          std::fprintf(stderr, "FP32-scale projection differs from MPSGraph\n");
+          return 2;
+        }
+        // Run two dependent Q4 -> graph blocks, then read the result after draining.
+        onyx::Tensor batched = x;
+        onyx::Tensor synchronous = x;
+        for (int block = 0; block < 2; ++block) {
+          synchronous = reference.linear(store, "w", synchronous);
+          synchronous = reference.add(synchronous, synchronous);
+        }
+        for (int block = 0; block < 2; ++block) {
+          session.begin_graph_batch();
+          batched = session.linear(store, "w", batched);
+          batched = session.add(batched, batched);
+          session.finish_graph_batch(true);
+          ++expected_dispatches;
+        }
+        session.wait_for_graph_batch();
+        if (std::memcmp(batched.data(), synchronous.data(), batched.byte_size()) != 0) {
+          std::fprintf(stderr, "Batched Q4 projections differ from synchronous MPSGraph\n");
+          return 2;
+        }
+      }
       // The first case uses FP16, so the BF16 NAX path must report its fallback.
       const char* mode = std::getenv("ONYX_Q4_LINEAR");
       if (expected_dispatches == 1 && mode && std::string_view(mode) == "nax" &&
@@ -167,14 +196,18 @@ int main() {
     }
     std::remove(store_path.c_str());
     }
+    if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10]) {
+      const auto& dispatches = session.q4_dispatches();
+      auto exact = dispatches.find("q4.nax.fp32-scale");
+      if (exact == dispatches.end() || exact->second != 13) {
+        std::fprintf(stderr, "Expected thirteen exact NAX dispatches on the aligned BF16 case\n");
+        return 2;
+      }
+    }
     uint64_t dispatches = 0;
     for (const auto& entry : session.q4_dispatches()) dispatches += entry.second;
     if (dispatches != expected_dispatches) {
       std::fprintf(stderr, "Expected one observed Q4 dispatch per linear call\n");
-      return 2;
-    }
-    if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10] && session.q4_nax_fp32_calls() != 11) {
-      std::fprintf(stderr, "Expected eleven NAX calls on the aligned m1093 BF16 case, saw %u\n", session.q4_nax_fp32_calls());
       return 2;
     }
     return all_pass ? 0 : 2;

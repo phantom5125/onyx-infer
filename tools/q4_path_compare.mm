@@ -12,7 +12,7 @@
 
 // Compare the Q4 linear paths on real packed weights through the engine entry point.
 //
-//   onyx-q4-path-compare <pack> <layer prefix> [rows]
+//   onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact]
 //
 // For MPSGraph with the FP32 dequantization, MPSGraph with the transpose moved off the
 // weight (ONYX_Q4_GRAPH=f32-t), and the neural-accelerator kernel (ONYX_Q4_LINEAR=nax), it
@@ -23,6 +23,7 @@ namespace {
 struct Config {
   const char* mode;
   const char* graph;
+  bool exact = false;
 };
 
 double median_milliseconds(std::vector<double> samples) {
@@ -34,8 +35,9 @@ double median_milliseconds(std::vector<double> samples) {
 
 int main(int argc, char** argv) {
   @autoreleasepool {
-    if (argc < 3) {
-      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows]\n");
+    const bool exact = argc == 5 && std::string_view(argv[4]) == "--exact";
+    if (argc < 3 || argc > 5 || (argc == 5 && !exact)) {
+      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact]\n");
       return 2;
     }
     const std::string pack = argv[1];
@@ -43,7 +45,8 @@ int main(int argc, char** argv) {
     const uint32_t rows = argc > 3 ? uint32_t(std::atoi(argv[3])) : 1093;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     onyx::GraphSession session(device);
-    onyx::WeightStore store(pack, false);
+    // Cache the selected real projection when isolating exact-kernel latency.
+    onyx::WeightStore store(pack, exact);
     const uint32_t n = uint32_t(store.shape(prefix + ".weight")[0]);
     const uint32_t k = uint32_t(store.shape(prefix + ".weight")[1]);
 
@@ -58,16 +61,18 @@ int main(int argc, char** argv) {
     auto buffer = [device newBufferWithBytes:activation.data() length:activation.size() * 2 options:MTLResourceStorageModeShared];
     const onyx::Tensor x{buffer, {rows, k}, MPSDataTypeBFloat16};
 
-    const Config configs[] = {{"mpsgraph", ""}, {"mpsgraph", "f32-t"}, {"nax", ""}};
+    const Config configs[] = {{"mpsgraph", ""}, {"mpsgraph", "f32-t"}, {exact ? "mpsgraph" : "nax", "", exact}};
     std::vector<std::vector<uint16_t>> outputs;
     std::vector<double> medians;
+    const int repetitions = exact ? 61 : 12;
     for (const Config& config : configs) {
+      session.enable_q4_nax_fp32(config.exact);
       setenv("ONYX_Q4_LINEAR", config.mode, 1);
       setenv("ONYX_Q4_GRAPH", config.graph, 1);
       outputs.emplace_back(rows * n);
       std::copy_n(static_cast<const uint16_t*>(session.linear(store, prefix, x).buffer.contents), size_t(rows) * n, outputs.back().data());
       std::vector<double> samples;
-      for (int call = 0; call < 12; ++call) {
+      for (int call = 0; call < repetitions; ++call) {
         const auto begin = std::chrono::steady_clock::now();
         onyx::Tensor again = session.linear(store, prefix, x);
         samples.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count());
@@ -76,9 +81,9 @@ int main(int argc, char** argv) {
     }
     unsetenv("ONYX_Q4_GRAPH");
 
-    std::printf("rows %u n %u k %u, median of 12 calls through GraphSession::linear\n", rows, n, k);
+    std::printf("rows %u n %u k %u, median of %d calls through GraphSession::linear\n", rows, n, k, repetitions);
     for (size_t index = 0; index < 3; ++index) {
-      std::printf("  %-8s %-5s %8.3f ms\n", configs[index].mode, configs[index].graph, medians[index]);
+      std::printf("  %-8s %-5s %8.3f ms\n", configs[index].exact ? "exact" : configs[index].mode, configs[index].graph, medians[index]);
     }
     std::printf("  transpose off the weight versus FP32 dequantization: %s\n",
                 outputs[0] == outputs[1] ? "bit-identical" : "DIFFERENT");
@@ -143,6 +148,11 @@ int main(int argc, char** argv) {
     std::printf("  against BF16 scale and bias, unrounded product: MPSGraph %.4g  neural accelerator %.4g\n", worst[0][1], worst[1][1]);
     std::printf("RMS of the exact outputs %.4g, half-ulp of the BF16 grid there %.4g. Max error in those half-ulps:\n", typical, half_ulp);
     std::printf("  MPSGraph %.3f  neural accelerator %.3f\n", worst_typical[0], worst_typical[1]);
+    if (exact) {
+      const bool dispatched = session.q4_dispatches().contains("q4.nax.fp32-scale");
+      std::printf("FP32-scale NAX dispatch: %s\n", dispatched ? "active" : "fallback");
+      if (differing) return 1;
+    }
     return 0;
   }
 }

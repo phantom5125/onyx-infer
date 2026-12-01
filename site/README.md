@@ -24,3 +24,5 @@ Commit the Markdown and generated HTML together. The generator also supports `--
 ## Deploy
 
 Select **GitHub Actions** as the source in the repository's Pages settings, then dispatch the Pages workflow. Set `ONYX_DEPLOY_PAGES` to `true` to enable automatic deploys after changes to site files on `main`.
+
+The English and Chinese READMEs and the site share `assets/optimization-progress.gif` under the site directory. Its 34 frames show the November 18 series. Regenerate it and the static reduced-motion SVG with `uv run python tools/build_progress_chart.py` from the repository root. The homepage labels the separate warm M5 Max opt-in measurements and the 0.5.0 stock-path release comparison.
