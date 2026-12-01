@@ -17,7 +17,10 @@ from safetensors.numpy import save_file
 from tokenizers import Tokenizer
 
 from onyx.artifacts import sha256_file
-from onyx.profiles import ProfileError, dit_cache_bytes, load_registry, registry_digest, resolve_profile, stage_weights
+from onyx.profiles import (
+    EXECUTION_PRIORITIES, ProfileError, dit_cache_bytes, image_priority_profile,
+    load_registry, registry_digest, resolve_profile, stage_weights,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,21 +84,31 @@ def main(argv=None):
     parser.add_argument("--height", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--native-bin", type=Path, default=ROOT / ".build/onyx-native")
-    parser.add_argument("--profile", default="max-quality", help="Execution profile from config/profiles/profiles.v1.json")
     parser.add_argument("--measure-dit", action="store_true",
                         help="Record the DiT latent SHA-256 and lifetime process memory from macOS time -l")
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument("--priority", choices=EXECUTION_PRIORITIES,
+                        help="Execution objective. H3 single-image generation supports performance and low-memory.")
+    policy.add_argument("--profile", help=argparse.SUPPRESS)  # Legacy replay and benchmark profiles.
     parser.add_argument("--modulation-cache", type=Path,
                         help="Directory for reusable DiT timestep modulation tables (default: ~/Library/Caches/onyx-infer/modulation)")
     parser.add_argument("--no-modulation-cache", action="store_true",
                         help="Compute the DiT modulation tables on every request and write no cache")
-    parser.add_argument("--dit-cache-mib", type=int, help="Override the DiT weight-cache budget in MiB")
+    parser.add_argument("--dit-cache-mib", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--dit-prefetch", action=argparse.BooleanOptionalAction, default=None,
-                        help="Override weight prefetch for the DiT stage only")
+                        help=argparse.SUPPRESS)
     parser.add_argument("--prefetch-weights", action=argparse.BooleanOptionalAction, default=None,
-                        help="Prefetch weights in the text and DiT stages (default: the profile's weight_prefetch knob)")
+                        help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.measure_dit and sys.platform != "darwin":
         parser.error("--measure-dit requires macOS time -l")
+    if args.priority and any(value is not None for value in (args.dit_cache_mib, args.dit_prefetch, args.prefetch_weights)):
+        parser.error("--priority manages weight cache and prefetch settings")
+    try:
+        base_profile = image_priority_profile(args.priority) if args.priority else (args.profile or "max-quality")
+    except ProfileError as error:
+        parser.error(str(error))
+    stage_profile = args.priority or base_profile
     if len(args.reference) > 16:
         parser.error("H3 accepts up to 16 reference images")
     if args.reference:
@@ -106,12 +119,12 @@ def main(argv=None):
                 parser.error(f"Reference image does not exist: {path}")
     try:
         registry = load_registry()
-        resolved = resolve_profile(registry, args.profile)
+        resolved = resolve_profile(registry, base_profile)
         text_prefetch = resolve_weight_prefetch(resolved["knobs"]["weight_prefetch"], args.prefetch_weights)
     except ProfileError as error:
         parser.error(str(error))
     profile_knobs = resolved["knobs"]
-    dit_weight_cache_bytes = dit_cache_bytes(registry, args.profile)
+    dit_weight_cache_bytes = dit_cache_bytes(registry, base_profile)
     if args.dit_cache_mib is not None:
         if not 0 <= args.dit_cache_mib < 2**44:
             parser.error("--dit-cache-mib must be a nonnegative budget representable in 64-bit bytes")
@@ -122,7 +135,14 @@ def main(argv=None):
         parser.error("DiT weight prefetch requires a zero DiT weight-cache budget")
     modulation_cache = resolve_modulation_cache(args.modulation_cache, args.no_modulation_cache)
     environment = os.environ.copy()
-    environment["ONYX_Q4_LINEAR"] = profile_knobs["q4_kernel"]
+    if args.priority:
+        # Named policies own execution settings. Profiling can still observe the selected path.
+        for key in ("ONYX_DIT_INDEXED_MODULATION", "ONYX_DIT_INDEXED_NORM", "ONYX_DIT_METAL_GATE",
+                    "ONYX_DIT_GRAPH_BATCH", "ONYX_DIT_Q4_NAX_FP32", "ONYX_TEXT_GRAPH_BATCH",
+                    "ONYX_TEXT_PREFETCH_DEPTH", "ONYX_Q4_BACKEND", "ONYX_Q4_GRAPH", "ONYX_Q4_LINEAR", "ONYX_VAE_BATCH", "ONYX_PREFETCH_THREADS"):
+            environment.pop(key, None)
+    else:
+        environment["ONYX_Q4_LINEAR"] = profile_knobs["q4_kernel"]
     binary = args.native_bin.resolve()
     if not binary.is_file():
         raise FileNotFoundError(f"Native executable not found: {binary}")
@@ -177,9 +197,9 @@ def main(argv=None):
             ]),
         ]
         for name, arguments in stages:
-            declared_weights = stage_weights(args.profile, profile_knobs, name)
+            declared_weights = stage_weights(base_profile, profile_knobs, name)
             command = [str(binary), name, *arguments, *reference_arguments.get(name, []),
-                       "--profile", args.profile, "--weights", declared_weights]
+                       "--profile", stage_profile, "--weights", declared_weights]
             declared_cache = dit_weight_cache_bytes if name == "dit" else 0
             if name == "dit":
                 command.extend(["--cache-bytes", str(declared_cache)])
@@ -195,7 +215,7 @@ def main(argv=None):
             stage_logs[name] = {"stdout": result.stdout, "stderr": result.stderr}
             if result.returncode:
                 raise RuntimeError(f"Native {name} failed: {result.stderr.strip()}")
-            details = verify_stage_echo(name, result.stdout, args.profile, declared_weights, declared_cache,
+            details = verify_stage_echo(name, result.stdout, stage_profile, declared_weights, declared_cache,
                                         prefetch.get(name, False), name == "dit" and modulation_cache is not None)
             if args.reference and name == "text" and details.get("vision_rows", 0) <= 0:
                 raise RuntimeError("The native text stage did not consume vision features. Rebuild onyx-native.")
@@ -221,7 +241,8 @@ def main(argv=None):
         "backend": "onyx-native-cpp-metal",
         "native_binary_sha256": native_binary_sha256,
         "dit_execution": dit_execution,
-        "profile": args.profile,
+        "profile": base_profile,
+        **({"priority": args.priority} if args.priority else {}),
         "profile_knobs": profile_knobs,
         "profile_registry_sha256": registry_digest(),
         "dit_weight_cache_bytes": dit_weight_cache_bytes,
@@ -296,6 +317,8 @@ def verify_stage_echo(stage: str, stdout: str, profile: str, weights: str, cache
         if modulation_cache != (status != "disabled"):
             raise RuntimeError(f"Native dit echoed modulation cache {status!r}, requested {modulation_cache}")
         execution = details.get("execution")
+        if profile in EXECUTION_PRIORITIES and (execution or {}).get("priority") != profile:
+            raise RuntimeError(f"Native DiT did not confirm priority {profile!r}. Rebuild onyx-native.")
         if execution is not None:
             expected = "prefetch" if prefetch else ("lru" if cache_bytes else "stream")
             if (execution.get("weight_policy") != expected or

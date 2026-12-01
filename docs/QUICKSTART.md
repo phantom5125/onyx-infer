@@ -58,6 +58,8 @@ open artifacts/native-output.png
 
 See the [hardware validation guide](VALIDATION.md) for test commands and the [native tuning guide](NATIVE_TUNING.md) for optional caches and larger images.
 
+Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to minimize residency. The same option is accepted by the replay benchmark. [Execution priorities](PROFILES.md#user-priorities)
+
 ## Edit with reference images
 
 Build `onyx-native` from the current source and install the optional Python `reference` extra. The extra uses MLX to encode the reference pixels. Onyx runs the language encoder, DiT and VAE decoder with the existing H3 W4 package.

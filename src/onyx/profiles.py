@@ -16,8 +16,24 @@ PROFILE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 NATIVE_STAGES = ("text", "dit", "vae")
 
 
+EXECUTION_PRIORITIES = ("performance", "low-memory", "batch", "ttft")
+
+
 class ProfileError(ValueError):
     """The registry or requested profile is invalid."""
+
+
+def image_priority_profile(priority: str) -> str:
+    """Resolve the base profile for a single H3 image request."""
+    if priority == "performance":
+        return "max-quality"
+    if priority == "low-memory":
+        return "memory-min"
+    if priority == "batch":
+        raise ProfileError("Batch priority requires a multi-request backend. H3 native-generate processes one image per request.")
+    if priority == "ttft":
+        raise ProfileError("TTFT priority requires a backend that generates output tokens. H3 returns an image.")
+    raise ProfileError(f"Unknown execution priority {priority!r}")
 
 
 def registry_digest(path: Path | None = None) -> str:

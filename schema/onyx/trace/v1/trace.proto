@@ -48,6 +48,9 @@ message DiTExecution {
   map<string, uint64> q4_dispatches = 9;
   uint64 graph_instances = 10;
   uint64 graph_cache_hits = 11;
+  // Maximum number of DiT blocks submitted before waiting. Zero uses individual graph runs.
+  optional uint32 graph_batch_depth = 12;
+  optional string priority = 13;
 }
 
 message StageTiming {

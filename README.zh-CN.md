@@ -48,7 +48,7 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 ### M5 Max 上可选的 DiT 加速
 
-以下数据来自已合并的 [#20](https://github.com/phantom5125/onyx-infer/pull/20)，涵盖图批处理和 FP32 scale NAX，0.5.0 发布构建仍需单独验证。各组均在配备 36 GiB 统一内存的 M5 Max 上使用 H3 W4、`max-quality` 档位、种子 42、六步采样，并命中 DiT 调制缓存。
+以下数据来自已合并的 [#20](https://github.com/phantom5125/onyx-infer/pull/20)，涵盖图批处理和 FP32 scale NAX，测于 11 月 29 日。各组均在配备 36 GiB 统一内存的 M5 Max 上使用 H3 W4、`max-quality` 档位、种子 42、六步采样，并命中 DiT 调制缓存。
 
 | 请求 | 对照设置 | 端到端耗时中位数 | 加速比 | DiT 峰值物理内存中位数 | 两组样本数 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -86,7 +86,7 @@ M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调�
 - **磁盘** — W4 推理文件约 **62 GB**，包含 VAE、PDD heads 和 tokenizer。原始权重与转换产物合计预留约 **200 GB**，构建工具另计。
 - **已实测机型** — M4 Air（24 GB）和 M5 Max（36 GB）均完成 1024×1024 出图。统一内存下限尚未验证。
 
-默认档位为 `max-quality`。使用 `memory-min` 可流式读取 VAE 权重。M5 上的 `m5-fast` 使用神经网络加速器，采用不同的数值路径。`speed-focus` 用于评估 BF16 SIMD 和 DiT 权重缓存。[执行档位](docs/PROFILES.md)
+单图生成用 `--priority performance` 选择性能优先，或用 `--priority low-memory` 选择低内存优先。运行时根据设备和请求选择 DiT 实现。省略优先级时沿用 `max-quality` 默认档位。[执行策略](docs/PROFILES.md)
 
 原生推理默认将 DiT 调制表缓存在 `~/Library/Caches/onyx-infer/modulation`。可通过 `--modulation-cache <目录>` 指定位置，或使用 `--no-modulation-cache` 关闭缓存。[原生推理调优](docs/NATIVE_TUNING.md)
 

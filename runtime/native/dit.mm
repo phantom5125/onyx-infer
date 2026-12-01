@@ -417,20 +417,26 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const int64_t target_start = text_count + reference_patch_count;
   const int64_t sequence_count = target_start + image_count;
   const size_t reference_images = references.grids.size();
-  const char* metal_gate_env = std::getenv("ONYX_DIT_METAL_GATE");
-  const bool metal_gate = metal_gate_env && std::string_view(metal_gate_env) == "1";
+  const bool managed = options.profile == "performance" || options.profile == "low-memory";
+  // The integrated path was verified for text-only 1K and 4K on the 36 GiB M5 Max.
+  const bool fast_dit = options.profile == "performance" && reference_images == 0 &&
+      width == height && (width == 1024 || width == 4096) &&
+      [device.name isEqualToString:@"Apple M5 Max"] && [device supportsFamily:MTLGPUFamilyApple10] &&
+      NSProcessInfo.processInfo.physicalMemory >= (36ULL << 30) && GraphSession::uses_mpsgraph_linears();
+  const char* metal_gate_env = managed ? nullptr : std::getenv("ONYX_DIT_METAL_GATE");
+  const bool metal_gate = fast_dit || (metal_gate_env && std::string_view(metal_gate_env) == "1");
   const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
-  const std::string_view graph_batch_setting = graph_batch_env ? graph_batch_env : "0";
+  const std::string_view graph_batch_setting = managed ? (fast_dit ? "2" : "0") : (graph_batch_env ? graph_batch_env : "0");
   const bool graph_pipeline = graph_batch_setting == "2";
   const bool graph_split = graph_batch_setting == "split";
   const bool graph_batch = graph_batch_setting == "1" || graph_pipeline || graph_split;
   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
-  const char* indexed_modulation_env = std::getenv("ONYX_DIT_INDEXED_MODULATION");
+  const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
   const bool indexed_modulation = reference_images && indexed_modulation_env &&
       std::string_view(indexed_modulation_env) == "1";
-  const char* indexed_norm_env = std::getenv("ONYX_DIT_INDEXED_NORM");
+  const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
   const bool text_indexed_norm = !reference_images && indexed_norm_env &&
       std::string_view(indexed_norm_env) == "1";
   const bool indexed_norm = metal_gate || indexed_modulation || text_indexed_norm;
@@ -452,7 +458,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   patches = session.transpose(patches, {1, 3, 0, 2, 4});
   patches = session.reshape(patches, {static_cast<int64_t>(image_count), 96});
   const char* nax_fp32_env = std::getenv("ONYX_DIT_Q4_NAX_FP32");
-  session.enable_q4_nax_fp32(nax_fp32_env && std::string_view(nax_fp32_env) == "1");
+  session.enable_q4_nax_fp32(managed ? fast_dit : (nax_fp32_env && std::string_view(nax_fp32_env) == "1"));
   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
   // where the next step's patch projection and block 0 follow the last block.
   const auto queue_block = [&](uint32_t layer) {
@@ -564,14 +570,16 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   for (const auto& [variant, calls] : session.q4_dispatches()) {
     dispatches[[NSString stringWithUTF8String:variant.data()]] = @(calls);
   }
-  NSDictionary* execution = @{
+  NSMutableDictionary* execution = [@{
     @"norm_mode": @(norm_mode), @"gate_mode": @(gate_mode),
     @"weight_policy": @(weight_policy), @"weight_cache_budget_bytes": @(store.cache_budget()),
     @"weight_read_bytes": @(store.bytes_read()), @"prefetch_wait_ns": @(store.prefetch_wait_ns()),
     @"modulation_cache_status": @(modulation_cache_status), @"lazy_modulation": @(lazy_modulation),
     @"q4_dispatches": dispatches, @"graph_instances": @(session.graph_instances()),
     @"graph_cache_hits": @(session.graph_cache_hits()),
-  };
+    @"graph_batch_depth": @(graph_pipeline ? 2 : (graph_batch ? 1 : 0)),
+  } mutableCopy];
+  if (managed) execution[@"priority"] = @(options.profile.c_str());
   NSData* execution_data = [NSJSONSerialization dataWithJSONObject:execution options:0 error:nil];
   NSString* execution_json = [[NSString alloc] initWithData:execution_data encoding:NSUTF8StringEncoding];
   std::printf("{\"stage\":\"dit\",\"profile\":\"%s\",\"steps\":6,\"seconds\":%.6f,\"output\":\"%s\","

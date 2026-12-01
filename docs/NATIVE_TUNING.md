@@ -1,6 +1,6 @@
 # Tune native H3 generation
 
-Use the default `max-quality` profile with a built native engine and a staged W4 pack. The two cache options apply to different parts of the DiT stage.
+Use `--priority performance` or `--priority low-memory` for generation. The lower-level settings below reproduce historical profile experiments. [Execution priorities](PROFILES.md#user-priorities) The two cache options apply to different parts of the DiT stage.
 
 | Option | Scope | Cost on the tested model |
 | --- | --- | --- |
