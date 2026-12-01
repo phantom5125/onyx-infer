@@ -133,6 +133,7 @@ float fp16_bits_to_float(uint16_t bits);
 class GraphSession {
  public:
   explicit GraphSession(id<MTLDevice> device);
+  static bool uses_mpsgraph_linears();
   Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x);
   Tensor matmul(const Tensor& x, const Tensor& weight);
   Tensor rms_norm(const Tensor& x, const Tensor& weight, double epsilon);
@@ -164,11 +165,18 @@ class GraphSession {
   std::vector<Tensor> modulation_parts(const Tensor& rows, const Tensor& indices);
   std::vector<Tensor> modulation_gates(const Tensor& rows, const Tensor& indices);
   Tensor cast(const Tensor& x, MPSDataType dtype);
+  void begin_graph_batch();
+  void finish_graph_batch(bool defer_wait = false);
+  void wait_for_graph_batch();
+  void enable_q4_nax_fp32(bool enabled) { q4_nax_fp32_ = enabled; }
+  uint32_t q4_nax_fp32_calls() const { return q4_nax_fp32_calls_; }
   void enable_profiling(bool enabled) { profile_enabled_ = enabled; }
   std::string profile_json() const;
 
  private:
   id<MTLCommandQueue> queue_;
+  MPSCommandBuffer* graph_batch_ = nil;
+  id<MTLCommandBuffer> submitted_graph_batch_ = nil;
   NSMutableDictionary* graphs_;
   std::map<std::string, Tensor> zero_cache_;
   id<MTLComputePipelineState> adaln_gate_pipeline_ = nil;
@@ -190,7 +198,9 @@ class GraphSession {
   // Q4 linear layers on the M5 neural accelerators, in q4_nax.mm.
   bool nax_available();
   Tensor linear_q4_nax(const std::string& weight_name, const Tensor& weight, const Tensor& scales,
-                       const Tensor& x, int64_t n, int64_t k);
+                       const Tensor& x, int64_t n, int64_t k, bool fp32_scale = false);
+  bool q4_nax_fp32_ = false;
+  uint32_t q4_nax_fp32_calls_ = 0;
   std::map<std::string, id<MTLComputePipelineState>> nax_pipelines_;
   // BF16 scales and affine biases per weight, which is how the NAX kernel takes them.
   std::map<std::string, std::pair<Tensor, Tensor>> nax_affine_;

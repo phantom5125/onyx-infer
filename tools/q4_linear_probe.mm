@@ -43,6 +43,8 @@ int main() {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     if (!device) { std::fprintf(stderr, "no device\n"); return 1; }
     onyx::GraphSession session(device);
+    const bool fp32_nax = std::getenv("ONYX_TEST_Q4_NAX_FP32") != nullptr;
+    session.enable_q4_nax_fp32(fp32_nax);
 
     const uint32_t k = 5376, group = 64;
     // 5376 columns match every Q4 layer of the model. 5360 is not a multiple of 64, which
@@ -152,6 +154,10 @@ int main() {
       std::printf("%s: max_abs_error %.4g max_relative_error %.4g %s\n", test.name, max_error, max_relative, all_pass ? "PASS" : "FAIL");
     }
     std::remove(store_path.c_str());
+    }
+    if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10] && session.q4_nax_fp32_calls() != 11) {
+      std::fprintf(stderr, "Expected eleven NAX calls on the aligned m1093 BF16 case, saw %u\n", session.q4_nax_fp32_calls());
+      return 2;
     }
     return all_pass ? 0 : 2;
   }

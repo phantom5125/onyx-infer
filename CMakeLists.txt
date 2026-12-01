@@ -149,6 +149,8 @@ set_tests_properties(onyx_q4_linear_dispatch PROPERTIES ENVIRONMENT "ONYX_Q4_LIN
 # back to MPSGraph and this check exercises that fallback.
 add_test(NAME onyx_q4_linear_nax COMMAND onyx-q4-linear-probe)
 set_tests_properties(onyx_q4_linear_nax PROPERTIES ENVIRONMENT "ONYX_Q4_LINEAR=nax")
+add_test(NAME onyx_q4_linear_nax_fp32 COMMAND onyx-q4-linear-probe)
+set_tests_properties(onyx_q4_linear_nax_fp32 PROPERTIES ENVIRONMENT "ONYX_Q4_LINEAR=mpsgraph;ONYX_TEST_Q4_NAX_FP32=1")
 if(ONYX_MLX_AVAILABLE)
   add_test(NAME onyx_q4_linear_mlx COMMAND onyx-q4-linear-probe)
   set_tests_properties(onyx_q4_linear_mlx PROPERTIES ENVIRONMENT "ONYX_Q4_LINEAR=;ONYX_Q4_BACKEND=mlx")

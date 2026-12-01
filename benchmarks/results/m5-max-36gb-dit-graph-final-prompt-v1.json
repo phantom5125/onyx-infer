@@ -1,0 +1,598 @@
+{
+  "protocol": "onyx.ab-compare.v1",
+  "label": "m5-max-36gb-dit-graph-final-prompt-v1",
+  "profile": "max-quality",
+  "request": {
+    "prompt": "Turn the octagonal moka pot into a classic engineering blueprint poster. Use a dark-blue background with a light grid, and render all graphics as white line drawings with a slightly weathered grain. Center the uppercase title \u201cMOKA POT\u201d at the top. Arrange an exploded view of the components vertically on the left: lid with small Bakelite knob, upper chamber with handle, stainless-steel filter screen, rubber gasket, funnel filter basket, and lower chamber with safety pressure-release valve. Place a larger cross-section at the upper right showing the internal water path and coffee chamber, and smaller top and side views at the lower right. Include dimension lines, leader lines, and letter labels throughout. Portrait 3:4, with a technical-drawing layout.",
+    "size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "seed": "42"
+  },
+  "method": "Same machine and W4 package; arms alternate in rotating order after per-arm warmups",
+  "warmups_per_arm": 0,
+  "rounds": 2,
+  "common_args": [],
+  "profile_enabled": false,
+  "summary": {
+    "stock": {
+      "samples_seconds": [
+        17.279154042014852,
+        17.23833362502046
+      ],
+      "seconds_median": 17.258743833517656,
+      "seconds_min": 17.23833362502046,
+      "seconds_max": 17.279154042014852,
+      "stage_seconds_median": {
+        "text": 2.2127637914964,
+        "dit": 13.61807664547814,
+        "vae": 1.419527250021929
+      },
+      "peak_rss_bytes_max": 2016362496,
+      "contended_rounds": [],
+      "binary": "/Users/daocheng/workspace/onyx-infer/.worktrees/m5-max-performance-20261128/.build/onyx-native",
+      "args": [],
+      "env": [
+        "ONYX_DIT_GRAPH_BATCH=0",
+        "ONYX_DIT_METAL_GATE=0",
+        "ONYX_DIT_INDEXED_NORM=0",
+        "ONYX_TEXT_GRAPH_BATCH=0",
+        "ONYX_DIT_Q4_NAX_FP32=0"
+      ],
+      "launcher_root": null,
+      "output_sha256": [
+        "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae"
+      ],
+      "all_outputs_identical": true,
+      "build_identity": {
+        "binary_sha256": "8e49254d40d81273675c205758361e048224d38c5460b04ed995d29329a5f392",
+        "sibling_metallib_sha256": "e25bba55487640fe06ec50d9d15fb1bd7c651c152a6cb0fd10738b7576996b69",
+        "launcher_revision": "6126bf6b206b84eb8c2b6a8ed5acd70f7ba04350",
+        "launcher_dirty": true
+      },
+      "latent_sha256": [
+        "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      ],
+      "dit_peak_footprint_bytes_median": 6952380732.0
+    },
+    "candidate": {
+      "samples_seconds": [
+        11.33548750000773,
+        11.249700582993682
+      ],
+      "seconds_median": 11.292594041500706,
+      "seconds_min": 11.249700582993682,
+      "seconds_max": 11.33548750000773,
+      "stage_seconds_median": {
+        "text": 2.223653958499199,
+        "dit": 7.608652958006132,
+        "vae": 1.4516577290196437
+      },
+      "peak_rss_bytes_max": 2183282688,
+      "contended_rounds": [],
+      "binary": "/Users/daocheng/workspace/onyx-infer/.worktrees/m5-max-performance-20261128/.build/onyx-native",
+      "args": [],
+      "env": [
+        "ONYX_DIT_GRAPH_BATCH=2",
+        "ONYX_DIT_METAL_GATE=1",
+        "ONYX_DIT_INDEXED_NORM=1",
+        "ONYX_TEXT_GRAPH_BATCH=1",
+        "ONYX_DIT_Q4_NAX_FP32=1"
+      ],
+      "launcher_root": null,
+      "output_sha256": [
+        "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae"
+      ],
+      "all_outputs_identical": true,
+      "build_identity": {
+        "binary_sha256": "8e49254d40d81273675c205758361e048224d38c5460b04ed995d29329a5f392",
+        "sibling_metallib_sha256": "e25bba55487640fe06ec50d9d15fb1bd7c651c152a6cb0fd10738b7576996b69",
+        "launcher_revision": "6126bf6b206b84eb8c2b6a8ed5acd70f7ba04350",
+        "launcher_dirty": true
+      },
+      "latent_sha256": [
+        "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      ],
+      "dit_peak_footprint_bytes_median": 5239212552.0,
+      "speedup_vs_first_arm": 1.5283241184524234
+    }
+  },
+  "runs": [
+    {
+      "arm": "stock",
+      "wall_seconds": 17.430080582969822,
+      "total_seconds": 17.279154042014852,
+      "stage_seconds": {
+        "text": 2.1891064579831436,
+        "dit": 13.695354208000936,
+        "vae": 1.387118292041123
+      },
+      "token_count": 154,
+      "peak_rss_bytes": 2016362496,
+      "png_sha256": "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae",
+      "png_bytes": 1605054,
+      "stages": {
+        "text": {
+          "stage": "text",
+          "profile": "max-quality",
+          "tokens": 154,
+          "seconds": 2.154417,
+          "vision_rows": 0,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 0.261534,
+          "graph_batch": false,
+          "prefetch_depth": 1,
+          "stderr_tail": "Failed to import MPS module\nnative text layer 10/50\nnative text layer 20/50\nnative text layer 30/50\nnative text layer 40/50\nnative text layer 50/50\n"
+        },
+        "dit": {
+          "stage": "dit",
+          "profile": "max-quality",
+          "steps": 6,
+          "seconds": 13.643962,
+          "reference_images": 0,
+          "indexed_modulation": false,
+          "metal_gate": false,
+          "norm_mode": "gathered",
+          "gate_mode": "gathered",
+          "graph_batch_mode": "0",
+          "q4_nax_fp32_calls": 0,
+          "modulation_cache": "hit",
+          "modulation_seconds": 0.05422,
+          "lazy_modulation": false,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 0.000376,
+          "weight_cache": {
+            "budget": 0,
+            "bytes": 0,
+            "entries": 0,
+            "hits": 0,
+            "read_calls": 2646,
+            "read_bytes": 59514797120
+          },
+          "stderr_tail": "Failed to import MPS module\nFailed to import MPS module\nnative DiT step 1/6, 2.445 s, Metal allocated 8.16 GiB\nnative DiT step 2/6, 2.192 s, Metal allocated 8.16 GiB\nnative DiT step 3/6, 2.174 s, Metal allocated 8.16 GiB\nnative DiT step 4/6, 2.175 s, Metal allocated 8.16 GiB\nnative DiT step 5/6, 2.169 s, Metal allocated 8.16 GiB\nnative DiT step 6/6, 2.170 s, Metal allocated 7.98 GiB\n       13.69 real         0.59 user        11.63 sys\n          1823522816  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n             3644868  page reclaims\n                3620  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                 447  voluntary context switches\n               44156  involuntary context switches\n         84827106777  instructions retired\n         48886994661  cycles elapsed\n          6947096880  peak memory footprint\n"
+        },
+        "vae": {
+          "stage": "vae",
+          "profile": "max-quality",
+          "weights": "resident",
+          "seconds": 1.360893,
+          "tiles": 25,
+          "decode_batch": 25,
+          "stderr_tail": "Failed to import MPS module\n"
+        }
+      },
+      "idle_wait_seconds": 0.0,
+      "foreign_native_after": [],
+      "load_before": {
+        "loadavg_1m": 1.9,
+        "busiest": [
+          {
+            "pid": 99409,
+            "name": "proactiveeventtrackerd",
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 99410,
+            "name": "FeatureAccessAgent",
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 99411,
+            "name": "com.apple.sbd",
+            "cpu_percent": 0.0
+          }
+        ]
+      },
+      "load_after": {
+        "loadavg_1m": 1.9,
+        "busiest": [
+          {
+            "pid": 5641,
+            "name": "\u9752\u4e91\u68af-\u6781\u901f",
+            "cpu_percent": 0.6
+          },
+          {
+            "pid": 711,
+            "name": "Activity Monitor",
+            "cpu_percent": 0.9
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 21.0
+          }
+        ]
+      },
+      "dit_measurements": {
+        "peak_footprint_bytes": 6947096880,
+        "peak_rss_bytes": 1823522816,
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      },
+      "swap_before_bytes": 4202168320,
+      "swap_after_bytes": 4202168320,
+      "swap_delta_bytes": 0,
+      "round": 0
+    },
+    {
+      "arm": "candidate",
+      "wall_seconds": 11.508092375006527,
+      "total_seconds": 11.33548750000773,
+      "stage_seconds": {
+        "text": 2.2245944580063224,
+        "dit": 7.629801875038538,
+        "vae": 1.4723075410001911
+      },
+      "token_count": 154,
+      "peak_rss_bytes": 2168029184,
+      "png_sha256": "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae",
+      "png_bytes": 1605054,
+      "stages": {
+        "text": {
+          "stage": "text",
+          "profile": "max-quality",
+          "tokens": 154,
+          "seconds": 2.194433,
+          "vision_rows": 0,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 1.308852,
+          "graph_batch": true,
+          "prefetch_depth": 1,
+          "stderr_tail": "Failed to import MPS module\nnative text layer 10/50\nnative text layer 20/50\nnative text layer 30/50\nnative text layer 40/50\nnative text layer 50/50\n"
+        },
+        "dit": {
+          "stage": "dit",
+          "profile": "max-quality",
+          "steps": 6,
+          "seconds": 7.591908,
+          "reference_images": 0,
+          "indexed_modulation": false,
+          "metal_gate": true,
+          "norm_mode": "indexed",
+          "gate_mode": "metal",
+          "graph_batch_mode": "2",
+          "q4_nax_fp32_calls": 1200,
+          "modulation_cache": "hit",
+          "modulation_seconds": 0.054978,
+          "lazy_modulation": false,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 1.543166,
+          "weight_cache": {
+            "budget": 0,
+            "bytes": 0,
+            "entries": 0,
+            "hits": 0,
+            "read_calls": 2646,
+            "read_bytes": 59514797120
+          },
+          "stderr_tail": "Failed to import MPS module\nFailed to import MPS module\nnative DiT step 1/6, 1.747 s, Metal allocated 6.00 GiB\nnative DiT step 2/6, 1.101 s, Metal allocated 6.00 GiB\nnative DiT step 3/6, 1.103 s, Metal allocated 6.00 GiB\nnative DiT step 4/6, 1.103 s, Metal allocated 3.95 GiB\nnative DiT step 5/6, 1.103 s, Metal allocated 3.95 GiB\nnative DiT step 6/6, 1.102 s, Metal allocated 3.77 GiB\n        7.62 real         0.36 user         9.97 sys\n          2083454976  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n             3644625  page reclaims\n                3580  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                 465  voluntary context switches\n               33354  involuntary context switches\n         73979902334  instructions retired\n         42396163490  cycles elapsed\n          5243374088  peak memory footprint\n"
+        },
+        "vae": {
+          "stage": "vae",
+          "profile": "max-quality",
+          "weights": "resident",
+          "seconds": 1.445073,
+          "tiles": 25,
+          "decode_batch": 25,
+          "stderr_tail": "Failed to import MPS module\n"
+        }
+      },
+      "idle_wait_seconds": 0.0,
+      "foreign_native_after": [],
+      "load_before": {
+        "loadavg_1m": 1.9,
+        "busiest": [
+          {
+            "pid": 48445,
+            "name": "amsengagementd",
+            "cpu_percent": 0.3
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 2.7
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 100.0
+          }
+        ]
+      },
+      "load_after": {
+        "loadavg_1m": 1.77,
+        "busiest": [
+          {
+            "pid": 711,
+            "name": "Activity Monitor",
+            "cpu_percent": 0.7
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 0.8
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 21.5
+          }
+        ]
+      },
+      "dit_measurements": {
+        "peak_footprint_bytes": 5243374088,
+        "peak_rss_bytes": 2083454976,
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      },
+      "swap_before_bytes": 4202168320,
+      "swap_after_bytes": 4202168320,
+      "swap_delta_bytes": 0,
+      "round": 0
+    },
+    {
+      "arm": "candidate",
+      "wall_seconds": 11.415578707994428,
+      "total_seconds": 11.249700582993682,
+      "stage_seconds": {
+        "text": 2.222713458992075,
+        "dit": 7.587504040973727,
+        "vae": 1.4310079170390964
+      },
+      "token_count": 154,
+      "peak_rss_bytes": 2183282688,
+      "png_sha256": "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae",
+      "png_bytes": 1605054,
+      "stages": {
+        "text": {
+          "stage": "text",
+          "profile": "max-quality",
+          "tokens": 154,
+          "seconds": 2.19415,
+          "vision_rows": 0,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 1.413903,
+          "graph_batch": true,
+          "prefetch_depth": 1,
+          "stderr_tail": "Failed to import MPS module\nnative text layer 10/50\nnative text layer 20/50\nnative text layer 30/50\nnative text layer 40/50\nnative text layer 50/50\n"
+        },
+        "dit": {
+          "stage": "dit",
+          "profile": "max-quality",
+          "steps": 6,
+          "seconds": 7.552016,
+          "reference_images": 0,
+          "indexed_modulation": false,
+          "metal_gate": true,
+          "norm_mode": "indexed",
+          "gate_mode": "metal",
+          "graph_batch_mode": "2",
+          "q4_nax_fp32_calls": 1200,
+          "modulation_cache": "hit",
+          "modulation_seconds": 0.054963,
+          "lazy_modulation": false,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 1.504289,
+          "weight_cache": {
+            "budget": 0,
+            "bytes": 0,
+            "entries": 0,
+            "hits": 0,
+            "read_calls": 2646,
+            "read_bytes": 59514797120
+          },
+          "stderr_tail": "Failed to import MPS module\nFailed to import MPS module\nnative DiT step 1/6, 1.721 s, Metal allocated 6.00 GiB\nnative DiT step 2/6, 1.101 s, Metal allocated 6.00 GiB\nnative DiT step 3/6, 1.103 s, Metal allocated 6.00 GiB\nnative DiT step 4/6, 1.104 s, Metal allocated 3.95 GiB\nnative DiT step 5/6, 1.104 s, Metal allocated 3.95 GiB\nnative DiT step 6/6, 1.103 s, Metal allocated 3.77 GiB\n        7.58 real         0.37 user        10.05 sys\n          2086207488  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n             3644630  page reclaims\n                3580  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                 458  voluntary context switches\n               33489  involuntary context switches\n         74172790915  instructions retired\n         42659197797  cycles elapsed\n          5235051016  peak memory footprint\n"
+        },
+        "vae": {
+          "stage": "vae",
+          "profile": "max-quality",
+          "weights": "resident",
+          "seconds": 1.406256,
+          "tiles": 25,
+          "decode_batch": 25,
+          "stderr_tail": "Failed to import MPS module\n"
+        }
+      },
+      "idle_wait_seconds": 0.0,
+      "foreign_native_after": [],
+      "load_before": {
+        "loadavg_1m": 1.77,
+        "busiest": [
+          {
+            "pid": 745,
+            "name": "ControlCenter",
+            "cpu_percent": 1.1
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 2.9
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 99.9
+          }
+        ]
+      },
+      "load_after": {
+        "loadavg_1m": 1.88,
+        "busiest": [
+          {
+            "pid": 417,
+            "name": "loginwindow",
+            "cpu_percent": 1.4
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 1.6
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 21.5
+          }
+        ]
+      },
+      "dit_measurements": {
+        "peak_footprint_bytes": 5235051016,
+        "peak_rss_bytes": 2086207488,
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      },
+      "swap_before_bytes": 4202168320,
+      "swap_after_bytes": 4202168320,
+      "swap_delta_bytes": 0,
+      "round": 1
+    },
+    {
+      "arm": "stock",
+      "wall_seconds": 17.429158916987944,
+      "total_seconds": 17.23833362502046,
+      "stage_seconds": {
+        "text": 2.236421125009656,
+        "dit": 13.540799082955346,
+        "vae": 1.451936208002735
+      },
+      "token_count": 154,
+      "peak_rss_bytes": 1931198464,
+      "png_sha256": "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae",
+      "png_bytes": 1605054,
+      "stages": {
+        "text": {
+          "stage": "text",
+          "profile": "max-quality",
+          "tokens": 154,
+          "seconds": 2.207432,
+          "vision_rows": 0,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 0.364558,
+          "graph_batch": false,
+          "prefetch_depth": 1,
+          "stderr_tail": "Failed to import MPS module\nnative text layer 10/50\nnative text layer 20/50\nnative text layer 30/50\nnative text layer 40/50\nnative text layer 50/50\n"
+        },
+        "dit": {
+          "stage": "dit",
+          "profile": "max-quality",
+          "steps": 6,
+          "seconds": 13.485318,
+          "reference_images": 0,
+          "indexed_modulation": false,
+          "metal_gate": false,
+          "norm_mode": "gathered",
+          "gate_mode": "gathered",
+          "graph_batch_mode": "0",
+          "q4_nax_fp32_calls": 0,
+          "modulation_cache": "hit",
+          "modulation_seconds": 0.055566,
+          "lazy_modulation": false,
+          "prefetch_weights": true,
+          "prefetch_wait_seconds": 0.000341,
+          "weight_cache": {
+            "budget": 0,
+            "bytes": 0,
+            "entries": 0,
+            "hits": 0,
+            "read_calls": 2646,
+            "read_bytes": 59514797120
+          },
+          "stderr_tail": "Failed to import MPS module\nFailed to import MPS module\nnative DiT step 1/6, 2.347 s, Metal allocated 8.16 GiB\nnative DiT step 2/6, 2.159 s, Metal allocated 8.16 GiB\nnative DiT step 3/6, 2.162 s, Metal allocated 8.16 GiB\nnative DiT step 4/6, 2.169 s, Metal allocated 8.16 GiB\nnative DiT step 5/6, 2.166 s, Metal allocated 8.16 GiB\nnative DiT step 6/6, 2.160 s, Metal allocated 7.98 GiB\n       13.53 real         0.58 user        11.63 sys\n          1823490048  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n             3644887  page reclaims\n                3593  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                 429  voluntary context switches\n               43161  involuntary context switches\n         84378355295  instructions retired\n         49030668740  cycles elapsed\n          6957664584  peak memory footprint\n"
+        },
+        "vae": {
+          "stage": "vae",
+          "profile": "max-quality",
+          "weights": "resident",
+          "seconds": 1.427364,
+          "tiles": 25,
+          "decode_batch": 25,
+          "stderr_tail": "Failed to import MPS module\n"
+        }
+      },
+      "idle_wait_seconds": 0.0,
+      "foreign_native_after": [],
+      "load_before": {
+        "loadavg_1m": 1.88,
+        "busiest": [
+          {
+            "pid": 5501,
+            "name": "ZCode Helper",
+            "cpu_percent": 2.6
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 3.4
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 99.9
+          }
+        ]
+      },
+      "load_after": {
+        "loadavg_1m": 1.73,
+        "busiest": [
+          {
+            "pid": 2453,
+            "name": "DeepSeek Harness",
+            "cpu_percent": 0.9
+          },
+          {
+            "pid": 702,
+            "name": "Kimi Code",
+            "cpu_percent": 1.0
+          },
+          {
+            "pid": 38893,
+            "name": "python3.13",
+            "cpu_percent": 21.5
+          }
+        ]
+      },
+      "dit_measurements": {
+        "peak_footprint_bytes": 6957664584,
+        "peak_rss_bytes": 1823490048,
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f"
+      },
+      "swap_before_bytes": 4202168320,
+      "swap_after_bytes": 4202168320,
+      "swap_delta_bytes": 0,
+      "round": 1
+    }
+  ],
+  "device": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    },
+    "target_id": "mac17-14-m5-max-36gb"
+  },
+  "model": {
+    "manifest_sha256": "88a48c026021c05f0c6d7d16bf4d03c86ebb6c7755e6159f7d0594d3439ace88",
+    "package_report": {
+      "protocol": "onyx.model-package.v1",
+      "model_id": "minimax-h3-image",
+      "source_revision": "df334556f585a596a710cf4f7ce3a567c0738ee5",
+      "source_semantic_digest": "80cb756c7e8ed3b2b7208dc117ed348f9901ac2ddc71660d50294da21a3f8ec8",
+      "semantic_digest": "022bcc74ac63f481b951e958626eaa1bf4b14e6d709712f1e0155112ccdd67bf",
+      "quantization_profile": "onyx-w4s64-linear-v1",
+      "transformer_pack": {
+        "path": "artifacts/models/h3-w4/transformer.onxpack",
+        "bytes": 37474155919,
+        "sha256": "428478d790cf3189a1f051a3e33c9e4a49e1304b0ae96f01eca8dbeb1c4288b3"
+      },
+      "text_encoder_pack": {
+        "path": "artifacts/models/h3-w4/text_encoder.onxpack",
+        "bytes": 21857052455,
+        "sha256": "763b8d09c260a8bcbe664edb53a67322a74c1a61839d527c69225f0f18ea0792"
+      },
+      "quality_status": "pending-end-to-end-validation"
+    }
+  },
+  "outputs_identical_across_arms": true
+}
