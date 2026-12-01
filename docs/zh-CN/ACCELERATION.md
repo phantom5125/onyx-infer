@@ -22,7 +22,7 @@ LLM 投机解码（draft model 起草 + 大模型验证，MLX 官方支持 `--dr
 | 统一内存与页缓存 | 在单次生成的多个采样步之间复用 Q4 权重 | 已实现 DiT LRU 权重缓存。实测条件见[调优指南](../NATIVE_TUNING.md) |
 | `iogpu.wired_limit_mb`（[MLX README](https://raw.githubusercontent.com/ml-explore/mlx-lm/main/README.md) 记载的 wired memory 手段） | 可提高 GPU 可驻留预算；属系统级调优，需单独验证稳定性后才能进基准口径 | 备选，暂不动基准口径 |
 | MLX lazy evaluation / `mx.compile`（[官方文档](https://ml-explore.github.io/mlx/build/html/usage/lazy_evaluation.html)） | MPSGraph 等价物我们已有（按 shape 键控的图缓存 + metallib 预编译） | 已具备 |
-| TensorRT-LLM CUDA Graphs（[docs](https://nvidia.github.io/TensorRT-LLM/)） | MPSGraph 按需建图已是同思路；进阶是步内多算子合并编码，属 kernel 层候选 | P2 |
+| MPSGraph 批量提交 | 文本编码器按层、DiT 按块合并编码。DiT 深度 2 允许上一块提交后继续编码下一块 | 已提供可选开关。[调优指南](../NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path) |
 
 ## 3. 相关实现与研究
 
@@ -54,7 +54,7 @@ LLM 投机解码（draft model 起草 + 大模型验证，MLX 官方支持 `--dr
 | P1 注记 | Apple Silicon 统一内存上 Shared/Private 存储模式无 GPU 计算性能差异（实测同形状一致）。MLX 独立参照与 bench 的 ~3× 差距源于流水线调度差异，非存储模式。优化聚焦内核本体。 |
 | P1 注记 2 | simd（9.6ms）与 steel（5.27ms）同架构、同数据同形状均正确。差距归因：① simd 的 Ws [k][n] 布局 dequant 写为跨行访问（stride LD=40）而 MLX 用 [n][k] 连续写；② simd 的 mma 操作数用标量读 + thread_elements 重解释（MLX 也用此路径）✓ 已对齐；③ MLX 的 BlockLoader 用 8 元素向量结构拷贝、simd 用 AVec8 ✓ 已对齐；④ 两内核 barrier 数量相同（2/tile）。剩余差距需 GPU profiler（Xcode Metal system trace）定位。 | | |
 | P1 | conditioning cache（SGLang 式前缀缓存） | 无（复用 artifact） | 缓存键契约 + replay 语义 + 交错矩阵 |
-| P2 | 步内多算子合并编码（CUDA-graph 式） | 无 | 同 P1 |
+| DiT 图批处理 | M5 Max 4K 实测中，深度 2 相对深度 1 将端到端耗时从 172.39 秒降到 167.35 秒，DiT 峰值物理内存从 10.06 GiB 升到 13.21 GiB。 | 实测 latent 和 PNG 逐位一致 | 两种深度均需显式开启。M4 Air 和 Metal System Trace 尚待验证。[完整结果](../OPTIMIZATION_CAMPAIGN.md#bound-dit-graph-submission-depth) |
 | P3 | 跨步特征缓存（DeepCache/TeaCache 类） | **有**——新 numeric profile 身份 | 新量化/数值身份评审 + 多 prompt 质量门；预期收益按 6-NFE 折减后评估，允许 inconclusive |
 | 不采 | draft-verify 投机解码 | 结构上不适用（§1） | — |
 | 不采 | 6 步 → 更少步数的调度技巧 | recipe 属模型制品 | 新 recipe 身份独立评审，不经档位系统 |

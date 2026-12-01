@@ -13,7 +13,7 @@
 
 # Draft
 
-The initial 1024² issue-18 combination without NAX improved 17.08 to 13.90 s and increased DiT physical footprint by 2.22 GiB. The current integrated path has a separate six-sample-per-arm 1024² comparison and exact outputs, but the 4K depth comparison still needs repeated samples. Existing stage profiling at 4096² attributes 101.58 s to Q4 linear graphs and 69.79 s to fused QKV attention graphs in a 195.18 s stock DiT run. This motivates attention as the next large-sequence investigation, not a claim about actual GPU idle gaps.
+The initial 1024² issue-18 combination without NAX improved 17.08 to 13.90 s and increased DiT physical footprint by 2.22 GiB. At that point, the integrated path had a six-sample-per-arm 1024² comparison with exact outputs. The 4K depth comparison was repeated in E1 and E2. Existing stage profiling at 4096² attributes 101.58 s to Q4 linear graphs and 69.79 s to fused QKV attention graphs in a 195.18 s stock DiT run. This motivates attention as the next large-sequence investigation, not a claim about actual GPU idle gaps.
 
 Known risks: MPSGraph may split a root command buffer internally; deferred execution extends intermediate lifetimes; profiling changes submission timing. Mitigations are an explicit one-block bound, separate unprofiled timing and profiling runs, raw memory records, and the trace blocker disclosure above.
 

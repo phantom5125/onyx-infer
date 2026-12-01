@@ -79,11 +79,12 @@ Only the 36 GiB M5 Max was available for this campaign. M4 Air validation remain
 With the W4 model staged and both arms using the same Release binary, reproduce the warm interleave through the existing benchmark entry point.
 
 ```bash
-uv run python benchmarks/ab_compare.py --label m5-graph-q4 --rounds 6 \
+uv run python benchmarks/ab_compare.py --label m5-graph-q4 --rounds 6 --warmup 1 --measure-dit \
   --case benchmarks/requests/teapot-1024.json \
   --arm 'stock .build/onyx-native' --arm 'candidate .build/onyx-native' \
   --env candidate=ONYX_TEXT_GRAPH_BATCH=1 \
   --env candidate=ONYX_DIT_GRAPH_BATCH=2 \
   --env candidate=ONYX_DIT_METAL_GATE=1 \
+  --env candidate=ONYX_DIT_INDEXED_NORM=1 \
   --env candidate=ONYX_DIT_Q4_NAX_FP32=1
 ```
