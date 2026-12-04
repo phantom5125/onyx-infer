@@ -11,6 +11,8 @@
 
 # onyx-infer
 
+[源码版本 0.5.1](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+
 在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。4K 出图已在配备 M5 Max 和 36 GB 统一内存的 Mac Studio 上验证。
 
 [生成第一张图](docs/QUICKSTART.md) · [性能实测](#性能实测) · [Onyx Studio](plugin/onyx-studio/README.zh-CN.md)
@@ -81,6 +83,7 @@ M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调�
 ## 快速开始
 
 [从零生成第一张图](docs/QUICKSTART.md)列出了原生构建、锁定版本下载、W4 转换和 1024×1024 出图的完整命令。
+用 `uv run onyx --version` 查看本地 CLI 版本。
 
 - **系统** — Apple Silicon、macOS 26.2 或更新版本、Xcode Metal 4 工具链，以及 `uv` 和 Python 3.12 或更新版本。
 - **磁盘** — W4 推理文件约 **62 GB**，包含 VAE、PDD heads 和 tokenizer。原始权重与转换产物合计预留约 **200 GB**，构建工具另计。

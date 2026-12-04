@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- The English and Chinese READMEs and project site show the source version alongside the latest GitHub release.
+- Use `onyx --version` for the Python CLI and `onyx-native --version` for the native runtime. Both report the same source version used by the Python package and the CMake build.
+
 ## 0.5.0
 
 Changes since v0.4.0.

@@ -105,6 +105,8 @@ section { padding: 88px 0; }
 .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn-ghost { border-color: var(--border); color: var(--text); background: rgba(18, 21, 29, 0.5); }
 .btn-ghost:hover { border-color: var(--accent); background: var(--panel); }
+.hero-version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 18px 0 0; font-size: 14px; }
+.hero-version a { display: inline-flex; align-items: center; gap: 6px; }
 .hero-proof { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; color: var(--faint); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .hero-proof span { display: inline-flex; align-items: center; gap: 8px; }
 .hero-proof span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); }
