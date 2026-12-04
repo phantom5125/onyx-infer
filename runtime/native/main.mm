@@ -47,6 +47,10 @@ uint64_t optional_bytes(int argc, char** argv, const std::string& name) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 2 && std::string_view(argv[1]) == "--version") {
+    std::puts("onyx-native " ONYX_VERSION);
+    return 0;
+  }
   @autoreleasepool {
     try {
       if (argc < 2) throw std::runtime_error("Expected a native stage: text");

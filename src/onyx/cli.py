@@ -1,7 +1,13 @@
 import sys
 
+from onyx import __version__
+
 
 def main() -> None:
+    if sys.argv[1:] == ["--version"]:
+        print(f"onyx-infer {__version__}")
+        return
+
     commands = {
         "import": "onyx.importer",
         "quantize": "onyx.quantize",
@@ -14,7 +20,7 @@ def main() -> None:
         "label-prompt": "onyx.label_prompt",
     }
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
-        raise SystemExit(f"usage: onyx <{'|'.join(commands)}> [options]")
+        raise SystemExit(f"usage: onyx --version | <{'|'.join(commands)}> [options]")
     module = __import__(commands[sys.argv[1]], fromlist=["main"])
     sys.argv = [f"onyx {sys.argv[1]}", *sys.argv[2:]]
     module.main()

@@ -19,6 +19,8 @@
 
 # onyx-infer
 
+[Source version 0.5.1](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+
 Generate **4096×4096 images directly on Apple Silicon** with MiniMax-H3-Image. Onyx Infer runs the text encoder, 33.1B DiT, and VAE locally in C++20 and Metal 4. The 4K path has been verified on a Mac Studio with an M5 Max and 36 GB of unified memory.
 
 [Generate your first image](docs/QUICKSTART.md) · [Measured performance](#benchmarks) · [Onyx Studio](plugin/onyx-studio/README.md)
@@ -90,6 +92,7 @@ The M5 Max runs used a warm DiT modulation cache. The first request computes the
 ## Quick start
 
 The [first-image guide](docs/QUICKSTART.md) covers the native build, verified checkpoint download, W4 conversion, and a 1024×1024 run.
+Use `uv run onyx --version` to check your local CLI.
 
 - **System** — Apple Silicon, macOS 26.2 or later, the Xcode Metal 4 toolchain, and `uv` with Python 3.12 or later.
 - **Disk** — About **62 GB** of inference files, including the VAE, PDD heads, and tokenizer. Allow about **200 GB** for the original checkpoint and converted files, plus space for build tools.
