@@ -58,7 +58,7 @@ open artifacts/native-output.png
 
 See the [hardware validation guide](VALIDATION.md) for test commands and the [native tuning guide](NATIVE_TUNING.md) for optional caches and larger images.
 
-Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to minimize residency. The same option is accepted by the replay benchmark. [Execution priorities](PROFILES.md#user-priorities)
+Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to stream VAE weights and read weights serially. See the current release measurements for the peak physical memory of each path. [Execution priorities](PROFILES.md#user-priorities) · [Release benchmarks](../README.md#benchmarks)
 
 ## Edit with reference images
 

@@ -2,7 +2,21 @@
 
 The measurements below distinguish operator probes from measurements of the full H3 pipeline. Benchmark records include the hardware, run conditions, and output hashes. [Kernel experiment archive](../benchmarks/kernel-experiments/README.md)
 
-## Single-image performance
+## Reproduce the current release
+
+The [current release results](../benchmarks/results/current-release.json) compare the two named priorities on the same tagged build, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures whole-process wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
+
+Build the native executable from a clean checkout of the release tag using the [quick-start guide](QUICKSTART.md). From that checkout, run the release benchmark driver from the current documentation checkout.
+
+```bash
+.venv/bin/python /path/to/onyx-infer/benchmarks/run_release_benchmarks.py \
+  --models /path/to/h3-w4 --target config/targets/m5-max-36gb.json \
+  --output .build/current-release.json
+```
+
+Review the output hashes, machine identity, sample counts, and swap deltas. To update the published tables, copy the validated record to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py` from the documentation checkout. CI checks all three surfaces against the result file.
+
+## Historical single-image experiments
 
 The teapot benchmarks compared builds `35bc6f9` and `e0b4244` on an M5 Max with 36 GB of unified memory. Each build used its own launcher with the same W4 package, six-step PDD schedule, seed 42, and `max-quality` profile. Measurements alternated between builds after one warmup per build and resolution. The `e0b4244` measurements hit the DiT modulation cache.
 
