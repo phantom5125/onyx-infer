@@ -3,6 +3,8 @@ title: Four rounds, one byte-identical teapot
 date: 2026-11-18
 summary: 42.30 s → 34.65 s across four optimization rounds on the same 1024 px teapot request — with every accepted change proving byte-identical output. Round 1 made things slower, and we published that too.
 tags: Optimization
+image: assets/optimization-progress.svg
+caption: Time and peak memory across four optimization rounds.
 ---
 
 ## The rule
@@ -13,6 +15,8 @@ pipeline — the output hash of a fixed reference request (the teapot, seed 42).
 is accepted, the diff proves the pixels did not move.
 
 ## The trajectory
+
+[Play the benchmark animation](https://phantom5125.github.io/onyx-infer/assets/optimization-progress.gif).
 
 Same machine, same request, four rounds:
 

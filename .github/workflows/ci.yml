@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: '3.13'
           enable-cache: true
+      - name: Check release benchmark tables
+        run: python tools/build_release_benchmarks.py --check
       - name: Contract validation
         run: python tools/native_validate.py --suite contract --label contract-${{ github.sha }}
       - name: Metal probes and Q4 GEMM
