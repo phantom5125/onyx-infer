@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
 from types import SimpleNamespace
 
@@ -39,7 +40,10 @@ def test_conditioning_preserves_all_16_references(monkeypatch, tmp_path):
     monkeypatch.setattr(conditioning, "Weights", Weights)
     monkeypatch.setattr(conditioning, "Tokenizer", Tokenizer)
 
+    vision_calls = []
+
     def vision(_weights, image):
+        vision_calls.append(image)
         pixel = image.getpixel((0, 0))[0]
         features = mx.full((2, 3), pixel)
         return features, [features + offset for offset in (1, 2, 3)], (1, 2)
@@ -52,6 +56,7 @@ def test_conditioning_preserves_all_16_references(monkeypatch, tmp_path):
     models = tmp_path / "models"
     (models / "vae").mkdir(parents=True)
     (models / "vae/config.json").write_text("{}")
+    (models / "text_encoder.onxpack").write_bytes(b"first revision")
     paths = []
     for i in reversed(range(16)):
         path = tmp_path / f"image-{i}.png"
@@ -71,3 +76,50 @@ def test_conditioning_preserves_all_16_references(monkeypatch, tmp_path):
     assert refs["grids"].tolist() == [[1, 2]] * 16
     assert refs["text_tags"].tolist() == [1, 0, 0, 0, 0] * 16 + [1]
     np.testing.assert_allclose(np.asarray(refs["patches"])[::2, 0], np.arange(15, -1, -1) * 0.999, atol=0.004)
+
+    cache = tmp_path / "cache"
+    work = tmp_path / "work"
+    work.mkdir()
+    count = len(vision_calls)
+    conditioning.prepare(models, work, [77], paths[:2], 42, cache)
+    assert len(vision_calls) == count + 2
+
+    changed_order = list(reversed(paths[:2]))
+    conditioning.prepare(models, work, [78], changed_order, 43, cache)
+    assert len(vision_calls) == count + 2
+    cached = {p.name: p.read_bytes() for p in work.iterdir()}
+    conditioning.prepare(models, work, [78], changed_order, 43)
+    assert len(vision_calls) == count + 4
+    assert {p.name: p.read_bytes() for p in work.iterdir()} == cached
+
+    for p in cache.glob("*.npz"):
+        p.write_bytes(b"corrupt")
+    conditioning.prepare(models, work, [78], changed_order, 43, cache)
+    assert len(vision_calls) == count + 6
+    assert {p.name: p.read_bytes() for p in work.iterdir()} == cached
+
+    Image.new("RGB", (128, 128), (200, 0, 0)).save(changed_order[0])
+    conditioning.prepare(models, work, [78], changed_order, 43, cache)
+    assert len(vision_calls) == count + 7
+    (models / "text_encoder.onxpack").write_bytes(b"second revision")
+    conditioning.prepare(models, work, [78], changed_order, 43, cache)
+    assert len(vision_calls) == count + 9
+
+
+def test_reference_cache_concurrent_writes_and_eviction(monkeypatch, tmp_path):
+    mx = pytest.importorskip("mlx.core")
+    from onyx.reference import vision_cache
+
+    tensors = [mx.full((2, 3), value, dtype=mx.bfloat16) for value in range(4)]
+    first = tmp_path / ("vision-" + "0" * 64 + ".npz")
+    second = tmp_path / ("vision-" + "1" * 64 + ".npz")
+    encoded = [np.asarray(tensor.view(mx.uint16)) for tensor in tensors]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda _: vision_cache.store_vision_cache(first, encoded, (1, 2)), range(8)))
+    loaded, grid = vision_cache.load_vision_cache(first)
+    assert grid == (1, 2)
+    assert [tensor.tolist() for tensor in loaded] == [tensor.tolist() for tensor in tensors]
+    monkeypatch.setattr(vision_cache, "CACHE_BYTES", first.stat().st_size)
+    vision_cache.store_vision_cache(second, encoded, (1, 2))
+    assert not first.exists()
+    assert list(tmp_path.glob("*.npz")) == [second]
