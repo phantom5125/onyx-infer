@@ -1,0 +1,42 @@
+{
+  "protocol": "onyx.loop.v1",
+  "case_id": "h3-fl2va-t2va-1344x768-107f-seed42-v1",
+  "request": {
+    "protocol": "onyx.job.v1",
+    "request_id": "b0961852-2035-4b2b-a2e2-ebd2f7d85453",
+    "model": {
+      "model_id": "minimax-h3-fl2va",
+      "source_revision": "824573e7e59eb2f7c69efe82081c5092a19400b0",
+      "recipe_id": "h3.fl2va.t2va.euler.v1"
+    },
+    "prompt": "A red fox walks through fresh snow in a pine forest at sunrise. Medium tracking shot, natural winter light, realistic fur and coherent leg motion. Soft footprints and wind through the trees, no music, no captions, no text.",
+    "size": {
+      "width": 1344,
+      "height": 768
+    },
+    "seed": "42",
+    "image_count": 0,
+    "output": {
+      "format": "MP4",
+      "color_space": "bt709"
+    },
+    "video": {
+      "frames": 107,
+      "fps": 24,
+      "steps": 20
+    },
+    "audio": {
+      "sample_rate": 32000,
+      "channels": 2
+    }
+  },
+  "target_id": "mac17-14-m5-max-36gb",
+  "primary_metric": "complete_generation_wall_time_ns",
+  "correctness_suite_id": "h3-fl2va-t2va-stages-v1",
+  "warmups": 1,
+  "measured_runs": 3,
+  "cold_cache_runs": 1,
+  "interleave_candidates": true,
+  "max_experiments": 8,
+  "max_wall_time_ns": "14400000000000"
+}

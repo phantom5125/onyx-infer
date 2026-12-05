@@ -4,7 +4,7 @@
 
 ## 1. 产品定位
 
-Onyx Infer 是面向 Apple Silicon 的本地图像生成引擎，而不是通用 LLM 推理框架、ComfyUI 后端或开源引擎的包装层。
+Onyx Infer 是面向 Apple Silicon 的本地图像生成引擎，而不是通用 LLM 推理框架、ComfyUI 后端或开源引擎的包装层。后续 FL2VA T2VA 实现将范围扩展到 H3-Base 视频：该路径使用 MIT 许可的 `antirez/h3.c` 派生原生库并接入 Onyx W4 包与回放协议，不影响独立实现的 H3-Image 运行时；真实 768p 验收状态见 [H3 视频文档](../H3_VIDEO.md)。
 
 首发范围：
 

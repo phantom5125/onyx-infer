@@ -39,6 +39,7 @@ message OutputSpec {
     PNG = 1;
     JPEG = 2;
     WEBP = 3;
+    MP4 = 4;
   }
   Format format = 1;
   string color_space = 2;
@@ -53,6 +54,17 @@ message ExecutionHints {
   bool allow_shader_cache = 5;
 }
 
+message VideoSpec {
+  uint32 frames = 1;
+  uint32 fps = 2;
+  uint32 steps = 3;
+}
+
+message AudioSpec {
+  uint32 sample_rate = 1;
+  uint32 channels = 2;
+}
+
 message GenerateRequest {
   string protocol = 1;
   string request_id = 2;
@@ -65,6 +77,8 @@ message GenerateRequest {
   OutputSpec output = 9;
   ExecutionHints execution = 10;
   map<string, string> client_metadata = 11;
+  VideoSpec video = 12;
+  AudioSpec audio = 13;
 }
 
 message Job {

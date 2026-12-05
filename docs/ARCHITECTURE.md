@@ -6,6 +6,8 @@ The v1 contracts are stable. The runtime and its plan and kernel optimizations c
 
 Onyx Infer is a local image-generation engine for Apple Silicon. The initial target is one M5 Max Mac Studio with one GPU, native execution, explicit memory planning, and replayable runs. MiniMax-H3-Image text-to-image is the first supported workload. Image editing with the same checkpoint and independently distributable operators are follow-up work. The initial scope excludes training, distributed execution, hosted inference, and a public binary plugin ABI.
 
+An FL2VA T2VA implementation now extends this scope to H3-Base video. Its native H3 library is derived from the MIT-licensed `antirez/h3.c` and adds Onyx W4 package and replay integration; this does not change the independently implemented H3-Image runtime. Real 768p acceptance remains explicitly gated by the [H3 video validation status](H3_VIDEO.md).
+
 ## 2. Model and hardware constraints
 
 | Item | Reference configuration |

@@ -1,6 +1,7 @@
 {
   "enums": {
     "onyx.common.v1.ArtifactKind": {
+      "ARTIFACT_KIND_AUDIO": 17,
       "ARTIFACT_KIND_IMAGE": 1,
       "ARTIFACT_KIND_MODEL": 4,
       "ARTIFACT_KIND_OTHER": 15,
@@ -9,6 +10,7 @@
       "ARTIFACT_KIND_TENSOR": 2,
       "ARTIFACT_KIND_TRACE": 6,
       "ARTIFACT_KIND_UNSPECIFIED": 0,
+      "ARTIFACT_KIND_VIDEO": 16,
       "ARTIFACT_KIND_WEIGHTS": 3
     },
     "onyx.common.v1.DType": {
@@ -52,6 +54,7 @@
     "onyx.job.v1.OutputSpec.Format": {
       "FORMAT_UNSPECIFIED": 0,
       "JPEG": 2,
+      "MP4": 4,
       "PNG": 1,
       "WEBP": 3
     },
@@ -347,6 +350,20 @@
         "type_name": ""
       }
     },
+    "onyx.job.v1.AudioSpec": {
+      "channels": {
+        "label": 1,
+        "number": 2,
+        "type": 13,
+        "type_name": ""
+      },
+      "sample_rate": {
+        "label": 1,
+        "number": 1,
+        "type": 13,
+        "type_name": ""
+      }
+    },
     "onyx.job.v1.CancelRequest": {
       "job_id": {
         "label": 1,
@@ -418,6 +435,12 @@
       }
     },
     "onyx.job.v1.GenerateRequest": {
+      "audio": {
+        "label": 1,
+        "number": 13,
+        "type": 11,
+        "type_name": ".onyx.job.v1.AudioSpec"
+      },
       "client_metadata": {
         "label": 3,
         "number": 11,
@@ -483,6 +506,12 @@
         "number": 5,
         "type": 11,
         "type_name": ".onyx.common.v1.ImageSize"
+      },
+      "video": {
+        "label": 1,
+        "number": 12,
+        "type": 11,
+        "type_name": ".onyx.job.v1.VideoSpec"
       }
     },
     "onyx.job.v1.GenerateRequest.ClientMetadataEntry": {
@@ -757,6 +786,26 @@
         "number": 1,
         "type": 11,
         "type_name": ".onyx.common.v1.StageIdentity"
+      }
+    },
+    "onyx.job.v1.VideoSpec": {
+      "fps": {
+        "label": 1,
+        "number": 2,
+        "type": 13,
+        "type_name": ""
+      },
+      "frames": {
+        "label": 1,
+        "number": 1,
+        "type": 13,
+        "type_name": ""
+      },
+      "steps": {
+        "label": 1,
+        "number": 3,
+        "type": 13,
+        "type_name": ""
       }
     },
     "onyx.loop.v1.BenchmarkCase": {

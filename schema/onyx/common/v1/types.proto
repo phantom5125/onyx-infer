@@ -31,6 +31,8 @@ enum ArtifactKind {
   ARTIFACT_KIND_TRACE = 6;
   ARTIFACT_KIND_PATCH = 7;
   ARTIFACT_KIND_OTHER = 15;
+  ARTIFACT_KIND_VIDEO = 16;
+  ARTIFACT_KIND_AUDIO = 17;
 }
 
 message ArtifactRef {

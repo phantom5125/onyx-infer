@@ -213,6 +213,9 @@ it is published rather than omitted. [Comparison record](benchmarks/results/h3-t
   caching. The profile registry records the settings and validation criteria.
 - **Versioned, immutable model packages** — ModelScope revisions pinned, per-file SHA-256,
   resumable multi-part downloads, streaming group-wise W4 packing.
+- **H3-Base video implementation** — FL2VA T2VA, two-slot W4 streaming, native audio/video decoding,
+  and MP4 replay are implemented. Real 768p acceptance is currently blocked by missing model artifacts;
+  see [status and commands](docs/H3_VIDEO.md).
 
 ## Tooling
 
@@ -260,7 +263,7 @@ Guides we've published on the engineering blog, most recent first:
 
 ## License
 
-Onyx Infer source code is available under the [MIT License](LICENSE). Vendored and derived MLX code retains its [Apple MLX license](ops/metal/mlx_root/LICENSE). H3 model files are obtained separately and governed by the [upstream MiniMax license](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/LICENSE).
+Onyx Infer source code is available under the [MIT License](LICENSE). Vendored and derived MLX code retains its [Apple MLX license](ops/metal/mlx_root/LICENSE). The FL2VA native library retains the [h3.c MIT license](runtime/h3/LICENSE) and [third-party notices](runtime/h3/THIRD_PARTY_NOTICES.md). H3 model files are obtained separately and governed by the upstream MiniMax licenses for [H3-Image](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/LICENSE) and [H3](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/LICENSE).
 
 ## Cite
 

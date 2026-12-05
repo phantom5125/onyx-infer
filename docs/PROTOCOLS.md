@@ -39,7 +39,7 @@ These signatures describe behavior across languages. `prepare` resolves model ar
 
 ### 3.2 GenerateRequest
 
-A request includes the ID, ModelRef, final UTF-8 prompt, output size in pixels, optional seed, ordered reference artifacts, image count, output format, execution hints, and optional client metadata. Metadata is outside the default model semantic digest.
+A request includes the ID, ModelRef, final UTF-8 prompt, output size in pixels, optional seed, ordered reference artifacts, image count, output format, execution hints, and optional client metadata. Video requests additionally carry `VideoSpec` (frames, fps, denoising steps) and `AudioSpec` (sample rate, channels), and select MP4 output. Metadata is outside the default model semantic digest.
 
 - Submit the same request ID and digest to retrieve its existing job. Reusing the ID with a different digest returns `IDEMPOTENCY_CONFLICT`.
 - Resolve a missing seed once and record it. JSON represents `uint64` as a decimal string. A multi-image recipe defines the per-sample seed and noise order and records those values.

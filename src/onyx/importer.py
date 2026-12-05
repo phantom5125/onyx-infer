@@ -5,6 +5,7 @@ from pathlib import Path
 
 from onyx.artifacts import canonical_json, sha256_file, write_proto_json
 from onyx.h3 import build_h3_manifest
+from onyx.h3_video import build_h3_video_manifest
 from onyx.model.v1 import model_pb2
 from onyx.safetensors import SafeTensorFile
 
@@ -69,16 +70,35 @@ def import_h3(source: Path, lock_path: Path, output: Path, config=None, verify_h
     return manifest, report
 
 
+def import_h3_video(source: Path, lock_path: Path, output: Path, config=None, verify_hashes=False, metadata_only=False):
+    lock, _ = load_source_lock(lock_path)
+    report = verify_files(source, lock, verify_hashes, metadata_only)
+    manifest = build_h3_video_manifest(config or source, lock)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "manifest.pb").write_bytes(manifest.SerializeToString(deterministic=True))
+    write_proto_json(manifest, output / "manifest.json")
+    report.update({
+        "model_id": manifest.model_id,
+        "source_revision": manifest.source_revision,
+        "semantic_digest": manifest.semantic_digest.hex(),
+        "source_tree_sha256": lock["tree_sha256"],
+    })
+    (output / "import-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    return manifest, report
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="onyx import")
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--model", choices=("h3-image", "h3-fl2va"), default="h3-image")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verify-hashes", action="store_true")
     parser.add_argument("--metadata-only", action="store_true")
     args = parser.parse_args(argv)
-    _, report = import_h3(args.source, args.lock, args.output, args.config, args.verify_hashes, args.metadata_only)
+    importer = import_h3 if args.model == "h3-image" else import_h3_video
+    _, report = importer(args.source, args.lock, args.output, args.config, args.verify_hashes, args.metadata_only)
     print(json.dumps(report, indent=2))
 
 

@@ -8,13 +8,13 @@ on:
         required: true
         default: h3
         type: choice
-        options: [metal, kernel, h3, h3-e2e, all]
+        options: [metal, kernel, h3, h3-e2e, h3-video, all]
       case:
         description: Benchmark case
         required: true
         default: teapot-1024
         type: choice
-        options: [teapot-1024, teapot-4096]
+        options: [teapot-1024, teapot-4096, h3-t2va-768]
       runs:
         description: Measured generations
         required: true

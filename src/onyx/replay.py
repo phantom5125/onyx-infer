@@ -46,10 +46,24 @@ def load_case(path: Path):
         raise ValueError("Unsupported protocol")
     if not case.request.request_id or not case.request.prompt or not case.request.HasField("seed"):
         raise ValueError("Replay requires request_id, prompt and seed")
-    if case.request.image_count != 1:
-        raise ValueError("The initial replay runner supports one output image")
     if case.request.size.width % 32 or case.request.size.height % 32:
-        raise ValueError("H3 image dimensions must be multiples of 32")
+        raise ValueError("H3 dimensions must be multiples of 32")
+    if case.request.HasField("video"):
+        video = case.request.video
+        if case.request.image_count:
+            raise ValueError("Video requests must not set image_count")
+        if not 22 <= video.frames <= 362 or (video.frames - 5) % 17:
+            raise ValueError("H3 video frames must have the form 5 + 17*n in [22, 362]")
+        if video.fps != 24 or video.steps < 2:
+            raise ValueError("H3 video requires 24 fps and at least two denoising steps")
+        if case.request.size.width * case.request.size.height > 768 * 1344:
+            raise ValueError("H3 video canvas exceeds the released 768p area")
+        if not case.request.HasField("audio") or case.request.audio.sample_rate != 32000 or case.request.audio.channels != 2:
+            raise ValueError("H3 video requires 32 kHz stereo audio")
+        if case.request.output.format != job_pb2.OutputSpec.MP4:
+            raise ValueError("H3 video replay requires MP4 output")
+    elif case.request.image_count != 1:
+        raise ValueError("The image replay runner supports one output image")
     return case
 
 
@@ -125,6 +139,9 @@ def execute_case(case: Path, output_root: Path, command, args):
         "seed": str(request.seed),
         "width": str(request.size.width),
         "height": str(request.size.height),
+        "frames": str(request.video.frames),
+        "steps": str(request.video.steps),
+        "fps": str(request.video.fps),
     }
     actual_command = []
     for part in command:
@@ -222,7 +239,13 @@ def execute_case(case: Path, output_root: Path, command, args):
     terminal.monotonic_time_ns = time.monotonic_ns()
     terminal.wall_time_unix_ns = time.time_ns()
     if return_code == 0 and output.is_file():
-        artifact = artifact_from_path(output, types_pb2.ARTIFACT_KIND_IMAGE, "image/png", output)
+        is_video = request.HasField("video")
+        artifact = artifact_from_path(
+            output,
+            types_pb2.ARTIFACT_KIND_VIDEO if is_video else types_pb2.ARTIFACT_KIND_IMAGE,
+            "video/mp4" if is_video else "image/png",
+            output,
+        )
         record.outputs.append(artifact)
         terminal.completed.SetInParent()
         if args.expect_output_sha256 and artifact.sha256.hex() != args.expect_output_sha256:

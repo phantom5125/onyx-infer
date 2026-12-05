@@ -26,7 +26,7 @@ def source_revision():
 def case_file(value):
     if value == "metal-only":
         return None
-    if value in ("teapot-1024", "teapot-4096"):
+    if value in ("teapot-1024", "teapot-4096", "h3-t2va-768"):
         return ROOT / f"benchmarks/requests/{value}.json"
     path = Path(value)
     return path if path.is_absolute() else ROOT / path
@@ -206,6 +206,32 @@ def require_h3_package():
         raise FileNotFoundError("Missing H3 package files: " + ", ".join(missing))
 
 
+def require_h3_video_package():
+    required = [
+        "manifest.pb", "package-report.json",
+        "FL2VA/transformer/transformer.onxpack", "FL2VA/transformer/config.json",
+        "FL2VA/text_encoder/text_encoder.onxpack", "FL2VA/tokenizer/tokenizer.json",
+        "FL2VA/video_vae/source/model.safetensors", "FL2VA/video_vae/config.json",
+        "FL2VA/audio_vae/model.safetensors", "FL2VA/audio_vae/config.json",
+    ]
+    missing = [name for name in required if not (ROOT / "artifacts/models/h3-video-w4" / name).is_file()]
+    if missing:
+        raise FileNotFoundError("Missing H3 FL2VA package files: " + ", ".join(missing))
+
+
+def native_video_steps(reporter, label, runs, case):
+    require_h3_video_package()
+    reporter.run("native-h3-video-generation", [
+        "uv", "run", "python", "benchmarks/run_h3_native.py",
+        "--label", label, "--runs", str(runs), "--case", str(case), "--plan-id", label,
+        "--target", str(reporter.target.resolve()),
+    ], timeout=14400 * max(1, runs))
+    summary_path = ROOT / "artifacts/benchmarks/onyx-native-h3-video" / f"{label}.json"
+    reporter.details["native"] = json.loads(summary_path.read_text())
+    if not reporter.details["native"].get("all_outputs_identical", False):
+        raise RuntimeError("Native H3 video outputs are not deterministic across runs")
+
+
 def native_steps(reporter, label, runs, case, compare):
     require_h3_package()
     reporter.run("native-generation", [
@@ -248,7 +274,7 @@ def profiles_step(reporter):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="onyx-native-validate")
-    parser.add_argument("--suite", choices=("contract", "metal", "kernel", "h3", "h3-e2e", "profiles", "all"), default="all")
+    parser.add_argument("--suite", choices=("contract", "metal", "kernel", "h3", "h3-e2e", "h3-video", "profiles", "all"), default="all")
     parser.add_argument("--label", default="local-validation")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--case", default="teapot-1024")
@@ -262,10 +288,12 @@ def main(argv=None):
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Device capabilities JSON used in validation reports")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "artifacts/ci")
     args = parser.parse_args(argv)
+    if args.suite == "h3-video" and args.case == "teapot-1024":
+        args.case = "h3-t2va-768"
     reporter = Reporter(args.suite, args.label, args.variant, args.target.resolve())
     case = case_file(args.case)
     try:
-        if args.suite in ("h3", "h3-e2e") and case is None:
+        if args.suite in ("h3", "h3-e2e", "h3-video") and case is None:
             raise ValueError("H3 validation requires a benchmark case")
         if args.suite in ("contract", "all"):
             contract_steps(reporter, args.skip_build)
@@ -278,6 +306,8 @@ def main(argv=None):
             kernel_step(reporter, args.variant, vars(args))
         if args.suite in ("h3", "h3-e2e", "all"):
             native_steps(reporter, args.label, args.runs, case, args.suite == "h3-e2e")
+        if args.suite == "h3-video":
+            native_video_steps(reporter, args.label, args.runs, case)
         if args.suite == "profiles":
             profiles_step(reporter)
     except FileNotFoundError as error:

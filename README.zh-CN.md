@@ -192,6 +192,8 @@ MLX（0.47 ms vs 0.73 ms）；另提供可选的 MLX backend（`ONYX_Q4_BACKEND=
   输出哈希证明作为支撑。
 - **版本化不可变模型包**——ModelScope revision 固定、逐文件 SHA-256、多段续传下载、
   流式 group-wise W4 打包。
+- **H3-Base 视频实现**——已接入 FL2VA T2VA、两槽 W4 流式执行、原生音视频解码和 MP4 回放。
+  真实 768p 验收目前因缺少模型制品而阻塞；见[状态与命令](docs/H3_VIDEO.md)。
 - **W4 的三档执行配置**——`max-quality` 使用默认 MPSGraph，`memory-min` 全阶段流式读取，
   `speed-focus` 用于试验 BF16 SIMD 和权重缓存。档位注册表记录具体配置与验收门槛。
 
@@ -241,7 +243,7 @@ MLX 参照环境独立安装：`uv sync --extra reference`。
 
 ## 许可证
 
-Onyx Infer 自有源码采用 [MIT 许可证](LICENSE)。仓库内的 MLX 代码及其派生部分保留 [Apple MLX 许可证](ops/metal/mlx_root/LICENSE)。H3 模型文件须单独获取，适用 [MiniMax 上游许可证](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/LICENSE)。
+Onyx Infer 自有源码采用 [MIT 许可证](LICENSE)。仓库内的 MLX 代码及其派生部分保留 [Apple MLX 许可证](ops/metal/mlx_root/LICENSE)。FL2VA 原生库保留 [h3.c MIT 许可证](runtime/h3/LICENSE)及[第三方声明](runtime/h3/THIRD_PARTY_NOTICES.md)。H3 模型文件须单独获取，适用 MiniMax 的 [H3-Image](https://github.com/MiniMax-AI/MiniMax-H3-Image/blob/main/LICENSE) 和 [H3](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/LICENSE) 上游许可证。
 
 ## 引用
 

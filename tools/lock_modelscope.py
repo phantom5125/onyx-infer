@@ -17,24 +17,41 @@ def canonical_json(value):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo", default="MiniMax/MiniMax-H3-Image")
-    parser.add_argument("--revision", default="df334556f585a596a710cf4f7ce3a567c0738ee5")
-    parser.add_argument("--output", type=Path, default=ROOT / "config/sources/h3-image-files.json")
+    parser.add_argument("--model", choices=("h3-image", "h3-fl2va"), default="h3-image")
+    parser.add_argument("--repo")
+    parser.add_argument("--revision")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.model == "h3-fl2va":
+        args.repo = args.repo or "MiniMax/MiniMax-H3"
+        args.revision = args.revision or "824573e7e59eb2f7c69efe82081c5092a19400b0"
+        args.output = args.output or ROOT / "config/sources/h3-fl2va-files.json"
+    else:
+        args.repo = args.repo or "MiniMax/MiniMax-H3-Image"
+        args.revision = args.revision or "df334556f585a596a710cf4f7ce3a567c0738ee5"
+        args.output = args.output or ROOT / "config/sources/h3-image-files.json"
     query = urlencode({"Revision": args.revision, "Recursive": "true"})
     url = f"https://modelscope.cn/api/v1/models/{quote(args.repo)}/repo/files?{query}"
     with urlopen(url, timeout=60) as response:
         payload = json.load(response)
     if payload.get("Code") != 200:
         raise RuntimeError(payload)
+    if args.model == "h3-fl2va":
+        selected = lambda path: path in {"LICENSE", "model_index.json"} or path.startswith("FL2VA/")
+        expected = None
+    else:
+        selected = lambda path: path in EXACT or path.startswith(PREFIXES)
+        expected = 53
     files = [
         {"path": item["Path"], "bytes": item["Size"], "sha256": item["Sha256"]}
         for item in payload["Data"]["Files"]
-        if item["Type"] == "blob" and (item["Path"] in EXACT or item["Path"].startswith(PREFIXES))
+        if item["Type"] == "blob" and selected(item["Path"])
     ]
     files.sort(key=lambda item: item["path"])
-    if len(files) != 53:
-        raise RuntimeError(f"Expected 53 selected files, found {len(files)}")
+    if expected is not None and len(files) != expected:
+        raise RuntimeError(f"Expected {expected} selected files, found {len(files)}")
+    if args.model == "h3-fl2va" and not any(item["path"] == "FL2VA/transformer/config.json" for item in files):
+        raise RuntimeError("FL2VA transformer config is missing")
     for item in files:
         if len(item["sha256"]) != 64:
             raise RuntimeError(f"Missing SHA-256: {item['path']}")

@@ -10,9 +10,10 @@ Use `tools/native_validate.py` locally or in GitHub Actions to produce `onyx.ci.
 | `kernel` | Q4 GEMM for a selected variant, shape, and group size | Optional |
 | `h3` | Native generation and replay | Required |
 | `h3-e2e` | Native generation and community comparison | Required, including community weights for full reproduction |
+| `h3-video` | FL2VA T2VA generation and MP4 replay | Required under `artifacts/models/h3-video-w4` |
 | `all` | Contract, Metal, and native generation | Required |
 
-Choose `teapot-1024`, `teapot-4096`, or a request JSON via `--case`. Use `metal-only` for a run without image generation. The archived VAE matrix records measurements from an earlier profile registry. Bind a new matrix to the registry SHA-256 used for its run.
+Choose `teapot-1024`, `teapot-4096`, `h3-t2va-768`, or a request JSON via `--case`. Use `metal-only` for a run without image generation. The archived VAE matrix records measurements from an earlier profile registry. Bind a new matrix to the registry SHA-256 used for its run.
 
 Use `--skip-build` to reuse the current build. Use `-DONYX_ENABLE_MLX=OFF` to validate a build without MLX. For a standalone Metal compiler set `METAL_COMPILER`. To enable real-weight CTest probes pass `-DONYX_Q4_TEST_PACK=/path/to/probe.onxpack`.
 
@@ -33,6 +34,8 @@ The native suites look under `artifacts/models/h3-w4` for these files.
 - `pdd_fused_heads.safetensors` and `pdd_config.json`
 - `vae/diffusion_pytorch_model.safetensors` and `vae/config.json`
 - `tokenizer/tokenizer.json`
+
+The `h3-video` suite uses the FL2VA package described in [H3 video](H3_VIDEO.md), including `FL2VA/transformer/transformer.onxpack`, `FL2VA/text_encoder/text_encoder.onxpack`, both VAEs, and the tokenizer. Its per-run MP4s and records live under `artifacts/benchmarks/onyx-native-h3-video/`.
 
 A report marked `blocked` lists missing prerequisites. A report marked `fail` records the failed command or acceptance check.
 

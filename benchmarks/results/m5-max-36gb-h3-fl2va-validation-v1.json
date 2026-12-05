@@ -1,0 +1,94 @@
+{
+  "protocol": "onyx.h3-fl2va-validation.v1",
+  "date": "2026-11-26",
+  "status": "blocked-real-model",
+  "source": {
+    "repo_id": "MiniMax/MiniMax-H3",
+    "revision": "824573e7e59eb2f7c69efe82081c5092a19400b0",
+    "source_lock": "config/sources/h3-fl2va-files.json",
+    "source_tree_sha256": "c946842668d6efab7729ff45adceddfab55de5ff2f08bc256b66b9abd4038558",
+    "locked_files": 83,
+    "locked_bytes": 144051203165,
+    "manifest_semantic_digest": "b7061a27ba74be1a2f676ae74bf1ad317deb6a61fe80e6437d3b64917e26be0f"
+  },
+  "implementation": {
+    "onyx_branch": "opt/h3-base-t2va-20261126",
+    "h3c_reference_revision": "8974cc055ea9c02fcd14cc27dfda3e1027c05153",
+    "model_id": "minimax-h3-fl2va",
+    "recipe_id": "h3.fl2va.t2va.euler.v1",
+    "quantization_profile": "onyx-w4s64-linear-v1",
+    "dit_weights": "stream",
+    "dit_stream_slots": 2,
+    "dit_layers": 50,
+    "denoising_steps": 20,
+    "frontend_scope": "prompt-only FL2VA T2VA"
+  },
+  "checks": [
+    {
+      "name": "python-contract-tests",
+      "status": "pass",
+      "passed": 71,
+      "failed": 0
+    },
+    {
+      "name": "native-ctest",
+      "status": "pass",
+      "passed": 17,
+      "failed": 0,
+      "includes": [
+        "ONYXPK01 raw and Q4S64 bit-level restore",
+        "H3 temporal shape and audio/video packing host tests",
+        "real FFmpeg MP4 generation and video/audio readback",
+        "all pre-existing H3-Image native tests"
+      ]
+    },
+    {
+      "name": "real-text-w4-qproj-restore",
+      "status": "pass",
+      "pack": "artifacts/models/h3-w4/text_encoder.onxpack",
+      "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+      "native_sha256": "94b2d978b484b7e49bef8d8d8fd969abd4227a32cf52fd730c4ab4c4fd41bfb4",
+      "python_sha256": "94b2d978b484b7e49bef8d8d8fd969abd4227a32cf52fd730c4ab4c4fd41bfb4"
+    },
+    {
+      "name": "independent-h3c-reference-build",
+      "status": "pass",
+      "host_checks": 1768,
+      "audio_metal_primitives": "pass",
+      "ffmpeg_av_mux": "pass"
+    },
+    {
+      "name": "standard-contract-validator",
+      "status": "pass",
+      "record": "artifacts/ci/h3-video-contract.json"
+    },
+    {
+      "name": "h3-image-real-generation-regression",
+      "status": "pass",
+      "case": "h3-teapot-1024-seed42-v1",
+      "seconds": 108.279757167,
+      "peak_bytes": 1726775296,
+      "png_sha256": "4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1",
+      "matches_committed_baseline": true,
+      "record": "artifacts/benchmarks/onyx-native-h3/h3-teapot-1024-seed42-v1/1874579e-0c77-41be-8a33-ecf98157e4d9/run.json"
+    },
+    {
+      "name": "real-fl2va-768p-generation",
+      "status": "blocked",
+      "reason": "No FL2VA transformer, VisualVAE or AudioVAE weights are installed; only 29168220 KiB is available on the internal disk. The locked source is 144.05 GB and the W4 plus VAE package also exceeds the remaining space. Existing user model files were not deleted."
+    },
+    {
+      "name": "h3c-abba-performance-comparison",
+      "status": "blocked",
+      "reason": "Requires the same real FL2VA request on both engines. The comparison driver is benchmarks/compare_h3_video.py; no synthetic latency or published third-party number is promoted as a local result."
+    }
+  ],
+  "blocked_validation_record": "artifacts/ci/h3-video-blocked.json",
+  "benchmark_case": "benchmarks/requests/h3-t2va-768.json",
+  "reproduce_after_model_install": [
+    "uv run pytest",
+    "uvx --from cmake==4.4.5 cmake --build .build --parallel 8 && uvx --from cmake==4.4.5 ctest --test-dir .build --output-on-failure",
+    "uv run python tools/native_validate.py --suite h3-video --case h3-t2va-768 --runs 3 --label h3-fl2va-768",
+    "uv run python benchmarks/compare_h3_video.py --case benchmarks/requests/h3-t2va-768.json --rotations 3 --h3c-mode stream --label h3-fl2va-768-abba"
+  ]
+}

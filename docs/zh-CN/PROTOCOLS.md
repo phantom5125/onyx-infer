@@ -80,6 +80,8 @@ GenerateRequest {
   output: OutputSpec
   execution: ExecutionHints
   client_metadata: map<string, string>     // 不参与模型语义和哈希默认值
+  video: optional VideoSpec                 // frames, fps, steps
+  audio: optional AudioSpec                 // sample_rate, channels
 }
 ```
 
@@ -90,7 +92,7 @@ GenerateRequest {
 - `size` 是最终输出尺寸；是否要求 32 的倍数、有效面积和比例由模型 recipe 校验，不能由通用引擎猜测。
 - `references` 的顺序属于语义。首发文生图要求为空；编辑支持后沿用同一字段，不复制一套隐式输入。
 - `image_count` 首发可以为 1；不支持批量时必须明确拒绝，不能排队后伪装成支持。多样本请求的子 seed/noise 派生顺序由 recipe 和 RNG 规范定义，并逐样本记录，不能依赖循环执行顺序。
-- `recipe_id` 选择模型声明的能力。通用协议不强行暴露 `guidance_scale`、`negative_prompt` 或任意 steps；H3 固定 6 步、无 CFG，非法覆盖返回 `UNSUPPORTED_PARAMETER`。
+- `recipe_id` 选择模型声明的能力。通用协议不强行暴露 `guidance_scale`、`negative_prompt` 或任意 steps；H3-Image 固定 6 步、无 CFG，非法覆盖返回 `UNSUPPORTED_PARAMETER`。视频请求通过 `video` 声明 frames/fps/steps，通过 `audio` 声明采样率和声道数，并使用 MP4 输出。
 - `ExecutionHints` 可表达 backend、编译策略、缓存和 deadline 偏好，但不能暗中改变模型语义。任何数值近似都必须来自已声明的 numeric profile 并进入 RunRecord。
 - 请求中的未知字段必须报错，防止调用者以为某项意图已生效。
 

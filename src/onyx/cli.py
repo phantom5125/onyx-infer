@@ -10,6 +10,8 @@ def main() -> None:
         "export-metal-fixture": "onyx.fixture",
         "package-w4": "onyx.w4_package",
         "native-generate": "onyx.native",
+        "native-generate-video": "onyx.h3_native",
+        "package-h3-video-w4": "onyx.h3_video_package",
         "compose-labels": "onyx.labels",
         "label-prompt": "onyx.label_prompt",
     }

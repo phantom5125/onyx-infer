@@ -21,7 +21,7 @@ def test_ci_runs_contract_and_uploads_reports():
 def test_profiles_suite_needs_no_gpu_or_model_package():
     """Profile checks must run without a Metal device."""
     source = (ROOT / "tools/native_validate.py").read_text()
-    assert 'choices=("contract", "metal", "kernel", "h3", "h3-e2e", "profiles", "all")' in source
+    assert 'choices=("contract", "metal", "kernel", "h3", "h3-e2e", "h3-video", "profiles", "all")' in source
     assert 'glob("profile-*-matrix*.json")' in source
 
 
@@ -36,5 +36,7 @@ def test_native_validation_is_manual_and_hardware_scoped():
     assert "onyx-metal" in runner
     inputs = triggers["workflow_dispatch"]["inputs"]
     assert "h3-e2e" in inputs["suite"]["options"]
+    assert "h3-video" in inputs["suite"]["options"]
     assert "teapot-4096" in inputs["case"]["options"]
+    assert "h3-t2va-768" in inputs["case"]["options"]
     assert "tile32" in inputs["variant"]["options"]
