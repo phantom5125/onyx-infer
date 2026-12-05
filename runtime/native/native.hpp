@@ -115,6 +115,15 @@ class GraphSession {
   Tensor rope(const Tensor& x, const Tensor& cosine, const Tensor& sine);
   Tensor attention(const Tensor& q, const Tensor& k, const Tensor& v, bool causal, double scale);
   Tensor fused_qkv_attention(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight, const Tensor* cosine, const Tensor* sine);
+  // Whole DiT block in one MPSGraph (ONYX_DIT_FUSED). prefix is e.g. "blocks.7.".
+  // modulation_table is the per-step [3,6,5376] BF16 view (modality x part x
+  // hidden); indices [rows,1] int32 pick the modality per row, gathered
+  // in-graph (replaces the CPU modulation_parts memcpy). cosine/sine may be
+  // null (text-refiner style blocks without rope).
+  Tensor fused_dit_block(WeightStore& store, const std::string& prefix, const Tensor& x,
+                         const Tensor& norm1, const Tensor& norm2,
+                         const Tensor& modulation_table, const Tensor& indices,
+                         const Tensor* cosine, const Tensor* sine);
   Tensor reshape(const Tensor& x, const std::vector<int64_t>& shape);
   Tensor transpose(const Tensor& x, const std::vector<uint32_t>& permutation);
   Tensor slice(const Tensor& x, uint32_t dimension, int64_t start, int64_t length);

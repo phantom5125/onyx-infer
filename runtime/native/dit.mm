@@ -16,6 +16,15 @@ namespace onyx {
 namespace {
 
 constexpr uint32_t kDiTBlocks = 50;
+// ONYX_DIT_FUSED=1 swaps the ~15 per-op dispatches of each block for one
+// whole-block MPSGraph (kernel-agent/contract-dit-fused-block.md).
+bool fused_dit_block_enabled() {
+  static const bool enabled = [] {
+    const char* value = std::getenv("ONYX_DIT_FUSED");
+    return value && *value == '1';
+  }();
+  return enabled;
+}
 const std::vector<int64_t> kBlockModulationShape = {6, 3, 6, 5376};
 const std::vector<int64_t> kFinalModulationShape = {6, 1, 2, 5376};
 constexpr size_t kBlockModulationBytes = 6 * 3 * 6 * 5376 * sizeof(uint16_t);
@@ -329,19 +338,26 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       Tensor modulation = modulations[layer];
       modulation.byte_offset += modulation.byte_size() / 6 * step;
       modulation.shape = {3, 6, 5376};
-      const auto parts = modulation_parts(modulation, indices);
-      const Tensor& shift_msa = parts[0];
-      const Tensor& scale_msa = parts[1];
-      const Tensor& gate_msa = parts[2];
-      const Tensor& shift_mlp = parts[3];
-      const Tensor& scale_mlp = parts[4];
-      const Tensor& gate_mlp = parts[5];
-      Tensor h = session.modulated_rms_norm(x, store.tensor(prefix + "norm1.weight"), scale_msa, shift_msa, 1e-5);
-      Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine);
-      x = session.gated_residual(x, attended, gate_msa);
-      h = session.modulated_rms_norm(x, store.tensor(prefix + "norm2.weight"), scale_mlp, shift_mlp, 1e-5);
-      Tensor hidden = mlp(session, store, prefix + "mlp", h);
-      x = session.gated_residual(x, hidden, gate_mlp);
+      if (fused_dit_block_enabled()) {
+        x = session.fused_dit_block(store, prefix, x,
+                                    store.tensor(prefix + "norm1.weight"),
+                                    store.tensor(prefix + "norm2.weight"),
+                                    modulation, indices, &cosine, &sine);
+      } else {
+        const auto parts = modulation_parts(modulation, indices);
+        const Tensor& shift_msa = parts[0];
+        const Tensor& scale_msa = parts[1];
+        const Tensor& gate_msa = parts[2];
+        const Tensor& shift_mlp = parts[3];
+        const Tensor& scale_mlp = parts[4];
+        const Tensor& gate_mlp = parts[5];
+        Tensor h = session.modulated_rms_norm(x, store.tensor(prefix + "norm1.weight"), scale_msa, shift_msa, 1e-5);
+        Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine);
+        x = session.gated_residual(x, attended, gate_msa);
+        h = session.modulated_rms_norm(x, store.tensor(prefix + "norm2.weight"), scale_mlp, shift_mlp, 1e-5);
+        Tensor hidden = mlp(session, store, prefix + "mlp", h);
+        x = session.gated_residual(x, hidden, gate_mlp);
+      }
       }
     }
     Tensor target = session.slice(x, 0, text_count, image_count);

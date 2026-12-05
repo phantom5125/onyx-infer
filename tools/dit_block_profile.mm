@@ -122,9 +122,143 @@ int main() {
     auto activation_buffer = [device newBufferWithBytes:activation.data() length:activation.size() * 2 options:MTLResourceStorageModeShared];
     onyx::Tensor x{activation_buffer, {kRows, kHidden}, MPSDataTypeFloat16};
 
+    // ONYX_DIT_VERIFY=1: same input through the per-op sequence and the fused
+    // graph (rope + table-gather modulation active, mixed modalities), report
+    // per-block error.
+    if (std::getenv("ONYX_DIT_VERIFY")) {
+      const size_t mod_count = size_t(kRows) * kHidden;
+      // Modulation table [modality][part][hidden], part order
+      // shift_msa/scale_msa/gate_msa/shift_mlp/scale_mlp/gate_mlp. Modalities
+      // 0 and 1 carry different random values so a wrong gather index shows up.
+      std::mt19937_64 local(97);
+      std::uniform_real_distribution<float> shift_spread(-0.2f, 0.2f);
+      std::uniform_real_distribution<float> scale_spread(-0.2f, 0.2f);
+      std::uniform_real_distribution<float> gate_spread(0.9f, 1.1f);
+      std::vector<uint16_t> table(size_t(3) * 6 * kHidden);
+      for (uint32_t modality = 0; modality < 2; ++modality) {
+        for (uint32_t part = 0; part < 6; ++part) {
+          // Column-constant per (modality, part): keeps the per-op reference
+          // simple while modality values still differ.
+          const float fill = (part == 2 || part == 5) ? gate_spread(local)
+              : (part == 1 || part == 4) ? scale_spread(local) : shift_spread(local);
+          const __fp16 half = __fp16(fill);
+          const uint16_t bits = *reinterpret_cast<const uint16_t*>(&half);
+          std::fill(table.begin() + (size_t(modality) * 6 + part) * kHidden,
+                    table.begin() + (size_t(modality) * 6 + part + 1) * kHidden, bits);
+        }
+      }
+      id<MTLBuffer> table_buffer = [device newBufferWithBytes:table.data() length:table.size() * 2 options:MTLResourceStorageModeShared];
+      const onyx::Tensor modulation_table{table_buffer, {3, 6, kHidden}, MPSDataTypeFloat16};
+      // Mixed modalities: alternate text/image rows like dit.mm does.
+      std::vector<int32_t> modalities(kRows);
+      for (uint32_t row = 0; row < kRows; ++row) modalities[row] = row % 2;
+      id<MTLBuffer> indices_buffer = [device newBufferWithBytes:modalities.data() length:modalities.size() * 4 options:MTLResourceStorageModeShared];
+      const onyx::Tensor indices{indices_buffer, {kRows, 1}, MPSDataTypeInt32};
+      // CPU slice of the table for the per-op reference (mirrors modulation_parts).
+      auto slice_parts = [&](uint32_t part) {
+        std::vector<uint16_t> values(mod_count);
+        for (uint32_t row = 0; row < kRows; ++row) {
+          const uint16_t source = table[(size_t(modalities[row]) * 6 + part) * kHidden];
+          std::fill(values.begin() + size_t(row) * kHidden, values.begin() + size_t(row + 1) * kHidden, source);
+        }
+        id<MTLBuffer> buffer = [device newBufferWithBytes:values.data() length:values.size() * 2 options:MTLResourceStorageModeShared];
+        return onyx::Tensor{buffer, {kRows, kHidden}, MPSDataTypeFloat16};
+      };
+      const onyx::Tensor shift_msa = slice_parts(0);
+      const onyx::Tensor scale_msa = slice_parts(1);
+      const onyx::Tensor gate_msa = slice_parts(2);
+      const onyx::Tensor shift_mlp = slice_parts(3);
+      const onyx::Tensor scale_mlp = slice_parts(4);
+      const onyx::Tensor gate_mlp = slice_parts(5);
+      // rope angles: arbitrary but deterministic smooth values.
+      std::vector<float> cosine_values(size_t(kRows) * 96);
+      std::vector<float> sine_values(size_t(kRows) * 96);
+      for (uint32_t row = 0; row < kRows; ++row) {
+        for (uint32_t index = 0; index < 96; ++index) {
+          const double angle = 0.01 * row * std::pow(0.9, index / 12.0);
+          cosine_values[size_t(row) * 96 + index] = std::cos(angle);
+          sine_values[size_t(row) * 96 + index] = std::sin(angle);
+        }
+      }
+      auto angle_tensor = [&](const std::vector<float>& values) {
+        std::vector<uint16_t> half_values(values.size());
+        for (size_t index = 0; index < values.size(); ++index) {
+          const __fp16 half = __fp16(values[index]);
+          half_values[index] = *reinterpret_cast<const uint16_t*>(&half);
+        }
+        id<MTLBuffer> buffer = [device newBufferWithBytes:half_values.data() length:half_values.size() * 2 options:MTLResourceStorageModeShared];
+        return onyx::Tensor{buffer, {1, 1, kRows, 96}, MPSDataTypeFloat16};
+      };
+      const onyx::Tensor cosine_angle = angle_tensor(cosine_values);
+      const onyx::Tensor sine_angle = angle_tensor(sine_values);
+      id<MTLBuffer> snapshot = [device newBufferWithBytes:x.buffer.contents length:x.buffer.length options:MTLResourceStorageModeShared];
+      const onyx::Tensor x0{snapshot, x.shape, x.dtype};
+
+      onyx::Tensor h1 = session.modulated_rms_norm(x, store.tensor("b.norm1.weight"), scale_msa, shift_msa, 1e-5);
+      onyx::Tensor qkv = session.linear(store, "b.attn.qkv_proj", h1);
+      onyx::Tensor attended = session.fused_qkv_attention(qkv, store.tensor("b.attn.q_norm.weight"),
+                                                          store.tensor("b.attn.k_norm.weight"), &cosine_angle, &sine_angle);
+      onyx::Tensor projected = session.linear(store, "b.attn.out_proj", attended);
+      onyx::Tensor x1 = session.gated_residual(x, projected, gate_msa);
+      onyx::Tensor h2 = session.modulated_rms_norm(x1, store.tensor("b.norm2.weight"), scale_mlp, shift_mlp, 1e-5);
+      onyx::Tensor hidden = session.linear(store, "b.mlp.fc1", h2);
+      onyx::Tensor mlp_out = session.linear(store, "b.mlp.fc2", session.gated_activation(hidden));
+      const onyx::Tensor per_op = session.gated_residual(x1, mlp_out, gate_mlp);
+
+      onyx::Tensor b = session.fused_dit_block(store, "b.", x0,
+                                               store.tensor("b.norm1.weight"), store.tensor("b.norm2.weight"),
+                                               modulation_table, indices, &cosine_angle, &sine_angle);
+      const __fp16* left = static_cast<const __fp16*>(per_op.buffer.contents);
+      const __fp16* right = static_cast<const __fp16*>(b.buffer.contents);
+      double max_abs = 0.0;
+      double max_rel = 0.0;
+      double ref_max = 0.0;
+      for (size_t index = 0; index < mod_count; ++index) {
+        const double left_value = float(left[index]);
+        const double right_value = float(right[index]);
+        ref_max = std::max(ref_max, std::abs(left_value));
+        max_abs = std::max(max_abs, std::abs(left_value - right_value));
+        if (std::abs(left_value) > 1e-6) max_rel = std::max(max_rel, std::abs(left_value - right_value) / std::abs(left_value));
+      }
+      std::printf("VERIFY per_op_vs_fused max_abs=%.6f max_rel=%.6f ref_max=%.4f elements=%zu\n",
+                  max_abs, max_rel, ref_max, mod_count);
+      return 0;
+    }
+
+    // ONYX_DIT_FUSED=1 drives the whole-block MPSGraph (same recipe as the
+    // dit.mm fused path): a table with zero shift/scale rows and gate rows of
+    // one degenerates modulated_rms_norm to rms_norm and the residual to a
+    // plain add.
+    const bool fused_block = std::getenv("ONYX_DIT_FUSED") != nullptr;
+    onyx::Tensor modulation_table{nil, {3, 6, kHidden}, MPSDataTypeFloat16};
+    onyx::Tensor indices{nil, {kRows, 1}, MPSDataTypeInt32};
+    if (fused_block) {
+      std::vector<uint16_t> table(size_t(3) * 6 * kHidden);
+      for (uint32_t modality = 0; modality < 3; ++modality) {
+        for (uint32_t part = 0; part < 6; ++part) {
+          const bool is_gate = part == 2 || part == 5;
+          const __fp16 half = __fp16(is_gate ? 1.0f : 0.0f);
+          std::fill(table.begin() + (size_t(modality) * 6 + part) * kHidden,
+                    table.begin() + (size_t(modality) * 6 + part + 1) * kHidden,
+                    *reinterpret_cast<const uint16_t*>(&half));
+        }
+      }
+      id<MTLBuffer> table_buffer = [device newBufferWithBytes:table.data() length:table.size() * 2 options:MTLResourceStorageModeShared];
+      modulation_table.buffer = table_buffer;
+      std::vector<int32_t> modalities(kRows, 0);
+      id<MTLBuffer> indices_buffer = [device newBufferWithBytes:modalities.data() length:modalities.size() * 4 options:MTLResourceStorageModeShared];
+      indices.buffer = indices_buffer;
+    }
+
     // One block, matching dit.mm's sequence exactly (rms_norm + elementwise
     // modulation, qkv_attention, mlp with gated silu).
     auto run_block = [&]() {
+      if (fused_block) {
+        x = session.fused_dit_block(store, "b.", x,
+                                    store.tensor("b.norm1.weight"), store.tensor("b.norm2.weight"),
+                                    modulation_table, indices, nullptr, nullptr);
+        return;
+      }
       onyx::Tensor h = session.rms_norm(x, store.tensor("b.norm1.weight"), 1e-5);
       onyx::Tensor fused = session.linear(store, "b.attn.qkv_proj", h);
       onyx::Tensor attended = session.fused_qkv_attention(fused, store.tensor("b.attn.q_norm.weight"),

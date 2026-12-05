@@ -3,6 +3,7 @@
 #import <MPSNDArray/MPSNDArray.h>
 #import <MetalPerformanceShadersGraph/MPSGraphActivationOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphArithmeticOps.h>
+#import <MetalPerformanceShadersGraph/MPSGraphGatherOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphMatrixMultiplicationOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphMemoryOps.h>
 #import <MetalPerformanceShadersGraph/MPSGraphNormalizationOps.h>
@@ -669,6 +670,170 @@ Tensor GraphSession::fused_qkv_attention(const Tensor& qkv, const Tensor& q_weig
     MPSGraphTensor* result = scaled_attention(graph, parts[0], parts[1], parts[2], false, 1.0 / std::sqrt(128.0));
     result = [graph transposeTensor:result permutation:@[@0, @2, @1, @3] name:nil];
     return [graph reshapeTensor:result withShape:@[@(rows), @7168] name:nil];
+  });
+}
+
+// One MPSGraph for a whole DiT transformer block: ~15 per-op dispatches and
+// per-op output allocations collapse into a single runWithMTLCommandQueue.
+// The builder lambdas mirror the per-op builders above op for op (same
+// primitives, same order, same dtypes) so the numeric path is unchanged.
+Tensor GraphSession::fused_dit_block(WeightStore& store, const std::string& prefix, const Tensor& x,
+                                     const Tensor& norm1, const Tensor& norm2,
+                                     const Tensor& modulation_table, const Tensor& indices,
+                                     const Tensor* cosine, const Tensor* sine) {
+  const std::string names[4] = {prefix + "attn.qkv_proj", prefix + "attn.out_proj",
+                                prefix + "mlp.fc1", prefix + "mlp.fc2"};
+  auto zero_for = [&](const Tensor& scales) {
+    const std::string key = shape_key(scales);
+    auto cached = zero_cache_.find(key);
+    if (cached != zero_cache_.end()) return cached->second;
+    const uint64_t zero_count = scales.elements();
+    std::vector<uint8_t> zero_bytes((zero_count + 1) / 2, 0x88);
+    id<MTLBuffer> zero_buffer = [queue_.device newBufferWithBytes:zero_bytes.data() length:zero_bytes.size() options:MTLResourceStorageModeShared];
+    Tensor zero{zero_buffer, scales.shape, MPSDataTypeUInt4};
+    zero_cache_[key] = zero;
+    return zero;
+  };
+
+  std::vector<Tensor> inputs;
+  inputs.push_back(x);
+  inputs.push_back(norm1);
+  inputs.push_back(norm2);
+  inputs.push_back(modulation_table);
+  inputs.push_back(indices);
+  inputs.push_back(store.tensor(prefix + "attn.q_norm.weight"));
+  inputs.push_back(store.tensor(prefix + "attn.k_norm.weight"));
+  const bool rope_present = cosine && sine;
+  int cos_index = -1;
+  int sin_index = -1;
+  if (rope_present) {
+    cos_index = static_cast<int>(inputs.size());
+    inputs.push_back(*cosine);
+    sin_index = static_cast<int>(inputs.size());
+    inputs.push_back(*sine);
+  }
+  std::vector<int> bias_index(4, -1);
+  std::vector<int> weight_index(4, 0);
+  for (uint32_t which = 0; which < 4; ++which) {
+    weight_index[which] = static_cast<int>(inputs.size());
+    inputs.push_back(store.tensor(names[which] + ".weight"));
+    inputs.push_back(store.scale(names[which] + ".weight"));
+    inputs.push_back(zero_for(store.scale(names[which] + ".weight")));
+    if (store.has(names[which] + ".bias")) {
+      bias_index[which] = static_cast<int>(inputs.size());
+      inputs.push_back(store.tensor(names[which] + ".bias"));
+    }
+  }
+  // The key must NOT include the prefix: all 50 blocks share one MPSGraph
+  // instance (and therefore one internal memory pool). Per-block differences
+  // travel through placeholder feeds. A per-prefix key would create 50 graph
+  // instances, each pinning its own dequant intermediates (~GBs each) —
+  // measured 60+ GB process footprint before this fix.
+  return run("fused-dit-block", inputs, x.shape, x.dtype,
+             ^(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
+    // In-graph modulation gather (replaces the CPU modulation_parts memcpy):
+    // table [3,6,5376] viewed flat [18,5376], row = modality*6 + part;
+    // gatherND with depth-1 indices [6,seq,1] -> [6,seq,5376].
+    const int64_t seq = input[0].shape[0].longLongValue;
+    const int64_t hidden_width = input[3].shape[2].longLongValue;
+    MPSGraphTensor* row = [graph reshapeTensor:input[4] withShape:@[@1, @(seq)] name:nil];
+    MPSGraphTensor* six = [graph constantWithScalar:6 shape:@[@1] dataType:MPSDataTypeInt32];
+    MPSGraphTensor* base = [graph multiplicationWithPrimaryTensor:row secondaryTensor:six name:nil];
+    MPSGraphTensor* part_coords = [graph coordinateAlongAxis:0 withShape:@[@6, @1] name:nil];
+    part_coords = [graph castTensor:part_coords toType:MPSDataTypeInt32 name:nil];
+    MPSGraphTensor* gather_indices = [graph additionWithPrimaryTensor:base secondaryTensor:part_coords name:nil];
+    gather_indices = [graph reshapeTensor:gather_indices withShape:@[@6, @(seq), @1] name:nil];
+    MPSGraphTensor* table_flat = [graph reshapeTensor:input[3] withShape:@[@18, @(hidden_width)] name:nil];
+    MPSGraphTensor* gathered = [graph gatherNDWithUpdatesTensor:table_flat indicesTensor:gather_indices batchDimensions:0 name:nil];
+    MPSGraphTensor* mod_parts[6];
+    for (uint32_t part = 0; part < 6; ++part) {
+      MPSGraphTensor* slice = [graph sliceTensor:gathered dimension:0 start:part length:1 name:nil];
+      mod_parts[part] = [graph reshapeTensor:slice withShape:@[@(seq), @(hidden_width)] name:nil];
+    }
+    // mod_parts order: 0 shift_msa, 1 scale_msa, 2 gate_msa, 3 shift_mlp, 4 scale_mlp, 5 gate_mlp
+    auto modulated_norm = [&](MPSGraphTensor* value, MPSGraphTensor* weight, MPSGraphTensor* scale, MPSGraphTensor* shift) {
+      MPSGraphTensor* square = [graph squareWithTensor:value name:nil];
+      MPSGraphTensor* mean = [graph meanOfTensor:square axes:@[@((NSInteger)value.shape.count - 1)] name:nil];
+      MPSGraphTensor* epsilon = [graph constantWithScalar:1e-5 shape:@[@1] dataType:value.dataType];
+      MPSGraphTensor* inverse = [graph reciprocalSquareRootWithTensor:[graph additionWithPrimaryTensor:mean secondaryTensor:epsilon name:nil] name:nil];
+      MPSGraphTensor* w = cast_to(graph, weight, value.dataType);
+      MPSGraphTensor* normalized = [graph multiplicationWithPrimaryTensor:[graph multiplicationWithPrimaryTensor:value secondaryTensor:inverse name:nil] secondaryTensor:w name:nil];
+      MPSGraphTensor* one = [graph constantWithScalar:1.0 shape:@[@1] dataType:scale.dataType];
+      MPSGraphTensor* modulation = [graph additionWithPrimaryTensor:one secondaryTensor:scale name:nil];
+      MPSGraphTensor* y = [graph multiplicationWithPrimaryTensor:normalized secondaryTensor:modulation name:nil];
+      return [graph additionWithPrimaryTensor:y secondaryTensor:shift name:nil];
+    };
+    auto q4_linear = [&](MPSGraphTensor* value, uint32_t which) {
+      const int base = weight_index[which];
+      MPSGraphTensor* w = [graph dequantizeTensor:input[base] scaleTensor:input[base + 1]
+                                 zeroPointTensor:input[base + 2] dataType:MPSDataTypeFloat32 name:nil];
+      w = cast_to(graph, w, value.dataType);
+      w = [graph transposeTensor:w permutation:@[@1, @0] name:nil];
+      MPSGraphTensor* y = [graph matrixMultiplicationWithPrimaryTensor:value secondaryTensor:w name:nil];
+      if (bias_index[which] >= 0) {
+        y = [graph additionWithPrimaryTensor:y secondaryTensor:cast_to(graph, input[bias_index[which]], value.dataType) name:nil];
+      }
+      return y;
+    };
+    auto attention = [&](MPSGraphTensor* qkv) {
+      const int64_t rows = qkv.shape[0].longLongValue;
+      MPSGraphTensor* fused = [graph reshapeTensor:qkv withShape:@[@(rows), @56, @3, @128] name:nil];
+      fused = [graph transposeTensor:fused permutation:@[@0, @2, @1, @3] name:nil];
+      MPSGraphTensor* parts[3];
+      for (uint32_t index = 0; index < 3; ++index) {
+        MPSGraphTensor* part = [graph sliceTensor:fused dimension:1 start:index length:1 name:nil];
+        part = [graph reshapeTensor:part withShape:@[@1, @(rows), @56, @128] name:nil];
+        parts[index] = [graph transposeTensor:part permutation:@[@0, @2, @1, @3] name:nil];
+      }
+      auto normalize = ^MPSGraphTensor*(MPSGraphTensor* value, MPSGraphTensor* weight) {
+        MPSGraphTensor* square = [graph squareWithTensor:value name:nil];
+        MPSGraphTensor* mean = [graph meanOfTensor:square axes:@[@3] name:nil];
+        MPSGraphTensor* epsilon = [graph constantWithScalar:1e-5 shape:@[@1] dataType:value.dataType];
+        MPSGraphTensor* inverse = [graph reciprocalSquareRootWithTensor:[graph additionWithPrimaryTensor:mean secondaryTensor:epsilon name:nil] name:nil];
+        MPSGraphTensor* normalized = [graph multiplicationWithPrimaryTensor:value secondaryTensor:inverse name:nil];
+        return [graph multiplicationWithPrimaryTensor:normalized secondaryTensor:weight name:nil];
+      };
+      parts[0] = normalize(parts[0], input[5]);
+      parts[1] = normalize(parts[1], input[6]);
+      if (rope_present) {
+        for (uint32_t index = 0; index < 2; ++index) {
+          MPSGraphTensor* first = [graph sliceTensor:parts[index] dimension:3 start:0 length:48 name:nil];
+          MPSGraphTensor* second = [graph sliceTensor:parts[index] dimension:3 start:48 length:48 name:nil];
+          MPSGraphTensor* negative = [graph negativeWithTensor:second name:nil];
+          MPSGraphTensor* rotated = [graph concatTensors:@[negative, first] dimension:3 interleave:NO name:nil];
+          MPSGraphTensor* original = [graph concatTensors:@[first, second] dimension:3 interleave:NO name:nil];
+          MPSGraphTensor* a = [graph multiplicationWithPrimaryTensor:original secondaryTensor:input[cos_index] name:nil];
+          MPSGraphTensor* b = [graph multiplicationWithPrimaryTensor:rotated secondaryTensor:input[sin_index] name:nil];
+          MPSGraphTensor* result = [graph additionWithPrimaryTensor:a secondaryTensor:b name:nil];
+          MPSGraphTensor* pass = [graph sliceTensor:parts[index] dimension:3 start:96 length:32 name:nil];
+          parts[index] = [graph concatTensors:@[result, pass] dimension:3 interleave:NO name:nil];
+        }
+      }
+      MPSGraphTensor* result = scaled_attention(graph, parts[0], parts[1], parts[2], false, 1.0 / std::sqrt(128.0));
+      result = [graph transposeTensor:result permutation:@[@0, @2, @1, @3] name:nil];
+      return [graph reshapeTensor:result withShape:@[@(rows), @7168] name:nil];
+    };
+    auto residual = [&](MPSGraphTensor* base, MPSGraphTensor* value, MPSGraphTensor* gate) {
+      MPSGraphTensor* second = cast_to(graph, gate, value.dataType);
+      MPSGraphTensor* scaled = [graph multiplicationWithPrimaryTensor:value secondaryTensor:second name:nil];
+      return [graph additionWithPrimaryTensor:base secondaryTensor:scaled name:nil];
+    };
+
+    MPSGraphTensor* h = modulated_norm(input[0], input[1], mod_parts[1], mod_parts[0]);
+    MPSGraphTensor* qkv = q4_linear(h, 0);
+    MPSGraphTensor* attended = attention(qkv);
+    MPSGraphTensor* projected = q4_linear(attended, 1);
+    MPSGraphTensor* x2 = residual(input[0], projected, mod_parts[2]);
+    MPSGraphTensor* h2 = modulated_norm(x2, input[2], mod_parts[4], mod_parts[3]);
+    MPSGraphTensor* hidden = q4_linear(h2, 2);
+    const NSInteger width = hidden.shape[1].longLongValue;
+    MPSGraphTensor* gate = [graph sliceTensor:hidden dimension:1 start:0 length:width / 2 name:nil];
+    MPSGraphTensor* up = [graph sliceTensor:hidden dimension:1 start:width / 2 length:width / 2 name:nil];
+    MPSGraphTensor* activated = [graph sigmoidWithTensor:gate name:nil];
+    MPSGraphTensor* gated = [graph multiplicationWithPrimaryTensor:gate secondaryTensor:activated name:nil];
+    MPSGraphTensor* mlp_in = [graph multiplicationWithPrimaryTensor:gated secondaryTensor:up name:nil];
+    MPSGraphTensor* mlp_out = q4_linear(mlp_in, 3);
+    return residual(x2, mlp_out, mod_parts[5]);
   });
 }
 

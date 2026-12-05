@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=False):
+def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=False, modulation_cache=None):
     package = json.loads((ROOT / "artifacts/models/h3-w4/package-report.json").read_text())
     command = [
         sys.executable, "-m", "onyx.replay",
@@ -34,6 +34,8 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
         command[3:3] = ["--target", str(target)]
     if dit_prefetch:
         command.append("--dit-prefetch")
+    if modulation_cache is not None:
+        command.extend(["--modulation-cache", str(modulation_cache.resolve())])
     result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
     print(result.stdout, end="", flush=True)
     run = json.loads(result.stdout)
@@ -59,10 +61,11 @@ def main():
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--target", type=Path, help="Device capabilities JSON recorded in each RunRecord")
     parser.add_argument("--dit-prefetch", action="store_true")
+    parser.add_argument("--modulation-cache", type=Path, help="Directory for reusable DiT modulation tables")
     args = parser.parse_args()
     plan_id = args.plan_id or ("native.mpsgraph.q4.prefetch.v1" if args.dit_prefetch else "native.mpsgraph.q4.stream.v1")
     output_root = ROOT / "artifacts/benchmarks/onyx-native-h3"
-    runs = [run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch)
+    runs = [run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.modulation_cache)
             for _ in range(args.runs)]
     latest = {"run": runs[-1]}
     (output_root / "latest.json").write_text(json.dumps(latest, indent=2) + "\n")

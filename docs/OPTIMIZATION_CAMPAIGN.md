@@ -74,6 +74,68 @@ MLX reference latents correlated 0.9962 with the native MPSGraph path. MPSGraph 
 
 `ONYX_SIMD_SKIP_ODD` alternated paths within one run. The measured average was 0.347 s per block on MPSGraph and 0.825 s on SIMD, a 2.38× gap. Cross-check equations agreed within 0.8 s. Thermal drift was +2.6% and +6.8% respectively, leaving a gap in in-context efficiency. Legacy GPU stage counters asserted on the reference device, its runtime did not expose the MTL4 counter-heap selector, and Instruments tracing required Xcode.
 
+## Fuse each DiT block into one MPSGraph
+
+The per-op profile attributed 60% of a block to the four W4 linears and the
+rest to dispatch overhead: `GraphSession::run` executes one MPSGraph per op
+with one output allocation per call (~15 dispatches and ~15 allocations per
+block per step). `ONYX_DIT_FUSED=1` composes the whole block — two modulated
+RMS norms, four dequantize+matmul linears, fused QKV attention with rope,
+gated SiLU, two gated residuals — into one cached MPSGraph shared by all 50
+blocks; per-block weights stay streaming feeds, so packing, dtypes, and the
+memory plan are unchanged.
+
+Paired alternating measurements on the 36 GiB M5 Max (teapot 1024, W4, seed
+42, modulation cache off): native DiT median 31.99 s → 24.55 s (1.30×),
+whole image 42.19 s → 34.48 s, peak memory unchanged at ~1.8 GiB. The fused
+graph also gathers the six modulation parts in-graph (the per-op path copies
+~82 MB per block per step on the CPU); MPSGraph `gatherAlongAxis` is
+take-along-axis and cannot do full-row gathers — `gatherND` with depth-1
+indices is the correct composition. Outputs are deterministic per path; the
+fused path differs from the default in kernel scheduling, not math —
+per-block audits show fp16-rounding-level divergence (max relative 0.001) and
+image SSIM 0.9865 against the default output. [Contract and episodes](../kernel-agent/contract-dit-fused-block.md) [Measurements](../benchmarks/results/m5-max-36gb-dit-fused-block-v1.json)
+
+One integration pitfall cost a full episode: keying the graph cache by block
+prefix created 50 MPSGraph instances, each pinning its own dequant
+intermediates (60+ GB before the fix). MPSGraph memory pools are per
+instance; fused-engine cache keys must be shape-only.
+
+## Stack weight prefetch and the modulation cache on the fused block
+
+The fused block removed dispatch overhead but left weight I/O untouched: one
+1024×1024 request reads 85.66 GB in the DiT stage, and a profiled fused run
+spent 15.34 s reading weights against 10.22 s of block GPU time. On the
+settled 36 GiB M5 Max (teapot 1024, W4 streaming, seed 42, 25 s pause between
+runs) the two effects separate cleanly.
+
+| Configuration | Native DiT | Whole image | DiT weight bytes read |
+| --- | ---: | ---: | ---: |
+| Per-op, no prefetch | 32.26 s | 42.46 s | 85,656,876,608 |
+| Per-op, `--dit-prefetch` | 23.70 s | 34.71 s | 85,656,876,608 |
+| `ONYX_DIT_FUSED=1`, no prefetch | 25.34 s | 37.21 s | 85,656,876,608 |
+| `ONYX_DIT_FUSED=1`, `--dit-prefetch` | 18.40 s | 28.65 s | 85,656,876,608 |
+| `ONYX_DIT_FUSED=1`, `--dit-prefetch`, modulation cache hit | 13.59 s | 23.59 s | 59,514,797,120 |
+
+Prefetch and fusion are independent: 1.36× and 1.27× on their own, 1.75×
+together, and 2.37× with a warm modulation table. Prefetch hides the reads
+behind the block — residual wait stays under 5 ms per request while 13.03 s of
+reads run on the background thread — and the modulation cache removes 50
+synchronous `adaln_proj` reads of 520 MB each that prefetch never covered.
+Output hashes are unchanged within each path, because both options only move
+data. [Contract and episodes](../kernel-agent/contract-dit-weight-io.md)
+[Measurements](../benchmarks/results/m5-max-36gb-dit-weight-io-v1.json)
+
+Two batches were discarded during this work. With system swap at 12.15 GB of
+13.3 GB, one configuration ranged 17.3–39.1 s inside a single batch and pair
+ratios inverted. Sample `vm.swapusage` before every run and void any batch
+whose per-configuration spread exceeds 5%.
+
+Profiling the winning configuration leaves 10.84 s of 13.85 s in
+`fused-dit-block` (36.1 ms per block) and 0.27 s in every other op, so the
+DiT stage now sits at the MPSGraph dequantize+matmul ceiling. A second prefetch
+depth and mmap-backed weight mapping were rejected for lack of headroom.
+
 ## Rejected experiments
 
 | Experiment | Result |

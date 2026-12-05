@@ -1,0 +1,171 @@
+{
+  "machine": "m5-max-36gb",
+  "date": "2026-12-04",
+  "topic": "dit-weight-io-v1",
+  "contract": "kernel-agent/contract-dit-weight-io.md",
+  "branch": "opt/h3-base-t2va-20261126",
+  "case": "benchmarks/requests/teapot-1024.json seed 42, max-quality, W4 streaming, modulation cache dir artifacts/cache/modulation",
+  "protocol": "one warmup, then rotated runs with a 25 s settle pause between runs; identical PNG required for data-movement-only changes",
+  "attribution_matrix": {
+    "note": "DiT-stage and whole-image medians per configuration. Each configuration has two runs in rotated order; drift is the max-min spread of the DiT stage.",
+    "per_op_no_prefetch": {
+      "dit_seconds": [
+        32.143,
+        32.382
+      ],
+      "dit_median": 32.263,
+      "total_seconds": [
+        42.177,
+        42.746
+      ],
+      "total_median": 42.462,
+      "dit_drift": "0.7%",
+      "png_sha256": "4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1",
+      "vs_baseline_dit": 1
+    },
+    "per_op_prefetch": {
+      "dit_seconds": [
+        22.77,
+        24.628
+      ],
+      "dit_median": 23.699,
+      "total_seconds": [
+        33.121,
+        36.304
+      ],
+      "total_median": 34.713,
+      "dit_drift": "8.2% (n=2, disclosed)",
+      "png_sha256": "4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1",
+      "vs_baseline_dit": 1.361
+    },
+    "fused_no_prefetch": {
+      "dit_seconds": [
+        25.445,
+        25.239
+      ],
+      "dit_median": 25.342,
+      "total_seconds": [
+        38.317,
+        36.105
+      ],
+      "total_median": 37.211,
+      "dit_drift": "0.8%",
+      "png_sha256": "5a7b0537e9a9a7f13d574783eb8c17e962c32ea9d2a5922a0fc5f2301934431e",
+      "vs_baseline_dit": 1.274
+    },
+    "fused_prefetch": {
+      "dit_seconds": [
+        18.434,
+        18.37
+      ],
+      "dit_median": 18.402,
+      "total_seconds": [
+        28.528,
+        28.774
+      ],
+      "total_median": 28.651,
+      "dit_drift": "0.35%",
+      "png_sha256": "5a7b0537e9a9a7f13d574783eb8c17e962c32ea9d2a5922a0fc5f2301934431e",
+      "vs_baseline_dit": 1.753
+    },
+    "fused_prefetch_modulation_cache": {
+      "dit_seconds": [
+        13.582,
+        13.485,
+        13.635,
+        13.604
+      ],
+      "dit_median": 13.593,
+      "total_seconds": [
+        23.584,
+        23.606,
+        23.598,
+        23.408
+      ],
+      "total_median": 23.591,
+      "dit_drift": "1.1%",
+      "png_sha256": "5a7b0537e9a9a7f13d574783eb8c17e962c32ea9d2a5922a0fc5f2301934431e",
+      "vs_baseline_dit": 2.374,
+      "vs_baseline_total": 1.8
+    }
+  },
+  "modulation_cache_abba": {
+    "order": [
+      "A-B",
+      "B-A",
+      "A-B",
+      "B-A"
+    ],
+    "a_fused_prefetch": {
+      "dit_seconds": [
+        17.903,
+        17.972,
+        18.105,
+        18.333
+      ],
+      "dit_median": 18.039,
+      "dit_drift": "2.4%",
+      "read_bytes": 85656876608,
+      "read_calls": 2752
+    },
+    "b_fused_prefetch_modcache_hit": {
+      "dit_seconds": [
+        13.582,
+        13.485,
+        13.635,
+        13.604
+      ],
+      "dit_median": 13.593,
+      "dit_drift": "1.1%",
+      "read_bytes": 59514797120,
+      "read_calls": 2646
+    },
+    "paired_ratios": [
+      1.318,
+      1.333,
+      1.328,
+      1.348
+    ],
+    "paired_geomean": 1.332,
+    "bytes_saved_per_request": 26142079488,
+    "png_identical": true,
+    "note": "The cache removes 50 synchronous adaln_proj reads of 520,224,768 bytes each per request; it is exact data movement, so the fused-path PNG hash is unchanged."
+  },
+  "prefetch_overlap": {
+    "prefetch_wait_seconds": [
+      0.000245,
+      0.000337,
+      0.002386,
+      0.005379
+    ],
+    "weight_read_seconds_total_profiled_run": 13.026,
+    "weight_read_bytes_profiled_run": 59514797120,
+    "note": "Reads stay on the background thread while the fused block executes; residual wait is milliseconds, so deeper prefetch and no-copy mmap have no measurable headroom."
+  },
+  "winning_profile": {
+    "dit_seconds": 13.848,
+    "op_total_seconds": 11.1,
+    "fused_dit_block": {
+      "count": 300,
+      "seconds": 10.835,
+      "ms_per_block": 36.1
+    },
+    "non_block_ops_seconds": 0.27,
+    "note": "The DiT stage is now dominated by fused-block GPU time at the MPSGraph dequantize+matmul ceiling recorded in contract-dit-fused-block.md (E9)."
+  },
+  "voided_batches": [
+    {
+      "configs": "fused vs fused+prefetch (3 pairs) and modulation-cache ABBA (3 pairs)",
+      "reason": "System swap was at 12.15 GB of 13.3 GB and the 85.66 GB per-request read pattern kept evicting the page cache; identical configurations ranged 17.3-39.1 s in the DiT stage.",
+      "action": "Both batches discarded. Rerun after the machine settled, with a 25 s pause between runs and swap sampled per run. Only the settled numbers are reported above."
+    }
+  ],
+  "correctness": {
+    "per_op_png_sha256": "4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1",
+    "fused_png_sha256": "5a7b0537e9a9a7f13d574783eb8c17e962c32ea9d2a5922a0fc5f2301934431e",
+    "prefetch_and_modulation_cache_change_numerics": false,
+    "fused_vs_per_op": "unchanged from contract-dit-fused-block.md: fp16-rounding-level divergence, SSIM 0.9865 against the per-op output",
+    "ctest": "17/17 green",
+    "pytest": "71 passed"
+  }
+}

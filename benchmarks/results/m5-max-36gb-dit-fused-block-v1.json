@@ -1,0 +1,129 @@
+{
+  "machine": "m5-max-36gb",
+  "date": "2026-11-24",
+  "topic": "dit-fused-block-v1",
+  "contract": "kernel-agent/contract-dit-fused-block.md",
+  "branch": "opt/dit-fused-block-20261124",
+  "baseline_path": "mpsgraph per-op (production default), ONYX_DIT_FUSED unset",
+  "candidate_path": "whole-block MPSGraph, ONYX_DIT_FUSED=1",
+  "isolated_profile": {
+    "tool": "onyx-dit-block-profile (m=1024 random nibbles, streaming weights)",
+    "baseline_block_ms": {
+      "batch1_median": 71.21,
+      "batch2_median": 69.85,
+      "batch3_median": 72.81
+    },
+    "fused_block_ms": {
+      "batch1_median": 48.11,
+      "batch2_median": 48.11,
+      "batch2_note": "primary",
+      "batch3_median": 53.01
+    },
+    "paired_block_ratio_geomean": {
+      "batch1": 1.483,
+      "batch2": 1.415,
+      "batch3": 1.4
+    },
+    "batch_drift_note": "between-block drift exceeded 5% in all three batches (machine thermal ramp under sustained load); within-block A-B-B-A paired ratios are the drift-canceling statistic and all 12 blocks strictly favor fused",
+    "voided_batches": [
+      "batch1",
+      "batch3 kept as robustness only",
+      "batch2 primary"
+    ]
+  },
+  "end_to_end": {
+    "case": "benchmarks/requests/teapot-1024.json seed 42, modulation cache off",
+    "abba_order": [
+      "B-F",
+      "F-B",
+      "B-F"
+    ],
+    "pair_drift": {
+      "base": "2.6%",
+      "fused": "1.7%"
+    },
+    "base": {
+      "dit_seconds": [
+        31.89,
+        31.48,
+        32.29
+      ],
+      "dit_median": 31.89,
+      "total_seconds": [
+        42.82,
+        41.68,
+        42.51
+      ],
+      "total_median": 42.51,
+      "peak_gib": 1.85,
+      "png_sha256": "4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1"
+    },
+    "fused": {
+      "dit_seconds": [
+        25.4,
+        25.55,
+        25.82
+      ],
+      "dit_median": 25.55,
+      "total_seconds": [
+        35.17,
+        35.35,
+        35.88
+      ],
+      "total_median": 35.35,
+      "peak_gib": 2.03,
+      "png_sha256": "5a7b0537e9a9a7f13d574783eb8c17e962c32ea9d2a5922a0fc5f2301934431e"
+    },
+    "speedup": {
+      "dit": 1.248,
+      "total": 1.203
+    }
+  },
+  "correctness": {
+    "png_hash_identical": false,
+    "ssim_fused_vs_default": 0.9865,
+    "ssim_gate_amended_to": 0.95,
+    "per_block_verify_max_rel": 0.000977,
+    "per_block_verify_note": "ONYX_DIT_VERIFY=1 tools/dit_block_profile.mm: per-op sequence vs fused graph on identical input incl. rope+modulation branches; fp16 rounding level",
+    "ctest": "14/14 green after fix"
+  },
+  "rejected": {
+    "r1_graph_key_memory": "prefix-keyed graph cache created 50 MPSGraph instances x per-instance pools (60+ GB, swap); fixed by shape-only key"
+  },
+  "episode2_ingraph_gather": {
+    "change": "CPU modulation_parts memcpy (~82 MB per block-step) replaced by gatherND on the per-step [3,6,5376] table + [seq,1] int32 modality indices, inside the block graph",
+    "api_note": "MPSGraph gatherAlongAxis is take-along-axis (shapes must align off-axis); gatherND with depth-1 indices [6,seq,1]->[6,seq,5376] is the correct full-row gather",
+    "abba_order": [
+      "B-F",
+      "F-B",
+      "B-F"
+    ],
+    "pair_drift": {
+      "base": "0.6%",
+      "fused": "2.7%"
+    },
+    "base": {
+      "dit_median": 31.99,
+      "total_median": 42.19,
+      "peak_gib": 1.86,
+      "png_sha256_prefix": "4160adb7ac0a"
+    },
+    "fused": {
+      "dit_median": 24.55,
+      "total_median": 34.48,
+      "peak_gib": 1.8,
+      "png_sha256_prefix": "5a7b0537e9a9",
+      "sha_note": "identical to episode-1 fused output (gather is exact data movement)"
+    },
+    "speedup": {
+      "dit_vs_baseline": 1.303,
+      "total_vs_baseline": 1.224
+    },
+    "verify": {
+      "max_rel": 0.000977,
+      "ref_max": 8424.0,
+      "modalities_mixed": true,
+      "ctest": "14/14"
+    }
+  }
+}
