@@ -1,6 +1,20 @@
 # Acceleration roadmap
 
-The initial review on November 18, 2026 evaluated methods for the six-evaluation H3 PDD pipeline on M5 Max. [Measurements and corrections](OPTIMIZATION_CAMPAIGN.md) · [Chinese research notes](zh-CN/ACCELERATION.md)
+The roadmap prioritizes three Apple Silicon optimization tracks for the six-evaluation H3 PDD pipeline. The sections below the current roadmap summarize the initial November 18, 2026 review. [Measurements and corrections](OPTIMIZATION_CAMPAIGN.md) · [Chinese roadmap](zh-CN/ACCELERATION.md)
+
+## Current priorities
+
+| Track | First experiment | Acceptance evidence |
+| --- | --- | --- |
+| **OnyxAdaLN** | Read shift, scale, and gate from the compact per-modality table to eliminate six expanded buffers per DiT block. Start with an MPSGraph comparison and preserve the current BF16 rounding order. | Fixed-input operator and DiT-step comparisons, followed by 4096×4096 replay. Record temporary buffer bytes, step time, and output hashes. |
+| **OnyxWeightStream** | Use one weight-memory budget for both block residency across denoising steps and bounded prefetch buffers. Rank residency candidates by measured read wait they can remove per GiB. | Compare with default prefetch and fixed LRU at 1024×1024 and 4096×4096 on M4 24 GB and M5 Max 36 GB. Record DiT and end-to-end latency, memory pressure, swap change, and output hashes. |
+| **OnyxTileVAE** | Evaluate bounded tile batching and row-buffered output separately. Preserve the existing tile geometry and overlap blend order. | Decode the same latent for a 4096×4096 output. Compare decoded pixels, overlap regions, VAE and output-encoding times, and peak memory. |
+
+Start with OnyxAdaLN, then evaluate OnyxWeightStream under tight memory budgets. OnyxTileVAE can be evaluated independently with a fixed latent. Use the existing [optimization workflow](LOOP.md) and [hardware validation cases](VALIDATION.md).
+
+## Operator layer
+
+`ops/metal` and the `onyx_metal_library` CMake target already form the in-tree operator layer. The target builds `onyx_q4.metallib`, which the native engine and operator benchmark use. Keep Q4 work and new Metal kernels under the existing layer. If multiple callers need the same host-side dispatch, extract a small internal interface for tensor layout, dtype, buffer ownership, and completion. Keep model scheduling and weight residency in the runtime. [Metal build targets](../CMakeLists.txt)
 
 ## 1. Sampling and caching
 
