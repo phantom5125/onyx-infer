@@ -11,6 +11,7 @@
  * Node built-ins, so it installs without a dependency step.
  */
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -135,11 +136,88 @@ async function resolveEngine(ctx, config) {
   if (root === null) return { root: null, problems: ['no onyx-infer checkout found; set engineRoot in the plugin config'] }
   const venvPython = path.join(root, '.venv/bin/python')
   const nativeBin = path.join(root, '.build/onyx-native')
-  const modelsDir = path.join(root, 'artifacts/models/h3-w4')
+  const artifactsDir = path.join(root, 'artifacts')
+  const realArtifactsDir = await fs.realpath(artifactsDir).catch(() => artifactsDir)
+  const modelsDir = path.join(artifactsDir, 'models/h3-w4')
   if (!existsSync(venvPython)) problems.push(`missing ${path.relative(root, venvPython)}; run: uv sync`)
   if (!existsSync(nativeBin)) problems.push(`missing ${path.relative(root, nativeBin)}; build the native runtime first`)
   if (!existsSync(path.join(modelsDir, 'manifest.json'))) problems.push(`missing ${path.relative(root, modelsDir)}; package the W4 model first`)
-  return { root, problems, venvPython, nativeBin, modelsDir }
+  return { root, problems, venvPython, nativeBin, modelsDir, artifactsDir, realArtifactsDir }
+}
+
+/* --------------------------------------------------- engine process scan */
+
+// Engine memory lives in the onyx-native processes: model weights stay
+// resident there for the whole run, and the process exits with its job.
+// Matching the exact resolved binary path keeps the scan scoped to this
+// checkout — sibling worktrees and unrelated processes never match.
+async function listEngineProcesses(engine) {
+  const ps = await runCapture(null, 'ps', ['-axww', '-o', 'pid=,ppid=,rss=,etime=,command='])
+  const rows = []
+  for (const line of ps.stdout.split('\n')) {
+    if (!line.includes(engine.nativeBin)) continue
+    const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(.+)$/.exec(line)
+    if (match === null) continue
+    rows.push({
+      pid: Number(match[1]),
+      ppid: Number(match[2]),
+      rssBytes: Number(match[3]) * 1024,
+      elapsed: match[4],
+      command: match[5].trim(),
+    })
+  }
+  return rows
+}
+
+// TERM every engine process, wait out a short grace, KILL whoever remains.
+// Besides the onyx-native binaries this also reaches the replay python
+// wrappers (their --native-bin argument carries the same path), so orphans
+// from a crashed session are swept too.
+async function killEngineProcesses(engine, graceMs = 1500) {
+  const rows = await listEngineProcesses(engine)
+  for (const row of rows) { try { process.kill(row.pid, 'SIGTERM') } catch { /* already gone */ } }
+  if (rows.length === 0) return []
+  await new Promise((resolve) => setTimeout(resolve, graceMs))
+  for (const row of rows) { try { process.kill(row.pid, 'SIGKILL') } catch { /* already gone */ } }
+  return rows
+}
+
+// Older RunRecords can contain the shared artifact directory's absolute path.
+function relativeArtifactPath(engine, locator) {
+  if (typeof locator !== 'string' || locator === '') return undefined
+  const absolute = path.resolve(engine.root, locator)
+  for (const base of [engine.artifactsDir, engine.realArtifactsDir]) {
+    const relative = path.relative(base, absolute)
+    if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) continue
+    return path.join('artifacts', relative).split(path.sep).join('/')
+  }
+  // Sibling worktrees share this artifacts tree, so a recorded absolute path
+  // can name another checkout while the file itself lives here. Fall back to
+  // the suffix behind the artifacts boundary, kept only when it really exists.
+  const marker = `${path.sep}artifacts${path.sep}`
+  const start = absolute.lastIndexOf(marker)
+  if (start >= 0) {
+    const suffix = absolute.slice(start + marker.length)
+    if (suffix !== '' && existsSync(path.join(engine.artifactsDir, suffix))) {
+      return `artifacts/${suffix.split(path.sep).join('/')}`
+    }
+  }
+  return undefined
+}
+
+async function readEngineBuild(engine) {
+  if (engine.root === null) return null
+  try {
+    const metadata = await readJsonFile(path.join(path.dirname(engine.nativeBin), 'onyx-build.json'))
+    const { version, commit, nativeBinarySha256 } = metadata
+    if (typeof version !== 'string' || version.trim() === '' ||
+        typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit)) return null
+    const binary = await fs.readFile(engine.nativeBin)
+    if (createHash('sha256').update(binary).digest('hex') !== nativeBinarySha256) return null
+    return { version, commit }
+  } catch {
+    return null
+  }
 }
 
 /* ------------------------------------------------------------- data reads */
@@ -232,7 +310,9 @@ async function readTarget(engine) {
   return first === undefined ? null : await readJsonFile(path.join(dir, first))
 }
 
-const DIT_STEP = /native DiT step (\d+)\/(\d+), Metal allocated ([\d.]+) GiB/
+// Newer engines report a per-step seconds field between the step count and
+// the allocation; the group stays optional so older run records still parse.
+const DIT_STEP = /native DiT step (\d+)\/(\d+)(?:, [\d.]+ s)?, Metal allocated ([\d.]+) GiB/
 const TEXT_LAYER = /native text layer (\d+)\/(\d+)/
 
 function parseProcessLog(text) {
@@ -282,9 +362,7 @@ async function readRunDetail(engine, relDir) {
     metrics[metric.name ?? metric.metricId ?? '?'] = safeNumber(metric.value ?? metric.valueInt, metric.value)
   }
   const output = (run.outputs ?? [])[0]
-  const outputRel = typeof output?.localLocator === 'string' || typeof output?.local_locator === 'string'
-    ? path.relative(engine.root, output?.localLocator ?? output?.local_locator)
-    : undefined
+  const outputRel = relativeArtifactPath(engine, output?.localLocator ?? output?.local_locator)
   return {
     dir: relDir,
     runId: run.runId ?? run.run_id,
@@ -335,8 +413,7 @@ async function listRuns(engine, limit = MAX_RUNS_LISTED) {
     try {
       const run = await readJsonFile(path.join(engine.root, RUNS_ROOT, entry.relDir, 'run.json'))
       const output = (run.outputs ?? [])[0]
-      const locator = output?.localLocator ?? output?.local_locator
-      const outputRel = typeof locator === 'string' && locator !== '' ? path.relative(engine.root, locator).replaceAll(path.sep, '/') : undefined
+      const outputRel = relativeArtifactPath(engine, output?.localLocator ?? output?.local_locator)
       runs.push({
         dir: entry.relDir,
         caseId: entry.relDir.split('/')[0],
@@ -512,6 +589,55 @@ async function importBook(engine, request) {
     await fs.rm(payloadFile, { force: true }).catch(() => {})
   }
   return withBookLock(bookId, () => readBookMeta(engine, bookId))
+}
+
+/** Rewrite every page prompt of an existing book with the current pipeline
+ * (scene salience + page typing + cast memory). Keeps generated images when
+ * pagination did not shift, plus progress, settings and cover. */
+async function reanalyzeBook(engine, request) {
+  const bookId = String(request.id ?? '')
+  const meta = await readBookMeta(engine, bookId)
+  const dir = bookDir(engine, bookId)
+  const sourceFile = path.join(dir, 'source.txt')
+  if (!existsSync(sourceFile)) throw new Error('book source.txt missing; cannot reanalyze')
+  const format = BOOK_FORMATS.includes(request.format) ? request.format : meta.format
+  if (format === 'epub') throw new Error('EPUB 源文未保留，无法重写提示词；请重新导入原文件')
+  const style = BOOK_STYLES.includes(request.style) ? request.style : meta.style
+  const charsPerPage = request.charsPerPage != null
+    ? Math.min(2000, Math.max(200, Math.round(safeNumber(request.charsPerPage, meta.charsPerPage))))
+    : meta.charsPerPage
+  const args = [
+    path.join(PLUGIN_DIR, 'book_import.py'),
+    '--format', format,
+    '--payload-file', sourceFile,
+    '--book-id', bookId,
+    '--title', meta.title,
+    '--author', meta.author ?? '',
+    '--style', style,
+    '--chars-per-page', String(charsPerPage),
+    '--out-dir', dir,
+    '--reanalyze',
+  ]
+  // The whole rewrite runs under the book's lock: attachIllustration mutates
+  // pages.json under the same lock, so a mid-flight illustration can never
+  // be clobbered by (or clobber) the rewritten pages.
+  return withBookLock(bookId, async () => {
+    const result = await runCapture(null, engine.venvPython, args, { timeoutMs: 180_000 })
+    let summary = null
+    try { summary = JSON.parse(result.stdout.trim().split('\n').filter(Boolean).pop()) } catch { /* fallthrough */ }
+    if (result.code !== 0 || summary?.ok !== true) {
+      throw new Error(summary?.error ?? `reanalyze failed: ${result.stderr.slice(-300) || `exit ${result.code}`}`)
+    }
+    const fresh = await readBookMeta(engine, bookId)
+    // Summary travels to the client for its completion toast.
+    fresh.imagesKept = summary.imagesKept ?? 0
+    fresh.reanalyzed = true
+    return fresh
+  })
+}
+
+async function readCharacters(engine, bookId) {
+  return readJsonFile(path.join(bookDir(engine, bookId), 'characters.json'))
 }
 
 async function patchBook(engine, request) {
@@ -708,7 +834,10 @@ class GenerationJob {
     ]
     this.caseId = caseId
     this.state = 'running'
-    const child = spawn(python, args, { cwd: engine.root, stdio: ['ignore', 'pipe', 'pipe'] })
+    // Detached makes the job its own process group, so cancel() can signal the
+    // whole tree (replay python → onyx-native) instead of orphaning the model
+    // weights in a grandchild that never sees the signal.
+    const child = spawn(python, args, { cwd: engine.root, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
     this.processes.push(child)
     let stdout = ''
     readline.createInterface({ input: child.stdout }).on('line', (line) => { stdout += `${line}\n`; this.pushLog(line) })
@@ -767,9 +896,10 @@ class GenerationJob {
     }
     if (replayResult !== undefined) {
       try {
-        const recordRel = path.relative(this.engine.root, replayResult.run_record).replaceAll(path.sep, '/')
+        const recordRel = relativeArtifactPath(this.engine, replayResult.run_record)
+        if (!recordRel?.startsWith(`${RUNS_ROOT}/`)) throw new Error('RunRecord is outside the Studio runs directory')
         // readRunDetail expects <case>/<run> relative to the runs root.
-        const runDir = recordRel.replace(new RegExp(`^${RUNS_ROOT}/`), '').split('/').slice(0, 2).join('/')
+        const runDir = path.posix.dirname(recordRel.slice(RUNS_ROOT.length + 1))
         const detail = await readRunDetail(this.engine, runDir)
         this.result = {
           caseId: this.caseId,
@@ -799,11 +929,16 @@ class GenerationJob {
 
   cancel(reason = 'cancelled by user') {
     if (this.state !== 'running' && this.state !== 'starting') return
+    // The replay python does not forward signals to its onyx-native child, so
+    // killing the python alone would leave weights resident in an orphan.
+    // Negative pid hits the whole detached process group instead.
     for (const child of this.processes) {
-      try { child.kill('SIGTERM') } catch { /* already gone */ }
+      try { process.kill(-child.pid, 'SIGTERM') } catch { try { child.kill('SIGTERM') } catch { /* already gone */ } }
     }
     setTimeout(() => {
-      for (const child of this.processes) { try { child.kill('SIGKILL') } catch { /* already gone */ } }
+      for (const child of this.processes) {
+        try { process.kill(-child.pid, 'SIGKILL') } catch { try { child.kill('SIGKILL') } catch { /* already gone */ } }
+      }
     }, 3000).unref?.()
     void this.finish(`generation ${reason}`)
     this.state = 'cancelled'
@@ -841,6 +976,9 @@ export function apply(ctx, config = {}) {
     engine: null,
     engineReady: false,
     job: null,
+    // Engine power switch: off means no generation is accepted and no engine
+    // process of this checkout is left alive, so the weights' memory is free.
+    enabled: true,
     config: {
       engineRoot: config.engineRoot ?? '',
       planId: config.planId ?? 'native.mpsgraph.q4.stream.v1',
@@ -935,6 +1073,9 @@ export function apply(ctx, config = {}) {
       }
     },
     async launchGenerationJob(request) {
+      if (state.enabled === false) {
+        throw new Error('the engine is switched off; start it first (onyx_engine start, or the header switch)')
+      }
       const engine = await this.ensureEngine()
       if (engine.root === null) throw new Error(engine.problems.join('; '))
       if (engine.problems.length > 0) throw new Error(`engine not runnable: ${engine.problems.join('; ')}`)
@@ -987,6 +1128,24 @@ export function apply(ctx, config = {}) {
       if (engine.root === null) throw new Error(engine.problems.join('; '))
       return importBook(engine, request)
     },
+    async reanalyze(request) {
+      const engine = await this.ensureEngine()
+      if (engine.root === null) throw new Error(engine.problems.join('; '))
+      // A running illustration for this book would race the rewrite; the
+      // reader can retry once the queue is idle.
+      const job = state.job
+      if (job !== null && (job.state === 'running' || job.state === 'starting')
+        && job.request?.context?.bookId === request.id) {
+        throw new Error('这本书正有插图在生成，等它完成后再重写提示词')
+      }
+      return reanalyzeBook(engine, request)
+    },
+    async characters(id) {
+      const engine = await this.ensureEngine()
+      if (engine.root === null) return { error: engine.problems.join('; ') }
+      try { return await readCharacters(engine, String(id ?? '')) }
+      catch { return { version: 1, characters: [] } }
+    },
     async book(id) {
       const engine = await this.ensureEngine()
       if (engine.root === null) return { error: engine.problems.join('; ') }
@@ -1022,6 +1181,33 @@ export function apply(ctx, config = {}) {
       if (state.job === null) return { state: 'idle' }
       state.job.cancel()
       return this.generationStatus()
+    },
+    async engineStatus() {
+      const engine = await this.ensureEngine()
+      const processes = engine.root === null ? [] : await listEngineProcesses(engine)
+      return {
+        enabled: state.enabled,
+        runnable: engine.root !== null && engine.problems.length === 0,
+        problems: engine.problems,
+        job: this.generationStatus(),
+        processes,
+        totalRssBytes: processes.reduce((sum, row) => sum + row.rssBytes, 0),
+      }
+    },
+    async stopEngine() {
+      const engine = await this.ensureEngine()
+      if (engine.root === null) throw new Error(engine.problems.join('; '))
+      // A running job cancels through its own process group first; the scan
+      // then sweeps every engine process left, including orphans from a
+      // crashed session. New generation is refused until startEngine.
+      if (state.job !== null) state.job.cancel('engine stopped')
+      const killed = await killEngineProcesses(engine)
+      state.enabled = false
+      return { ...(await this.engineStatus()), killed }
+    },
+    startEngine() {
+      state.enabled = true
+      return this.engineStatus()
     },
     async awaitJob(job, timeoutMs) {
       const deadline = safeNumber(timeoutMs, 0)
@@ -1059,8 +1245,10 @@ export function apply(ctx, config = {}) {
         }
         if (name === 'onyx_book') {
           const action = args.action ?? 'list'
-          if (action === 'list') return await this.books()
+          if (action === 'list') return { books: await this.books() }
           if (action === 'status') return this.generationStatus()
+          if (action === 'characters') return this.characters(args.id)
+          if (action === 'reanalyze') return this.reanalyze(args)
           if (action === 'import') {
             let format = args.format
             let payloadB64 = args.payloadB64
@@ -1088,6 +1276,13 @@ export function apply(ctx, config = {}) {
             const job = await this.startIllustration(args)
             return this.awaitJob(job, safeNumber(args.timeoutMs, 0) || 0)
           }
+          return { error: `unknown action: ${action}` }
+        }
+        if (name === 'onyx_engine') {
+          const action = args.action ?? 'status'
+          if (action === 'status') return this.engineStatus()
+          if (action === 'stop') return this.stopEngine()
+          if (action === 'start') return this.startEngine()
           return { error: `unknown action: ${action}` }
         }
         if (name === 'onyx_analyze') {
@@ -1143,6 +1338,9 @@ export function apply(ctx, config = {}) {
       if (rejection !== undefined) return sendJson(res, rejection.code, { error: 'rejected', ...rejection.hint })
       const url = new URL(req.url, 'http://onyx-studio.local')
         const route = `${req.method} ${url.pathname}`
+        if (route === 'GET /onyx-studio/api/engine-build') {
+          return sendJson(res, 200, { build: await readEngineBuild(await studio.ensureEngine()) })
+        }
         if (route === 'GET /onyx-studio/api/overview') return sendJson(res, 200, await studio.overview())
         if (route === 'GET /onyx-studio/api/runs') {
           return sendJson(res, 200, await studio.runs(Number(url.searchParams.get('limit') ?? 50)))
@@ -1163,6 +1361,9 @@ export function apply(ctx, config = {}) {
         }
         if (route === 'GET /onyx-studio/api/generate/status') return sendJson(res, 200, studio.generationStatus())
         if (route === 'POST /onyx-studio/api/generate/cancel') return sendJson(res, 200, studio.cancelGeneration())
+        if (route === 'GET /onyx-studio/api/engine/status') return sendJson(res, 200, await studio.engineStatus())
+        if (route === 'POST /onyx-studio/api/engine/stop') return sendJson(res, 200, await studio.stopEngine())
+        if (route === 'POST /onyx-studio/api/engine/start') return sendJson(res, 200, await studio.startEngine())
         if (route === 'POST /onyx-studio/api/generate/labels') {
           const body = await readJsonBody(req)
           const result = await studio.labelGeneration(body ?? {})
@@ -1187,6 +1388,14 @@ export function apply(ctx, config = {}) {
         if (route === 'DELETE /onyx-studio/api/book') {
           return sendJson(res, 200, await studio.deleteBook({ id: url.searchParams.get('id') }))
         }
+        if (route === 'POST /onyx-studio/api/book/reanalyze') {
+          const body = await readJsonBody(req)
+          if (!body.id) return sendJson(res, 400, { error: 'id is required' })
+          return sendJson(res, 200, await studio.reanalyze(body))
+        }
+        if (route === 'GET /onyx-studio/api/book/characters') {
+          return sendJson(res, 200, await studio.characters(url.searchParams.get('id')))
+        }
         if (route === 'GET /onyx-studio/api/pages') {
           const query = url.searchParams
           return sendJson(res, 200, await studio.bookPages({
@@ -1205,6 +1414,7 @@ export function apply(ctx, config = {}) {
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         const code = message.includes('already running') ? 409
+          : message.includes('switched off') ? 409
           : message.includes('request body too large') ? 413
           : message.includes('book not found') ? 404
           : 500
@@ -1281,11 +1491,11 @@ export function apply(ctx, config = {}) {
   ctx.effect(() => ctx.tools.register(defineStudioTool(studio, {
       name: 'onyx_book',
       description:
-        'Local illustrated-book reader on the onyx-infer engine. list: imported books with progress and illustration counts. page: read a page range (text + per-page illustration prompt). import: turn a local txt/md/epub file (path, absolute or engine-root relative) into a paged book; style presets: ink, cinematic, storybook, minimal. illustrate: render one page illustration with the image engine — about 40s per 1024x1024 image and only one generation runs at a time, so batch requests must run sequentially. status: current generation job.',
+        'Local illustrated-book reader on the onyx-infer engine. list: imported books with progress and illustration counts. page: read a page range (text + per-page illustration prompt). import: turn a local txt/md/epub file (path, absolute or engine-root relative) into a paged book; style presets: ink, cinematic, storybook, minimal. illustrate: render one page illustration with the image engine — about 40s per 1024x1024 image and only one generation runs at a time, so batch requests must run sequentially. reanalyze: rewrite every page prompt of an existing txt/md book with the current pipeline (scene salience, page typing, cast memory); keeps generated images, progress and settings; txt/md only. characters: dump a book cast memory. status: current generation job.',
       parameters: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['list', 'import', 'page', 'illustrate', 'status'] },
+          action: { type: 'string', enum: ['list', 'import', 'page', 'illustrate', 'reanalyze', 'characters', 'status'] },
           id: { type: 'string', description: 'Book id, from action=list.' },
           path: { type: 'string', description: 'For action=import: source file path (txt/md/epub).' },
           page: { type: 'integer', description: 'Zero-based page index (for page / illustrate).' },
@@ -1304,6 +1514,20 @@ export function apply(ctx, config = {}) {
         additionalProperties: false,
       },
     })), 'onyx-studio: onyx_book tool')
+
+  ctx.effect(() => ctx.tools.register(defineStudioTool(studio, {
+      name: 'onyx_engine',
+      description:
+        'Switch the local onyx-infer engine on or off to control memory. The engine occupies memory only while a generation runs — model weights stay resident in the onyx-native process, which exits with its job. status: switch state plus live engine processes with RSS. stop: cancel any running generation and terminate every engine process of this checkout, releasing the memory; generate/illustrate requests are refused until start. start: allow generation again — the engine spawns lazily on the next request.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['status', 'stop', 'start'], description: 'Default status.' },
+        },
+        required: [],
+        additionalProperties: false,
+      },
+    })), 'onyx-studio: onyx_engine tool')
 
   ctx.effect(() => () => {
     if (state.job !== null) state.job.cancel('plugin unloaded')

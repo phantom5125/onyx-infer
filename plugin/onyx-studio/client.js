@@ -100,6 +100,15 @@ window.__ModuleLoader__.load({
         'ops.bandwidth': '有效带宽',
         'status.idle': '引擎空闲',
         'status.busy': '引擎工作中',
+        'engine.buildUnknown': '引擎版本未知',
+        'engine.off': '引擎已关闭',
+        'engine.stop': '关闭引擎',
+        'engine.start': '启动引擎',
+        'engine.switching': '切换中…',
+        'engine.processes': '{count} 个引擎进程 · {memory}',
+        'engine.noProcess': '没有引擎进程，不占内存',
+        'engine.offHint': '引擎已关闭：不占内存，启动后才能出图',
+        'engine.stopHint': '结束当前生成并释放引擎内存',
         'nav.books': '书架',
         'book.import': '导入书籍',
         'book.cancelImport': '取消',
@@ -156,6 +165,15 @@ window.__ModuleLoader__.load({
         'book.pagerHint': '← → 或空格翻页',
         'book.illustFailed': '插图生成失败',
         'book.backToShelf': '返回书架',
+        'book.kindMap': '战略地图',
+        'book.kindBattle': '战场',
+        'book.reanalyze': '✦ 重写提示词',
+        'book.reanalyzing': '重写中…',
+        'book.reanalyzeHint': '按当前插画管线重建全书页提示词（地图页/人物记忆/重点场景）',
+        'book.reanalyzeConfirm': '按当前插画管线重写全书页提示词？已生成的插图与阅读进度会保留；手动修改过的提示词会被覆盖。',
+        'book.reanalyzeDone': '提示词已重写，重新绘制后生效',
+        'book.reanalyzeKept': '已保留 {count} 张插图',
+        'book.reanalyzeFailed': '重写失败',
         'book.position': '第 {page} 页 · {chapter}',
         'book.text': '文字',
         'book.seed': '种子',
@@ -241,6 +259,15 @@ window.__ModuleLoader__.load({
         'ops.bandwidth': 'Effective bandwidth',
         'status.idle': 'Engine idle',
         'status.busy': 'Engine busy',
+        'engine.buildUnknown': 'Engine build unknown',
+        'engine.off': 'Engine off',
+        'engine.stop': 'Stop engine',
+        'engine.start': 'Start engine',
+        'engine.switching': 'Switching…',
+        'engine.processes': '{count} engine process(es) · {memory}',
+        'engine.noProcess': 'No engine process — memory is free',
+        'engine.offHint': 'Engine is off — no memory in use; start it to generate',
+        'engine.stopHint': 'Stop the running job and free the engine memory',
         'nav.books': 'Library',
         'book.import': 'Import book',
         'book.cancelImport': 'Cancel',
@@ -297,6 +324,15 @@ window.__ModuleLoader__.load({
         'book.pagerHint': '← → or space to turn pages',
         'book.illustFailed': 'Illustration failed',
         'book.backToShelf': 'Back to shelf',
+        'book.kindMap': 'Campaign map',
+        'book.kindBattle': 'Battlefield',
+        'book.reanalyze': '✦ Rewrite prompts',
+        'book.reanalyzing': 'Rewriting…',
+        'book.reanalyzeHint': 'Rebuild every page prompt with the current pipeline (maps, cast memory, key scenes)',
+        'book.reanalyzeConfirm': 'Rewrite all page prompts with the current illustration pipeline? Existing images and reading progress are kept; manually edited prompts are overwritten.',
+        'book.reanalyzeDone': 'Prompts rewritten — redraw to see them',
+        'book.reanalyzeKept': '{count} images kept',
+        'book.reanalyzeFailed': 'Rewrite failed',
         'book.position': 'Page {page} · {chapter}',
         'book.text': 'Text',
         'book.seed': 'Seed',
@@ -304,6 +340,11 @@ window.__ModuleLoader__.load({
     }
 
     /* ---------------------------------------------------------- helpers */
+    function safeNumber(value, fallback) {
+      const n = Number(value)
+      return Number.isFinite(n) ? n : fallback
+    }
+
     async function api(path, init) {
       const response = await fetch(`${API}${path}`, {
         credentials: 'same-origin',
@@ -444,12 +485,16 @@ window.__ModuleLoader__.load({
 .onyx-dot{width:7px;height:7px;border-radius:999px;background:var(--dsw-alias-state-idle-primary,#8a8f98);flex:none}
 .onyx-dot.is-running{background:var(--dsw-alias-state-warn-primary,#d6a35c);animation:onyx-breathe 1.6s ease-in-out infinite}
 .onyx-dot.is-ok{background:var(--dsw-alias-state-success-primary,#5faf6e)}
+.onyx-dot.is-off{background:var(--dsw-alias-state-critical-primary,#d65c5c)}
+.onyx-engineBtn{padding:2px 10px;font-size:11px;margin-left:2px;white-space:nowrap}
 .onyx-nav{display:flex;gap:2px;margin-left:auto;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:3px}
 .onyx-navBtn{border:0;background:transparent;color:var(--dsw-alias-label-secondary);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px;transition:color .15s,background .15s}
 .onyx-navBtn:hover{color:var(--dsw-alias-label-primary)}
 .onyx-navBtn[aria-selected=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/14%)}
 .onyx-body{flex:1;min-height:0;overflow:auto;padding:16px 18px;scroll-behavior:smooth}
 .onyx-body.is-compact{padding:10px}
+.onyx-build{display:flex;justify-content:flex-end;flex:none;padding:7px 16px;border-top:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.4}
+.onyx-build code{user-select:text}
 .onyx-view{animation:onyx-fade .18s ease}
 .onyx-section{margin-bottom:18px}
 .onyx-sectionTitle{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
@@ -549,7 +594,7 @@ window.__ModuleLoader__.load({
 .bk-fileDrop:hover,.bk-fileDrop.is-over{border-color:var(--ox-accent);background:var(--ox-accent-soft)}
 .bk-fileName{margin-top:6px;color:var(--dsw-alias-label-primary);font-weight:500}
 /* ---- reader ---- */
-.bk-reader{--bk-bg:#f6efe2;--bk-fg:#3a3226;--bk-muted:#6e6350;--bk-frame:rgba(58,50,38,.16);--bk-accent:#a0642e;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bk-bg);color:var(--bk-fg);border-radius:10px}
+.bk-reader{--bk-bg:#f6efe2;--bk-fg:#3a3226;--bk-muted:#6e6350;--bk-frame:rgba(58,50,38,.16);--bk-accent:#a0642e;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bk-bg);color:var(--bk-fg);border-radius:10px;container-type:inline-size;position:relative}
 .bk-reader[data-theme=paper]{--bk-bg:#f6efe2;--bk-fg:#3a3226;--bk-muted:#6e6350;--bk-frame:rgba(58,50,38,.16);--bk-accent:#a0642e}
 .bk-reader[data-theme=night]{--bk-bg:#191a1e;--bk-fg:#c9c5bb;--bk-muted:#9a958a;--bk-frame:rgba(201,197,187,.16);--bk-accent:#b08a5a}
 .bk-reader[data-theme=ink]{--bk-bg:#232529;--bk-fg:#d5d2c8;--bk-muted:#a09d94;--bk-frame:rgba(213,210,200,.16);--bk-accent:#9db3cf}
@@ -564,23 +609,35 @@ window.__ModuleLoader__.load({
 .bk-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:var(--bk-frame);outline:none;cursor:pointer}
 .bk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:999px;background:var(--bk-accent);border:none}
 .bk-slider::-moz-range-thumb{width:13px;height:13px;border-radius:999px;background:var(--bk-accent);border:none}
-.bk-stage{flex:1;min-height:0;overflow:auto;position:relative}
+/* Half-and-half spread: text on the left, that page's illustration on the
+   right. Below ~780px container width (right sidebar panel) it stacks. */
+.bk-stage{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;align-items:stretch}
+.bk-splitText{flex:1 1 54%;min-width:0;overflow:auto;border-right:1px solid var(--bk-frame)}
+.bk-splitIllus{flex:1 1 46%;min-width:0;overflow:auto;display:flex;flex-direction:column;padding:18px 18px 24px}
+.bk-splitText .bk-pageText{padding:26px 22px 40px}
+.bk-splitIllus .bk-pageIllus{padding:0;max-width:none;width:100%}
+@container (max-width: 780px){
+  .bk-stage{flex-direction:column;overflow:auto}
+  .bk-splitText{flex:none;overflow:visible;border-right:none;border-bottom:1px solid var(--bk-frame)}
+  .bk-splitIllus{flex:1 1 auto;overflow:visible;padding:14px 14px 20px}
+}
 .bk-pageText{max-width:680px;margin:0 auto;padding:36px 28px 48px;font-size:var(--bk-font-size,19px);line-height:var(--bk-line-height,1.9);text-align:justify}
 .bk-chapterMark{text-align:center;color:var(--bk-muted);font-size:.78em;letter-spacing:.18em;margin:0 0 28px}
+.bk-kindChip{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--bk-accent);border-radius:999px;color:var(--bk-accent);font-size:.82em;letter-spacing:.1em;vertical-align:1px}
 .bk-para{margin:0;text-indent:2em}
 .bk-para + .bk-para{margin-top:.35em}
 .bk-pageIllus{max-width:820px;margin:0 auto;padding:28px}
-.bk-illusFrame{border:1px solid var(--bk-frame);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.03);box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.bk-illusFrame{border:1px solid var(--bk-frame);border-radius:12px;overflow:hidden;background:transparent;box-shadow:0 4px 20px rgba(0,0,0,.07)}
 .bk-illusFrame img{width:100%;display:block}
 .bk-illusEmpty{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--bk-muted);font-size:12px;padding:20px;text-align:center}
 .bk-caption{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:11.5px;color:var(--bk-muted);line-height:1.5}
 .bk-captionText{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.bk-zone{position:absolute;top:0;bottom:0;width:20%;border:0;background:transparent;cursor:pointer;padding:0;z-index:2}
+.bk-zone{position:absolute;top:0;bottom:0;width:12%;border:0;background:transparent;cursor:pointer;padding:0;z-index:2}
 .bk-zone.is-left{left:0}.bk-zone.is-right{right:0}
 .bk-zone:focus-visible{outline:2px solid var(--bk-accent);outline-offset:-2px}
 .bk-pager{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px 14px;border-top:1px solid var(--bk-frame);flex:none;font-size:12px;color:var(--bk-muted);font-variant-numeric:tabular-nums}
 .bk-pager .bk-btn{min-width:64px}
-.bk-notice{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:6px 14px;font-size:12px;box-shadow:var(--ox-shadow);z-index:5;animation:onyx-fade .15s ease;max-width:80%;text-align:center}
+.bk-notice{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:6px 14px;font-size:12px;box-shadow:var(--ox-shadow);z-index:5;animation:onyx-fade .15s ease;max-width:80%;text-align:center}
 .bk-drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70;animation:onyx-fade .15s ease}
 .bk-drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,85vw);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-right:1px solid var(--dsw-alias-border-l1);z-index:71;display:flex;flex-direction:column;box-shadow:8px 0 32px rgba(0,0,0,.25);animation:bk-slide .18s ease}
 @keyframes bk-slide{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
@@ -721,7 +778,7 @@ window.__ModuleLoader__.load({
         }) : null)
     }
 
-    function GenerateView({ t, onOpenRun }) {
+    function GenerateView({ t, onOpenRun, engineOn = true }) {
       const [prompt, setPrompt] = useState('A close-up product photograph of one bright yellow enamel teapot with a black arched handle, standing on a blue wooden table. Soft morning window light, realistic enamel, no text.')
       const [width, setWidth] = useState(1024)
       const [height, setHeight] = useState(1024)
@@ -773,8 +830,10 @@ window.__ModuleLoader__.load({
           await api('/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
           status.reload()
         } catch (error) {
-          // The engine-busy conflict gets its own localized wording.
-          setStartError(error.message?.includes?.('already running') ? { message: t('generate.waitJob') } : error)
+          // The engine-busy and engine-off conflicts get their own localized wording.
+          setStartError(error.message?.includes?.('already running') ? { message: t('generate.waitJob') }
+            : error.message?.includes?.('switched off') ? { message: t('engine.offHint') }
+            : error)
         }
       }
       const cancel = async () => {
@@ -791,6 +850,7 @@ window.__ModuleLoader__.load({
       }
 
       return h('div', { className: 'onyx-view' },
+        engineOn === false ? h(Section, { t }, h('div', { className: 'onyx-warn' }, t('engine.offHint'))) : null,
         h(ErrorNote, { error: status.error ?? startError, onRetry: retry, t }),
         h(Section, { title: t('generate.prompt'), t },
           h('textarea', { className: 'onyx-textarea', value: prompt, onChange: (e) => setPrompt(e.target.value), placeholder: t('generate.promptPlaceholder'), disabled: running }),
@@ -821,7 +881,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'onyx-spacer' }),
             running
               ? h('button', { className: 'onyx-btn', onClick: cancel }, t('generate.cancel'))
-              : h('button', { className: 'onyx-btn onyx-btnPrimary', style: { padding: '9px 26px', fontSize: 13 }, onClick: () => start(), disabled: prompt.trim() === '' }, t('generate.start')))),
+              : h('button', { className: 'onyx-btn onyx-btnPrimary', style: { padding: '9px 26px', fontSize: 13 }, onClick: () => start(), disabled: prompt.trim() === '' || engineOn === false, title: engineOn === false ? t('engine.offHint') : undefined }, t('generate.start')))),
 
         running && snapshot != null ? h(Section, { title: `${t('generate.running')} · ${t('generate.elapsed')} ${fmt.sec((snapshot.elapsedMs ?? 0) / 1000)}`, t },
           h('div', { className: 'onyx-card' },
@@ -1174,9 +1234,9 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------------------------------------ books */
     /**
-     * The reading model: one data page holds text plus an illustration slot;
-     * the reader shows them as two views (text at 2n, image at 2n+1), so a
-     * book reads as one page of text followed by one page of image.
+     * The reading model: one spread per data page — text on the left, that
+     * page's illustration on the right (stacked on narrow containers), so
+     * reading and its picture stay together. `pos` is the page index.
      */
     const BOOK_STYLE_IDS = ['ink', 'cinematic', 'storybook', 'minimal']
     const BOOK_CHARS_OPTIONS = [500, 800, 1100, 1400]
@@ -1419,18 +1479,18 @@ window.__ModuleLoader__.load({
     function ReaderView({ t, meta, onBack }) {
       const bookId = meta.id
       const total = safeNumber(meta.pageCount, 0)
-      const [pos, setPos] = useState(() => safePageView(meta) * 2)
+      const [pos, setPos] = useState(() => safePageView(meta))
       const [settings, setSettings] = useState(() => ({ ...(meta.settings ?? {}) }))
       const [tocOpen, setTocOpen] = useState(false)
       const [settingsOpen, setSettingsOpen] = useState(false)
       const [promptEdit, setPromptEdit] = useState(null) // { page, initial }
       const [manualBusy, setManualBusy] = useState(false)
+      const [reanalyzing, setReanalyzing] = useState(false)
       const settingsAnchorRef = useRef(null)
       const requestedRef = useRef(new Set())
       const stageRef = useRef(null)
 
-      const currentPage = Math.floor(pos / 2)
-      const isImage = pos % 2 === 1
+      const currentPage = pos
       const windowStart = Math.max(0, currentPage - 1)
       const windowEnd = Math.min(total, currentPage + 4)
       const pages = useApi(total > 0 ? `/pages?id=${encodeURIComponent(bookId)}&from=${windowStart}&to=${windowEnd}` : null, {})
@@ -1456,13 +1516,12 @@ window.__ModuleLoader__.load({
         noticeTimerRef.current = setTimeout(() => setNotice(null), 4000)
       }, [])
 
-      // Persist reading progress (debounced, flushed on unmount). Only the
-      // data page matters, so text↔image moves inside one page save nothing.
+      // Persist reading progress (debounced, flushed on unmount).
       const posRef = useRef(pos)
       posRef.current = pos
-      const savedPageRef = useRef(Math.floor(pos / 2))
+      const savedPageRef = useRef(safePageView(meta))
       const saveProgress = useCallback(() => {
-        const current = Math.floor(posRef.current / 2)
+        const current = posRef.current
         if (savedPageRef.current === current) return
         savedPageRef.current = current
         api('/book', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: bookId, progress: { lastPage: current } }) }).catch(() => {})
@@ -1523,7 +1582,7 @@ window.__ModuleLoader__.load({
       }, [autoOn, ahead, currentPage, total, bookId, pageMap, pages.loading, jobState])
 
       const go = useCallback((delta) => {
-        setPos((prev) => Math.min(total * 2 - 1, Math.max(0, prev + delta)))
+        setPos((prev) => Math.min(total - 1, Math.max(0, prev + delta)))
       }, [total])
 
       // Turn the page without losing the previous scroll position.
@@ -1565,11 +1624,13 @@ window.__ModuleLoader__.load({
             body: JSON.stringify({ id: bookId, page: pageIndex, prompt: promptOverride, seed: seedOverride }),
           })
           status.reload()
+          return true
         } catch (error) {
           requestedRef.current.delete(`${bookId}:${pageIndex}`)
           // 409 = engine busy with another job: make the wait explicit.
           if (error?.message?.includes?.('already running')) showNotice(t('book.queued'))
           else showNotice(`${t('book.illustFailed')}: ${error?.message ?? ''}`.slice(0, 160))
+          return false
         }
         finally { setManualBusy(false) }
       }
@@ -1578,12 +1639,34 @@ window.__ModuleLoader__.load({
       }
 
       const chapterTitle = page?.chapterTitle ?? ''
+      const kind = page?.kind ?? 'scene'
       // A terminal job for this page that produced no usable image = failure.
       const pageFailure = page != null && jobBookId === bookId && jobPage === page.index
         && (jobState === 'failed' || jobState === 'cancelled' || jobAttachError != null
           || (jobState === 'succeeded' && jobResultImage == null))
         ? String(jobAttachError ?? jobSnapshot?.error ?? (jobState === 'succeeded' ? 'no image attached' : jobState)).slice(0, 200)
         : null
+      const reanalyzeAll = async () => {
+        if (reanalyzing) return
+        if (!window.confirm(t('book.reanalyzeConfirm'))) return
+        setReanalyzing(true)
+        try {
+          const result = await api('/book/reanalyze', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: bookId }),
+            // Whole-novel rewrite outruns the default 20s api timeout.
+            signal: AbortSignal.timeout(180_000),
+          })
+          const kept = safeNumber(result?.imagesKept, 0)
+          showNotice(`${t('book.reanalyzeDone')}${kept > 0 ? ` · ${t('book.reanalyzeKept', { count: kept })}` : ''}`)
+          pages.reload()
+        } catch (error) {
+          showNotice(`${t('book.reanalyzeFailed')}: ${error?.message ?? ''}`.slice(0, 160))
+        } finally {
+          setReanalyzing(false)
+        }
+      }
+      const engineBusyHere = jobState === 'running' || jobState === 'starting'
       return h('div', { className: 'bk-reader', 'data-theme': settings.theme ?? 'paper', 'data-font': settings.serif ?? 'song' },
         h('style', null, `.bk-reader{--bk-font-size:${settings.fontSize ?? 19}px;--bk-line-height:${settings.lineHeight ?? 1.9}}`),
         h('div', { className: 'bk-topbar' },
@@ -1591,12 +1674,18 @@ window.__ModuleLoader__.load({
           h('div', { style: { minWidth: 0, flex: 1 } },
             h('div', { className: 'bk-topTitle' }, meta.title),
             h('div', { className: 'bk-topChapter' }, chapterTitle)),
+          meta.format !== 'epub' ? h('button', {
+            className: 'bk-btn', disabled: reanalyzing || engineBusyHere,
+            'aria-busy': reanalyzing || undefined,
+            title: t('book.reanalyzeHint'),
+            onClick: reanalyzeAll,
+          }, reanalyzing ? t('book.reanalyzing') : t('book.reanalyze')) : null,
           h('button', { className: 'bk-btn', onClick: () => setTocOpen(true) }, '☰ ' + t('book.toc')),
           h('button', { className: 'bk-btn', ref: settingsAnchorRef, onClick: () => setSettingsOpen((open) => !open) }, 'Aa ' + t('book.settings'))),
         h('div', { className: 'bk-progress' },
           h('span', null, `${t('book.position', { page: currentPage + 1, chapter: chapterTitle.slice(0, 12) || '—' })}`),
           h('input', {
-            type: 'range', className: 'bk-slider', min: 0, max: Math.max(0, total * 2 - 1), value: pos,
+            type: 'range', className: 'bk-slider', min: 0, max: Math.max(0, total - 1), value: pos,
             'aria-label': t('book.progress'), 'aria-valuetext': `${currentPage + 1}/${total}`,
             onChange: (event) => setPos(Number(event.target.value)),
           }),
@@ -1607,30 +1696,40 @@ window.__ModuleLoader__.load({
         h('div', { className: 'bk-stage', ref: stageRef },
           total === 0 ? h('div', { className: 'bk-pageText' }, t('common.empty')) : null,
           page == null && total > 0 ? h('div', { className: 'bk-pageText' }, h('div', { className: 'onyx-skeleton', style: { height: 200, opacity: 0.4 } })) : null,
-          page != null && !isImage ? h('div', { key: `t${page.index}`, className: 'bk-pageText' },
-            h('p', { className: 'bk-chapterMark' }, chapterTitle),
-            (page.text ?? '').split('\n').map((paragraph, index) =>
-              h('p', { key: index, className: 'bk-para' }, paragraph))) : null,
-          page != null && isImage ? h(IllustrationPane, {
-            key: `i${page.index}`, t, bookId, page,
-            requested: requestedRef.current.has(`${bookId}:${page.index}`) || manualBusy,
-            failure: pageFailure,
-            jobSnapshot, onGenerate: (index) => generate(index), onEditPrompt: (index) => setPromptEdit({ page: index, initial: page.prompt }),
-            onRegenerate: regenerate,
-          }) : null,
+          page != null ? [
+            h('div', { key: `t${page.index}`, className: 'bk-splitText' },
+              h('div', { className: 'bk-pageText' },
+                h('p', { className: 'bk-chapterMark' },
+                  chapterTitle,
+                  kind === 'map' ? h('span', { className: 'bk-kindChip' }, t('book.kindMap')) : null,
+                  kind === 'battle' ? h('span', { className: 'bk-kindChip' }, t('book.kindBattle')) : null),
+                (page.text ?? '').split('\n').map((paragraph, index) =>
+                  h('p', { key: index, className: 'bk-para' }, paragraph)))),
+            h('div', { key: `i${page.index}`, className: 'bk-splitIllus' },
+              h(IllustrationPane, {
+                t, bookId, page,
+                requested: requestedRef.current.has(`${bookId}:${page.index}`) || manualBusy,
+                failure: pageFailure,
+                jobSnapshot, onGenerate: (index) => generate(index), onEditPrompt: (index) => setPromptEdit({ page: index, initial: page.prompt }),
+                onRegenerate: regenerate,
+              })),
+          ] : null,
           h('button', { className: 'bk-zone is-left', 'aria-label': t('book.prev'), onClick: () => go(-1) }),
-          h('button', { className: 'bk-zone is-right', 'aria-label': t('book.next'), onClick: () => go(1) }),
-          notice != null ? h('div', { className: 'bk-notice', role: 'status' }, notice) : null),
+          h('button', { className: 'bk-zone is-right', 'aria-label': t('book.next'), onClick: () => go(1) })),
+        // Anchored to the reader box, not the scrolling stage: visible in both
+        // the side-by-side and the stacked (narrow container) layouts.
+        notice != null ? h('div', { className: 'bk-notice', role: 'status' }, notice) : null,
         h('div', { className: 'bk-pager' },
           h('button', { className: 'bk-btn', 'aria-label': t('book.prev'), onClick: () => go(-1), disabled: pos === 0 }, '‹'),
-          h('span', null, `${isImage ? '🖼' : '¶'} ${t('book.pageOf', { a: pos + 1, b: total * 2 })}`),
-          h('button', { className: 'bk-btn', 'aria-label': t('book.next'), onClick: () => go(1), disabled: pos >= total * 2 - 1 }, '›'),
+          h('span', null, t('book.pageOf', { a: pos + 1, b: total })),
+          h('button', { className: 'bk-btn', 'aria-label': t('book.next'), onClick: () => go(1), disabled: pos >= total - 1 }, '›'),
           h('span', { style: { opacity: 0.6 } }, t('book.pagerHint'))),
-        tocOpen ? h(TocDrawer, { t, book: meta, chapters, currentPage, onJump: (target) => { setPos(target * 2); setTocOpen(false) }, onClose: () => setTocOpen(false) }) : null,
+        tocOpen ? h(TocDrawer, { t, book: meta, chapters, currentPage, onJump: (target) => { setPos(target); setTocOpen(false) }, onClose: () => setTocOpen(false) }) : null,
         settingsOpen ? h(SettingsPopover, { t, settings, onChange: applySettings, onClose: () => setSettingsOpen(false), anchor: settingsAnchorRef.current }) : null,
         promptEdit != null ? h(PromptEditor, {
           t, initial: promptEdit.initial, busy: manualBusy,
-          onApply: (value) => { generate(promptEdit.page, value); setPromptEdit(null) },
+          // Keep the editor open on failure so the edited prompt survives.
+          onApply: async (value) => { if (await generate(promptEdit.page, value) !== false) setPromptEdit(null) },
           onClose: () => setPromptEdit(null),
         }) : null)
     }
@@ -1683,10 +1782,29 @@ window.__ModuleLoader__.load({
     function App({ compact = false, initialView = 'generate', t }) {
       const [view, setView] = useState(initialView)
       const [selectedDir, setSelectedDir] = useState(null)
+      const [switching, setSwitching] = useState(false)
       const onOpenRun = useCallback((dir) => { setSelectedDir(dir); setView('runs') }, [])
+      const engineBuild = useApi('/engine-build')
+      const build = engineBuild.data?.build
       // A light status probe only on the generate tab; the reader polls its own.
       const status = useApi(view === 'generate' ? '/generate/status' : null, { intervalMs: 3000 })
       const running = status.data != null && (status.data.state === 'running' || status.data.state === 'starting')
+      // Engine power switch: off means no engine process is alive and memory is free.
+      const engineStatus = useApi('/engine/status', { intervalMs: 3000 })
+      const engineOn = engineStatus.data?.enabled !== false
+      const engineProcesses = engineStatus.data?.processes ?? []
+      const engineTitle = engineStatus.data == null ? undefined
+        : engineOn
+          ? (engineProcesses.length === 0
+            ? t('engine.noProcess')
+            : t('engine.processes', { count: engineProcesses.length, memory: fmt.mb(engineStatus.data.totalRssBytes) }))
+          : t('engine.offHint')
+      const switchEngine = async () => {
+        setSwitching(true)
+        try { await api(engineOn ? '/engine/stop' : '/engine/start', { method: 'POST' }) } catch { /* the status poll reflects reality */ }
+        engineStatus.reload()
+        setSwitching(false)
+      }
       const tabs = [
         ['generate', t('nav.generate')],
         ['books', t('nav.books')],
@@ -1718,20 +1836,29 @@ window.__ModuleLoader__.load({
             ? h('span', { className: 'onyx-status' },
               h('span', { className: 'onyx-dot is-running' }),
               `${t('book.illustration')} · p${status.data.purpose.page + 1}`)
-            : h('span', { className: 'onyx-status' },
-              h('span', { className: `onyx-dot${running ? ' is-running' : ' is-ok'}` }),
-              running ? t('status.busy') : t('status.idle')),
+            : h('span', { className: 'onyx-status', title: engineTitle },
+              h('span', { className: `onyx-dot${running ? ' is-running' : engineOn ? ' is-ok' : ' is-off'}` }),
+              running ? t('status.busy') : engineOn ? t('status.idle') : t('engine.off')),
+          h('button', {
+            className: 'onyx-btn onyx-engineBtn',
+            title: engineOn ? t('engine.stopHint') : undefined,
+            disabled: switching, onClick: switchEngine,
+          }, switching ? t('engine.switching') : engineOn ? t('engine.stop') : t('engine.start')),
           h('nav', { className: 'onyx-nav', role: 'tablist', onKeyDown }, tabs.map(([id, label]) =>
             h('button', {
               key: id, role: 'tab', 'aria-selected': view === id, tabIndex: view === id ? 0 : -1,
               className: 'onyx-navBtn', onClick: () => setView(id),
             }, label)))),
         h('main', { className: `onyx-body${compact ? ' is-compact' : ''}` },
-          view === 'generate' ? h('div', { className: 'onyx-view' }, h(GenerateView, { t, onOpenRun })) : null,
+          view === 'generate' ? h('div', { className: 'onyx-view' }, h(GenerateView, { t, onOpenRun, engineOn })) : null,
           view === 'books' ? h(BooksView, { t, compact }) : null,
           view === 'runs' ? h('div', { className: 'onyx-view' }, h(RunsView, { t, selectedDir, onSelect: setSelectedDir, compact })) : null,
           view === 'model' ? h(ModelView, { t }) : null,
-          view === 'operators' ? h(OperatorsView, { t }) : null))
+          view === 'operators' ? h(OperatorsView, { t }) : null),
+        h('footer', { className: 'onyx-build' },
+          build
+            ? h('code', { title: build.commit }, `Onyx v${build.version} · ${build.commit.slice(0, 7)}`)
+            : engineBuild.loading ? null : t('engine.buildUnknown')))
     }
 
     function StudioIcon({ size = 18 }) {

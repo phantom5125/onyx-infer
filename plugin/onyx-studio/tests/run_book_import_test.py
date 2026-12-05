@@ -19,6 +19,9 @@ PY = sys.executable
 def run_import(**kwargs):
     args = [PY, SCRIPT]
     for key, value in kwargs.items():
+        if value is True:
+            args += [f"--{key.replace('_', '-')}"]
+            continue
         args += [f"--{key.replace('_', '-')}", str(value)]
     result = subprocess.run(args, capture_output=True, text=True)
     assert result.returncode == 0, f"importer failed: rc={result.returncode}\nstdout={result.stdout}\nstderr={result.stderr[-2000:]}"
@@ -87,6 +90,21 @@ def fixture_epub() -> bytes:
     return buffer.getvalue()
 
 
+def fixture_battle() -> bytes:
+    return """第一回　虎牢关大战
+吕布生得器宇轩昂，头戴束发金冠，手持方天画戟，坐下嘶风赤兔马。
+吕布喝道：“吾乃吕布是也！谁来与我决战？”言罢纵马出阵。
+军探来报，诸侯兵分三路，一路进攻汜水关，一路攻打虎牢关，一路直取成皋县。
+盟军引兵十万屯兵汜水关下寨，另遣一军抄小路劫寨，两军约定次日会师于城下。
+关羽大怒，拍马抡刀直取吕布，战三十回合，不分胜负，诸侯擂鼓呐喊助威。
+吕布又道：“关外之人，不足为惧！”关羽喝道：“今日与你决个死战！”
+张飞大叫：“三姓家奴休走！燕人张飞在此！”挺丈八蛇矛出阵来战。
+张飞骂道：“吕布匹夫，何足惧哉！”
+曹操道：“吕布英勇，须合兵共取虎牢关。”
+又杀一阵，吕布退兵三十里，回虎牢关下寨，且听下回分解。
+""".encode("utf-8")
+
+
 def check(name, value, expect):
     ok = value == expect or (expect is True and value)
     assert ok, f"{name}: got {value!r}"
@@ -147,6 +165,48 @@ def main() -> int:
                                 capture_output=True, text=True)
         check("broken epub rc", result.returncode == 1, True)
         check("broken epub message", "EPUB" in result.stdout, True)
+
+        # battle page typing + cast memory
+        with open(payload, "wb") as handle:
+            handle.write(fixture_battle())
+        battle_dir = os.path.join(tmp, "battle-out")
+        summary, _ = run_import(format="txt", payload_file=payload, book_id="b-battle",
+                                title="演义", style="ink", chars_per_page=400, out_dir=battle_dir)
+        battle_doc = json.load(open(os.path.join(battle_dir, "pages.json"), encoding="utf-8"))
+        battle_pages = battle_doc["pages"]
+        map_page = next((p for p in battle_pages if p["kind"] == "map"), None)
+        check("battle page classified as map", map_page is not None, True)
+        if map_page:
+            check("map prompt composition", "campaign map" in map_page["prompt"], True)
+            check("map prompt mentions routes", "兵分三路" in map_page["prompt"], True)
+        memory = json.load(open(os.path.join(battle_dir, "characters.json"), encoding="utf-8"))
+        names = {c["name"] for c in memory["characters"]}
+        check("cast has 吕布", "吕布" in names, True)
+        check("cast has 关羽", "关羽" in names, True)
+        check("cast skips 常言", "常言" not in names, True)
+        lu = next((c for c in memory["characters"] if c["name"] == "吕布"), None)
+        check("吕布 has features", bool(lu and lu["features"]), True)
+        check("characterCount in summary", summary["characterCount"] == len(memory["characters"]), True)
+
+        # reanalyze: rewrite prompts but keep images, progress, settings
+        first_page = battle_pages[0]
+        first_page["image"] = {"file": "images/p-0000.png", "seed": 7}
+        json.dump(battle_doc, open(os.path.join(battle_dir, "pages.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        meta_path = os.path.join(battle_dir, "book.json")
+        meta_before = json.load(open(meta_path, encoding="utf-8"))
+        meta_before["progress"] = {"lastPage": 1}
+        meta_before["settings"] = {**meta_before["settings"], "theme": "night"}
+        json.dump(meta_before, open(meta_path, "w", encoding="utf-8"), ensure_ascii=False)
+        summary, _ = run_import(format="txt", payload_file=os.path.join(battle_dir, "source.txt"),
+                                book_id="b-battle", title="演义", style="ink", chars_per_page=400,
+                                out_dir=battle_dir, reanalyze=True)
+        check("reanalyzed flag", summary["reanalyzed"], True)
+        check("images kept", summary["imagesKept"], 1)
+        re_doc = json.load(open(os.path.join(battle_dir, "pages.json"), encoding="utf-8"))
+        check("image preserved", re_doc["pages"][0]["image"] == {"file": "images/p-0000.png", "seed": 7}, True)
+        meta_after = json.load(open(meta_path, encoding="utf-8"))
+        check("progress preserved", meta_after["progress"], {"lastPage": 1})
+        check("settings preserved", meta_after["settings"]["theme"], "night")
 
     print("BOOK-IMPORT-TEST-OK")
     return 0

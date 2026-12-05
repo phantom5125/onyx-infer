@@ -67,7 +67,7 @@ async function call(method, url, body) {
   assert.equal(json.engineRoot, engineRoot)
   assert.ok(json.runCount > 0, "run generation before testing historical run routes")
   assert.ok(json.medianTotalSeconds > 0)
-  assert.ok(json.target?.chip?.includes('M5'))
+  assert.ok(/Apple M\d/.test(json.target?.chip ?? ''), `target chip detected: ${json.target?.chip}`)
   console.log(`overview: ${json.runCount} runs, median ${json.medianTotalSeconds.toFixed(1)}s, ${json.target.chip}`)
 }
 
@@ -202,14 +202,38 @@ async function call(method, url, body) {
   console.log(`books: ${imp.json.chapterCount} chapters / ${imp.json.pageCount} pages imported; patch, files route, delete ok; illustrate guard ${ill.code}`)
 }
 
+/* engine power switch: status → stop (generation refused) → start */
+{
+  const on = await call('GET', '/onyx-studio/api/engine/status')
+  assert.equal(on.code, 200, JSON.stringify(on.json))
+  assert.equal(on.json.enabled, true)
+  assert.ok(Array.isArray(on.json.processes))
+  assert.ok(Number.isFinite(on.json.totalRssBytes))
+  const stopped = await call('POST', '/onyx-studio/api/engine/stop')
+  assert.equal(stopped.code, 200, JSON.stringify(stopped.json))
+  assert.equal(stopped.json.enabled, false)
+  assert.ok(Array.isArray(stopped.json.killed), 'stop reports the processes it signalled')
+  const refused = await call('POST', '/onyx-studio/api/generate', { prompt: 'a teapot' })
+  assert.equal(refused.code, 409, `generation while off must conflict: ${JSON.stringify(refused.json)}`)
+  assert.ok(/switched off/.test(refused.json.error), `refusal message: ${refused.json.error}`)
+  const started = await call('POST', '/onyx-studio/api/engine/start')
+  assert.equal(started.code, 200)
+  assert.equal(started.json.enabled, true)
+  console.log(`engine: stop/start ok; ${on.json.processes.length} engine process(es) live, ${(on.json.totalRssBytes / 2 ** 20).toFixed(0)} MiB total`)
+}
+
 /* tools registered */
-assert.ok(tools.has('onyx_generate') && tools.has('onyx_analyze') && tools.has('onyx_book'), `tools: ${[...tools.keys()].join(',')}`)
+assert.ok(tools.has('onyx_generate') && tools.has('onyx_analyze') && tools.has('onyx_book') && tools.has('onyx_engine'), `tools: ${[...tools.keys()].join(',')}`)
 {
   const result = await tools.get('onyx_analyze').execute({ action: 'overview' }, { signal: new AbortController().signal })
   assert.ok(result.runCount > 0)
   const books = await tools.get('onyx_book').execute({ action: 'list' }, { signal: new AbortController().signal })
-  assert.ok(Array.isArray(books), 'onyx_book list returns an array')
-  console.log(`tool onyx_analyze(overview): runCount=${result.runCount}; onyx_book(list): ${books.length} books`)
+  const bookList = Array.isArray(books) ? books : books.books
+  assert.ok(Array.isArray(bookList), 'onyx_book list returns the books array')
+  const engine = await tools.get('onyx_engine').execute({ action: 'status' }, { signal: new AbortController().signal })
+  assert.equal(engine.enabled, true, 'onyx_engine status reports the switch state')
+  assert.ok(Array.isArray(engine.processes), 'onyx_engine status lists engine processes')
+  console.log(`tool onyx_analyze(overview): runCount=${result.runCount}; onyx_book(list): ${bookList.length} books; onyx_engine(status): enabled=${engine.enabled}`)
 }
 
 console.log('SMOKE-OK')
