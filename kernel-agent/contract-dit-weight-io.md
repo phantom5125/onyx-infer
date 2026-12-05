@@ -99,3 +99,30 @@ The remaining GPU time is the MPSGraph dequantize+matmul ceiling already
 documented as a dead end (E9). Weight I/O is no longer a term in the DiT
 stage. Campaign closes here; whether to flip `ONYX_DIT_FUSED`, prefetch or the
 modulation cache to default is left to the user.
+
+# Default flip (2026-12-05, user decision)
+
+The user chose to make prefetch and the modulation cache the default and to keep
+`ONYX_DIT_FUSED` opt-in, on the grounds that only fusion changes the numeric
+path.
+
+- `onyx native-generate` now prefetches whenever the DiT weight-cache budget is
+  zero and reuses the modulation tables from `artifacts/cache/modulation`
+  (`ONYX_MODULATION_CACHE` or `--modulation-cache` override it).
+  `--no-dit-prefetch` and `--no-modulation-cache` restore the previous
+  behaviour, and an explicit `--dit-prefetch` with a nonzero budget still
+  errors.
+- `benchmarks/run_native.py` passes both switches explicitly so historical plan
+  ids stay reproducible: `--no-dit-prefetch` keeps
+  `native.mpsgraph.q4.stream.v1`, `--dit-prefetch` keeps
+  `native.mpsgraph.q4.prefetch.v1`, and an unlabeled run records
+  `native.mpsgraph.q4.default.v1`.
+- Verification (teapot-1024, seed 42, `ONYX_DIT_FUSED` unset): the default run
+  echoed prefetch true and modulation cache hit with 59,514,797,120 bytes read;
+  the explicit legacy run echoed prefetch false and cache disabled with
+  85,656,876,608 bytes read; both produced the per-op PNG
+  `4160adb7ac0aa777d6cfe8bafaa9284dd0202198a3ea289c377edf8e93b577d1`. pytest
+  71 passed. The wall times of that verification batch are deliberately not
+  recorded as evidence: the machine was under external load (swap 9.76 GB of
+  10.24 GB, a Chrome renderer at 95% CPU), which is exactly the condition the
+  hygiene note above says to void.

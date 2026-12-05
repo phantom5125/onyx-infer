@@ -136,6 +136,13 @@ Profiling the winning configuration leaves 10.84 s of 13.85 s in
 DiT stage now sits at the MPSGraph dequantize+matmul ceiling. A second prefetch
 depth and mmap-backed weight mapping were rejected for lack of headroom.
 
+Prefetch and the modulation cache are on by default in `onyx native-generate`
+since 2026-12-05: prefetch whenever the DiT weight-cache budget is zero, and
+the modulation cache under `artifacts/cache/modulation` (override with
+`ONYX_MODULATION_CACHE` or `--modulation-cache`, disable with
+`--no-dit-prefetch` and `--no-modulation-cache`). `ONYX_DIT_FUSED` stays
+opt-in because it changes the numeric path rather than only data movement.
+
 ## Rejected experiments
 
 | Experiment | Result |

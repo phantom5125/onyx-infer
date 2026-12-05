@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=False, modulation_cache=None):
+def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=None,
+             modulation_cache=None, no_modulation_cache=False):
     package = json.loads((ROOT / "artifacts/models/h3-w4/package-report.json").read_text())
     command = [
         sys.executable, "-m", "onyx.replay",
@@ -32,9 +33,13 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
     ]
     if target is not None:
         command[3:3] = ["--target", str(target)]
-    if dit_prefetch:
+    if dit_prefetch is True:
         command.append("--dit-prefetch")
-    if modulation_cache is not None:
+    elif dit_prefetch is False:
+        command.append("--no-dit-prefetch")
+    if no_modulation_cache:
+        command.append("--no-modulation-cache")
+    elif modulation_cache is not None:
         command.extend(["--modulation-cache", str(modulation_cache.resolve())])
     result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
     print(result.stdout, end="", flush=True)
@@ -60,12 +65,22 @@ def main():
     parser.add_argument("--case", type=Path, default=ROOT / "benchmarks/requests/teapot-1024.json")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--target", type=Path, help="Device capabilities JSON recorded in each RunRecord")
-    parser.add_argument("--dit-prefetch", action="store_true")
+    parser.add_argument("--dit-prefetch", action=argparse.BooleanOptionalAction, default=None,
+                        help="Force DiT weight prefetch on or off (default: engine default)")
     parser.add_argument("--modulation-cache", type=Path, help="Directory for reusable DiT modulation tables")
+    parser.add_argument("--no-modulation-cache", action="store_true",
+                        help="Recompute the DiT modulation tables on every run")
     args = parser.parse_args()
-    plan_id = args.plan_id or ("native.mpsgraph.q4.prefetch.v1" if args.dit_prefetch else "native.mpsgraph.q4.stream.v1")
+    if args.dit_prefetch is False:
+        default_plan = "native.mpsgraph.q4.stream.v1"
+    elif args.dit_prefetch is True:
+        default_plan = "native.mpsgraph.q4.prefetch.v1"
+    else:
+        default_plan = "native.mpsgraph.q4.default.v1"
+    plan_id = args.plan_id or default_plan
     output_root = ROOT / "artifacts/benchmarks/onyx-native-h3"
-    runs = [run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.modulation_cache)
+    runs = [run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch,
+                      args.modulation_cache, args.no_modulation_cache)
             for _ in range(args.runs)]
     latest = {"run": runs[-1]}
     (output_root / "latest.json").write_text(json.dumps(latest, indent=2) + "\n")

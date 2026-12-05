@@ -34,7 +34,7 @@ Matrices bind to the registry SHA-256, the native binary hash, and the source re
 
 `onyx native-generate --profile <id>` resolves the registry, sends stage options, checks the returned settings, and records the resolved knobs and registry SHA-256. Each native stage requires explicit `--profile` and `--weights` arguments.
 
-Add `--dit-prefetch` to `onyx native-generate` to read the next DiT block's projection weights during GPU computation. The option defaults to off and requires an effective DiT weight-cache budget of zero. It can be combined with the on-disk modulation cache, and the two stack with `ONYX_DIT_FUSED=1`. [M4 measurements](OPTIMIZATION_CAMPAIGN.md#dit-weight-prefetch-on-macbook-air-m4) [M5 Max attribution](OPTIMIZATION_CAMPAIGN.md#stack-weight-prefetch-and-the-modulation-cache-on-the-fused-block)
+`onyx native-generate` reads the next DiT block's projection weights during GPU computation by default, and reuses the AdaLN modulation tables from `artifacts/cache/modulation`. Prefetch requires an effective DiT weight-cache budget of zero and is skipped automatically when that budget is nonzero; `--no-dit-prefetch` and `--no-modulation-cache` restore the previous behaviour. Both options stack with `ONYX_DIT_FUSED=1`, which stays opt-in because it changes the numeric path. [M4 measurements](OPTIMIZATION_CAMPAIGN.md#dit-weight-prefetch-on-macbook-air-m4) [M5 Max attribution](OPTIMIZATION_CAMPAIGN.md#stack-weight-prefetch-and-the-modulation-cache-on-the-fused-block)
 
 ```bash
 uv run python benchmarks/run_profiles.py --sizes 1024x1024 --runs 3 --output artifacts/benchmarks/profile-stage-matrix.json
