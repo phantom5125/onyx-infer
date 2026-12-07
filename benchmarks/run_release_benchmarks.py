@@ -40,6 +40,7 @@ class FootprintMonitor(ProcessMonitor):
         super().__init__(process)
         self.foreign = set()
         self.last_contention_check = 0.0
+        self.error = None
 
     @staticmethod
     def memory_bytes(process):
@@ -54,6 +55,12 @@ class FootprintMonitor(ProcessMonitor):
         if not self.stop.is_set() and now - self.last_contention_check >= 0.4:
             self.last_contention_check = now
             self.foreign.update(native_stage_pids(exclude=(self.process.pid,), root=self.process.pid))
+
+    def run(self):
+        try:
+            super().run()
+        except Exception as error:
+            self.error = error
 
 
 def measure(request, priority, args, png, vae_precision="fp32"):
@@ -81,6 +88,8 @@ def measure(request, priority, args, png, vae_precision="fp32"):
     result = json.loads(stdout)
     dit = result["dit_measurements"]
     vae = stage_details("vae", result["stage_logs"]["vae"]["stdout"])
+    if monitor.error is not None:
+        raise RuntimeError("The process-tree monitor failed during the measurement") from monitor.error
     if not monitor.samples or monitor.peak_footprint <= 0:
         raise RuntimeError("No physical footprints were captured")
     return {
