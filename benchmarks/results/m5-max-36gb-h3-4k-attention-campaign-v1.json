@@ -1921,5 +1921,29 @@
         "metallib_sha256": "e3b78ff97c67231b6a9c25f6f4b95a7f485e8b8d865ce8b473ac997e0ba1ea52"
       }
     }
+  },
+  "rejected_lettering_holdout": {
+    "native_sha256": "e103817c717570d894f9d00a60fa517b1a873db62a3a8f5c0c8012695bdad00e",
+    "metallib_sha256": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+    "case": "benchmarks/requests/attention-lettering-4096.json",
+    "numeric_paths": {
+      "dense": "dit.attention.mpsgraph.v1",
+      "block-sparse": "dit.attention.block-list.full-full-48-36-24-12.grouped.v1"
+    },
+    "size": [
+      4096,
+      4096
+    ],
+    "png_sha256": {
+      "dense": "9b65d26c492a4e5e149ec085c9679ae3e1131379faefa5cb55935bb6aeba0ac5",
+      "block-sparse": "89f6bbb0d6a436a679e8fe8c090ae41e72c563f2dace2bd0c65ef1a5be17b950"
+    },
+    "luminance_ssim": 0.71457098265354,
+    "latent_sha256": {
+      "dense": "5072c96c1c88b2e68fc130f50fb0a9af33a3cc5086d09787b9fc09126b76826b",
+      "block-sparse": "5ee29c8c7da2a64db561bfa674c90c3043aa27fe5de52d65ea3ddb0ac35b994f"
+    },
+    "visual_review": "fail",
+    "visual_observation": "The title matched. The sparse render changed the cross-section, displaced several dimension lines, and substituted or omitted some small labels."
   }
 }

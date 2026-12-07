@@ -26,8 +26,8 @@ const std::vector<std::string> kLinearSuffixes = {".weight", ".bias"};
 constexpr float kReferenceSigma = 0.001f;
 constexpr int64_t kSamplingSteps = 6;
 constexpr int64_t kHiddenSize = 5376;
-// A negative radius uses grouped Metal attention with every K/V tile visible.
-constexpr std::array<int, kSamplingSteps> kBlockSparseRadii{-1, -1, 48, 36, 24, 12};
+// A zero radius keeps the original dense graph for that sampling step.
+constexpr std::array<int, kSamplingSteps> kBlockSparseRadii{0, 0, 0, 0, 48, 32};
 
 std::vector<int64_t> modulation_shape(int64_t timesteps, bool final) {
   return {timesteps, final ? 1 : 3, final ? 2 : 6, kHiddenSize};
@@ -443,8 +443,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     for (size_t step = 0; step < kBlockSparseRadii.size(); ++step) {
       const int radius = kBlockSparseRadii[step];
       if (step) schedule += '-';
-      schedule += radius < 0 ? "full" : std::to_string(radius);
-      if (radius < 0) continue;
+      schedule += std::to_string(radius);
+      if (radius == 0) continue;
       attention_masks[step] = spatial_dit_attention_mask(device, target_start, rows, columns, radius);
       sparse_density += attention_masks[step].density;
       ++sparse_steps;
@@ -498,7 +498,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   queue_block(0);
   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
     @autoreleasepool {
-    const DiTAttentionMask* attention_mask = sparse_attention ? &attention_masks[step] : nullptr;
+    const DiTAttentionMask* attention_mask = sparse_attention && kBlockSparseRadii[step] > 0
+        ? &attention_masks[step] : nullptr;
     const auto step_began = std::chrono::steady_clock::now();
     Tensor image = session.linear(store, "video_patch_proj", patches);
     image = session.cast(image, MPSDataTypeBFloat16);
