@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-from onyx.native import VAE_NUMERIC_PATHS
+from onyx.native import DIT_ATTENTION_MODES, VAE_NUMERIC_PATHS
 from onyx.profiles import EXECUTION_PRIORITIES
 
 
@@ -14,11 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=None, priority=None,
-             vae_precision="fp32"):
+             vae_precision="fp32", dit_attention="dense"):
     package = json.loads((ROOT / "artifacts/models/h3-w4/package-report.json").read_text())
     numeric_profile = "w4.bf16.fp32-sensitive"
     if vae_precision != "fp32":
         numeric_profile += "." + VAE_NUMERIC_PATHS[vae_precision]
+    if dit_attention != "dense":
+        numeric_profile += ".dit." + dit_attention
     command = [
         sys.executable, "-m", "onyx.replay",
         "--case", str(case_path),
@@ -42,6 +44,8 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
         command.extend(["--priority", priority])
     if vae_precision != "fp32":
         command.extend(["--vae-precision", vae_precision])
+    if dit_attention != "dense":
+        command.extend(["--dit-attention", dit_attention])
     if target is not None:
         command[3:3] = ["--target", str(target)]
     if dit_prefetch is not None:
@@ -73,6 +77,7 @@ def main():
     parser.add_argument("--dit-prefetch", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--priority", choices=EXECUTION_PRIORITIES)
     parser.add_argument("--vae-precision", choices=VAE_NUMERIC_PATHS, default="fp32")
+    parser.add_argument("--dit-attention", choices=DIT_ATTENTION_MODES, default="dense")
     args = parser.parse_args()
     plan_id = args.plan_id or ("native.mpsgraph.q4.stream.v1" if args.dit_prefetch is False
                                else "native.mpsgraph.q4.prefetch.v1")
@@ -81,7 +86,7 @@ def main():
     output_root = ROOT / "artifacts/benchmarks/onyx-native-h3"
     runs = [
         run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.priority,
-                 args.vae_precision)
+                 args.vae_precision, args.dit_attention)
         for _ in range(args.runs)
     ]
     latest = {"run": runs[-1]}

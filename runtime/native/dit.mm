@@ -26,6 +26,8 @@ const std::vector<std::string> kLinearSuffixes = {".weight", ".bias"};
 constexpr float kReferenceSigma = 0.001f;
 constexpr int64_t kSamplingSteps = 6;
 constexpr int64_t kHiddenSize = 5376;
+// A negative radius uses grouped Metal attention with every K/V tile visible.
+constexpr std::array<int, kSamplingSteps> kBlockSparseRadii{-1, -1, 48, 36, 24, 12};
 
 std::vector<int64_t> modulation_shape(int64_t timesteps, bool final) {
   return {timesteps, final ? 1 : 3, final ? 2 : 6, kHiddenSize};
@@ -280,10 +282,14 @@ std::vector<Tensor> get_modulations(GraphSession& session, WeightStore& store, c
   }
 }
 
-Tensor qkv_attention(GraphSession& session, WeightStore& store, const std::string& prefix, const Tensor& x, const Tensor* cosine, const Tensor* sine) {
+Tensor qkv_attention(GraphSession& session, WeightStore& store, const std::string& prefix, const Tensor& x,
+                     const Tensor* cosine, const Tensor* sine, const DiTAttentionMask* mask = nullptr) {
   Tensor fused = session.linear(store, prefix + ".qkv_proj", x);
-  Tensor result = session.fused_qkv_attention(fused, store.tensor(prefix + ".q_norm.weight"),
-                                               store.tensor(prefix + ".k_norm.weight"), cosine, sine);
+  const Tensor q_norm = store.tensor(prefix + ".q_norm.weight");
+  const Tensor k_norm = store.tensor(prefix + ".k_norm.weight");
+  Tensor result = mask
+      ? session.grouped_dit_attention(fused, q_norm, k_norm, *cosine, *sine, *mask)
+      : session.fused_qkv_attention(fused, q_norm, k_norm, cosine, sine);
   return session.linear(store, prefix + ".out_proj", result);
 }
 
@@ -423,6 +429,29 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       width == height && (width == 1024 || width == 4096) &&
       [device.name isEqualToString:@"Apple M5 Max"] && [device supportsFamily:MTLGPUFamilyApple10] &&
       NSProcessInfo.processInfo.physicalMemory >= (36ULL << 30) && GraphSession::uses_mpsgraph_linears();
+  const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
+  std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
+  double mask_build_ms = 0;
+  double sparse_density = 0;
+  uint32_t sparse_steps = 0;
+  uint32_t sparse_calls = 0;
+  uint32_t grouped_calls = 0;
+  std::string attention_path = "dit.attention.mpsgraph.v1";
+  if (sparse_attention) {
+    const auto mask_began = std::chrono::steady_clock::now();
+    std::string schedule;
+    for (size_t step = 0; step < kBlockSparseRadii.size(); ++step) {
+      const int radius = kBlockSparseRadii[step];
+      if (step) schedule += '-';
+      schedule += radius < 0 ? "full" : std::to_string(radius);
+      if (radius < 0) continue;
+      attention_masks[step] = spatial_dit_attention_mask(device, target_start, rows, columns, radius);
+      sparse_density += attention_masks[step].density;
+      ++sparse_steps;
+    }
+    mask_build_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - mask_began).count();
+    attention_path = "dit.attention.block-list." + schedule + ".grouped.v1";
+  }
   const char* metal_gate_env = managed ? nullptr : std::getenv("ONYX_DIT_METAL_GATE");
   const bool metal_gate = fast_dit || (metal_gate_env && std::string_view(metal_gate_env) == "1");
   const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
@@ -467,8 +496,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     store.prefetch("blocks." + std::to_string(layer) + ".", kBlockTensors);
   };
   queue_block(0);
-  for (uint32_t step = 0; step < 6; ++step) {
+  for (uint32_t step = 0; step < kSamplingSteps; ++step) {
     @autoreleasepool {
+    const DiTAttentionMask* attention_mask = sparse_attention ? &attention_masks[step] : nullptr;
     const auto step_began = std::chrono::steady_clock::now();
     Tensor image = session.linear(store, "video_patch_proj", patches);
     image = session.cast(image, MPSDataTypeBFloat16);
@@ -519,7 +549,28 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       }
       const std::string prefix = "blocks." + std::to_string(layer) + ".";
       if (graph_batch) session.begin_graph_batch();
-      Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine);
+      if (!options.dit_attention_capture_dir.empty() && step == 0 && layer == 0) {
+        const std::string directory = options.dit_attention_capture_dir + "/";
+        const std::string attn = prefix + "attn.";
+        Tensor packed = session.linear(store, attn + "qkv_proj", h);
+        if (graph_batch) session.finish_graph_batch();
+        save_tensor(directory + "packed.safetensors", "packed", packed);
+        save_tensor(directory + "q_norm.safetensors", "q_norm", store.tensor(attn + "q_norm.weight"));
+        save_tensor(directory + "k_norm.safetensors", "k_norm", store.tensor(attn + "k_norm.weight"));
+        save_tensor(directory + "cosine.safetensors", "cosine", cosine);
+        save_tensor(directory + "sine.safetensors", "sine", sine);
+        if (options.prefetch_weights) store.finish_prefetch();
+        std::printf("{\"stage\":\"dit-attention-capture\",\"tokens\":%lld,\"text_tokens\":%lld,"
+                    "\"prefix_tokens\":%lld,\"reference_images\":%zu,\"graph_batch_depth\":%u,"
+                    "\"q4_nax_fp32_calls\":%u}\n", sequence_count, text_count, target_start,
+                    reference_images, graph_pipeline ? 2u : graph_batch ? 1u : 0u, session.q4_nax_fp32_calls());
+        return packed;
+      }
+      Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine, attention_mask);
+      if (attention_mask) {
+        ++grouped_calls;
+        if (attention_mask->block_offsets) ++sparse_calls;
+      }
       apply_residual(x, attended, kAttentionGate);
       h = modulate(x, store.tensor(prefix + "norm2.weight"), kMlpShift);
       if (graph_split) {
@@ -578,6 +629,11 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     @"q4_dispatches": dispatches, @"graph_instances": @(session.graph_instances()),
     @"graph_cache_hits": @(session.graph_cache_hits()),
     @"graph_batch_depth": @(graph_pipeline ? 2 : (graph_batch ? 1 : 0)),
+    @"attention_numeric_path": @(attention_path.c_str()),
+    @"attention_sparse_calls": @(sparse_calls),
+    @"attention_grouped_calls": @(grouped_calls),
+    @"attention_density": @(sparse_steps ? sparse_density / sparse_steps : 1.0),
+    @"attention_mask_ms": @(mask_build_ms),
   } mutableCopy];
   if (managed) execution[@"priority"] = @(options.profile.c_str());
   NSData* execution_data = [NSJSONSerialization dataWithJSONObject:execution options:0 error:nil];

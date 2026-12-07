@@ -20,6 +20,9 @@ constant bool has_sinks [[function_constant(302)]];
 constant bool save_lse [[function_constant(303)]];
 constant int window_size [[function_constant(304)]];
 constant bool has_window = window_size > 0;
+#ifdef ONYX_ATTENTION_BLOCK_LIST
+constant bool has_block_list [[function_constant(305)]];
+#endif
 
 template <typename T>
 struct TransformScale {
@@ -94,6 +97,10 @@ template <
     const device MaskType* mask [[buffer(6), function_constant(has_mask)]],
     const device T* sinks [[buffer(7), function_constant(has_sinks)]],
     device float* lse [[buffer(8), function_constant(save_lse)]],
+#ifdef ONYX_ATTENTION_BLOCK_LIST
+    const device uint* block_offsets [[buffer(9), function_constant(has_block_list)]],
+    const device ushort* block_indices [[buffer(10), function_constant(has_block_list)]],
+#endif
     uint simd_lane_id [[thread_index_in_simdgroup]],
     uint simd_group_id [[simdgroup_index_in_threadgroup]],
     uint3 tid [[threadgroup_position_in_grid]],
@@ -238,7 +245,22 @@ template <
   const short lim_rows_k = params->kL_rem;
 
   // Loop over KV seq length
+#ifdef ONYX_ATTENTION_BLOCK_LIST
+  const int begin = has_block_list ? block_offsets[tid.x] : kb_start;
+  const int end = has_block_list ? block_offsets[tid.x + 1] : kb_lim;
+  const device T* K_base = K;
+  const device T* V_base = V;
+  for (int position = begin; position < end; ++position) {
+    const int kb = has_block_list ? int(block_indices[position]) : position;
+    if (has_block_list) {
+      if (kb < kb_start || kb >= kb_lim) continue;
+      const int row = (kb - kb_start) * BK;
+      K = K_base + row * params->K_strides[2];
+      V = V_base + row * params->V_strides[2];
+    }
+#else
   for (int kb = kb_start; kb < kb_lim; kb++) {
+#endif
     const int is_last_k = (kb == (params->NK_aligned));
 
     // Do S = Q @ K.T
@@ -517,8 +539,14 @@ template <
     }
 
     // Prepare for next iteration
+#ifdef ONYX_ATTENTION_BLOCK_LIST
+    if (!has_block_list) {
+#endif
     K += BK * int(params->K_strides[2]);
     V += BK * int(params->V_strides[2]);
+#ifdef ONYX_ATTENTION_BLOCK_LIST
+    }
+#endif
   }
 
   // Normalize output

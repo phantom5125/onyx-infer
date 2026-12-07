@@ -68,6 +68,12 @@ int main(int argc, char** argv) {
           onyx::StageOptions copy = options;
           copy.cache_bytes = optional_bytes(argc, argv, "--cache-bytes");
           copy.modulation_cache_dir = argument(argc, argv, "--modulation-cache", false);
+          copy.dit_attention_capture_dir = argument(argc, argv, "--capture-attention", false);
+          const std::string attention = argument(argc, argv, "--dit-attention", false);
+          if (!attention.empty() && attention != "dense" && attention != "block-sparse") {
+            throw std::runtime_error("Invalid --dit-attention. Use dense or block-sparse.");
+          }
+          copy.dit_block_sparse = attention == "block-sparse";
           copy.prefetch_weights = weight_prefetch(argc, argv);
           return copy;
         }();

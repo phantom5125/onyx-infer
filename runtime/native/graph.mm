@@ -129,6 +129,27 @@ MPSGraphTensor* apply_rope(MPSGraph* graph, MPSGraphTensor* value, MPSGraphTenso
   return result;
 }
 
+NSArray<MPSGraphTensor*>* dit_qkv_parts(MPSGraph* graph, NSArray<MPSGraphTensor*>* input, int64_t rows) {
+  MPSGraphTensor* fused = [graph reshapeTensor:input[0] withShape:@[@(rows), @56, @3, @128] name:nil];
+  fused = [graph transposeTensor:fused permutation:@[@0, @2, @1, @3] name:nil];
+  MPSGraphTensor* parts[3];
+  for (uint32_t index = 0; index < 3; ++index) {
+    MPSGraphTensor* part = [graph sliceTensor:fused dimension:1 start:index length:1 name:nil];
+    part = [graph reshapeTensor:part withShape:@[@1, @(rows), @56, @128] name:nil];
+    parts[index] = [graph transposeTensor:part permutation:@[@0, @2, @1, @3] name:nil];
+  }
+  parts[0] = [graph multiplicationWithPrimaryTensor:rms_unit(graph, parts[0], 1e-5)
+                                   secondaryTensor:input[1] name:nil];
+  parts[1] = [graph multiplicationWithPrimaryTensor:rms_unit(graph, parts[1], 1e-5)
+                                   secondaryTensor:input[2] name:nil];
+  if (input.count == 5) {
+    for (uint32_t index = 0; index < 2; ++index) {
+      parts[index] = apply_rope(graph, parts[index], input[3], input[4]);
+    }
+  }
+  return @[parts[0], parts[1], parts[2]];
+}
+
 MPSGraphTensor* scaled_attention(MPSGraph* graph, MPSGraphTensor* query,
                                  MPSGraphTensor* key, MPSGraphTensor* value,
                                  bool causal, float scale) {
@@ -835,42 +856,25 @@ Tensor GraphSession::fused_qkv_attention(const Tensor& qkv, const Tensor& q_weig
   }
   return run("fused-qkv-attention:" + std::to_string(cosine != nullptr), inputs, {rows, 7168}, qkv.dtype,
              ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
-    MPSGraphTensor* fused = [graph reshapeTensor:input[0] withShape:@[@(rows), @56, @3, @128] name:nil];
-    fused = [graph transposeTensor:fused permutation:@[@0, @2, @1, @3] name:nil];
-    MPSGraphTensor* parts[3];
-    for (uint32_t index = 0; index < 3; ++index) {
-      MPSGraphTensor* part = [graph sliceTensor:fused dimension:1 start:index length:1 name:nil];
-      part = [graph reshapeTensor:part withShape:@[@1, @(rows), @56, @128] name:nil];
-      parts[index] = [graph transposeTensor:part permutation:@[@0, @2, @1, @3] name:nil];
-    }
-    auto normalize = ^MPSGraphTensor*(MPSGraphTensor* value, MPSGraphTensor* weight) {
-      MPSGraphTensor* square = [graph squareWithTensor:value name:nil];
-      MPSGraphTensor* mean = [graph meanOfTensor:square axes:@[@3] name:nil];
-      MPSGraphTensor* epsilon = [graph constantWithScalar:1e-5 shape:@[@1] dataType:value.dataType];
-      MPSGraphTensor* sum = [graph additionWithPrimaryTensor:mean secondaryTensor:epsilon name:nil];
-      MPSGraphTensor* inverse = [graph reciprocalSquareRootWithTensor:sum name:nil];
-      MPSGraphTensor* normalized = [graph multiplicationWithPrimaryTensor:value secondaryTensor:inverse name:nil];
-      return [graph multiplicationWithPrimaryTensor:normalized secondaryTensor:weight name:nil];
-    };
-    parts[0] = normalize(parts[0], input[1]);
-    parts[1] = normalize(parts[1], input[2]);
-    if (cosine && sine) {
-      for (uint32_t index = 0; index < 2; ++index) {
-        MPSGraphTensor* first = [graph sliceTensor:parts[index] dimension:3 start:0 length:48 name:nil];
-        MPSGraphTensor* second = [graph sliceTensor:parts[index] dimension:3 start:48 length:48 name:nil];
-        MPSGraphTensor* negative = [graph negativeWithTensor:second name:nil];
-        MPSGraphTensor* rotated = [graph concatTensors:@[negative, first] dimension:3 interleave:NO name:nil];
-        MPSGraphTensor* original = [graph concatTensors:@[first, second] dimension:3 interleave:NO name:nil];
-        MPSGraphTensor* a = [graph multiplicationWithPrimaryTensor:original secondaryTensor:input[3] name:nil];
-        MPSGraphTensor* b = [graph multiplicationWithPrimaryTensor:rotated secondaryTensor:input[4] name:nil];
-        MPSGraphTensor* result = [graph additionWithPrimaryTensor:a secondaryTensor:b name:nil];
-        MPSGraphTensor* pass = [graph sliceTensor:parts[index] dimension:3 start:96 length:32 name:nil];
-        parts[index] = [graph concatTensors:@[result, pass] dimension:3 interleave:NO name:nil];
-      }
-    }
+    NSArray<MPSGraphTensor*>* parts = dit_qkv_parts(graph, input, rows);
     MPSGraphTensor* result = scaled_attention(graph, parts[0], parts[1], parts[2], false, 1.0 / std::sqrt(128.0));
     result = [graph transposeTensor:result permutation:@[@0, @2, @1, @3] name:nil];
     return [graph reshapeTensor:result withShape:@[@(rows), @7168] name:nil];
+  });
+}
+
+std::vector<Tensor> GraphSession::prepare_dit_qkv(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight,
+                                                   const Tensor* cosine, const Tensor* sine) {
+  const int64_t rows = qkv.shape[0];
+  std::vector<Tensor> inputs = {qkv, q_weight, k_weight};
+  if (cosine && sine) {
+    inputs.push_back(*cosine);
+    inputs.push_back(*sine);
+  }
+  const std::vector<int64_t> shape{1, 56, rows, 128};
+  return run_outputs("prepare-dit-qkv", inputs, {shape, shape, shape}, qkv.dtype,
+                     ^NSArray<MPSGraphTensor*>*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
+    return dit_qkv_parts(graph, input, rows);
   });
 }
 

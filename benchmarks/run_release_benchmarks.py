@@ -20,6 +20,8 @@ from onyx.replay import ProcessMonitor
 ROOT = Path(__file__).resolve().parents[1]
 PRIORITIES = ("performance", "low-memory")
 VAE_ARMS = ("fp32", "bf16-ffn")
+ATTENTION_ARMS = ("dense", "block-sparse")
+DENSE_ATTENTION_PATH = "dit.attention.mpsgraph.v1"
 
 
 class RUsage(ctypes.Structure):
@@ -63,7 +65,7 @@ class FootprintMonitor(ProcessMonitor):
             self.error = error
 
 
-def measure(request, priority, args, png, vae_precision="fp32"):
+def measure(request, priority, args, png, vae_precision="fp32", dit_attention="dense"):
     command = [
         sys.executable, "-m", "onyx.native", "--priority", priority,
         "--models", str(args.models), "--native-bin", str(args.native_bin), "--output", str(png),
@@ -73,6 +75,8 @@ def measure(request, priority, args, png, vae_precision="fp32"):
     ]
     if vae_precision != "fp32":
         command.extend(["--vae-precision", vae_precision])
+    if dit_attention != "dense":
+        command.extend(["--dit-attention", dit_attention])
     environment = {key: value for key, value in os.environ.items() if not key.startswith("ONYX_")}
     wait_for_idle(60)
     if native_stage_pids():
@@ -102,15 +106,17 @@ def measure(request, priority, args, png, vae_precision="fp32"):
         "latent_sha256": dit["latent_sha256"],
         "stage_seconds": result["stage_seconds"],
         "dit": result["dit_execution"],
+        "dit_attention_requested": dit_attention,
         "vae_numeric_path": vae.get("numeric_path"),
         "vae_decode_batch": vae.get("decode_batch"),
     }
 
 
-def sample(request, size, priority, args, data, vae_precision="fp32"):
-    png = args.output.with_suffix(f".{size}.{priority}.{vae_precision}.png")
+def sample(request, size, priority, args, data, vae_precision="fp32", dit_attention="dense"):
+    mode = vae_precision if dit_attention == "dense" else dit_attention
+    png = args.output.with_suffix(f".{size}.{priority}.{mode}.png")
     for _ in range(3):
-        result = measure(request, priority, args, png, vae_precision)
+        result = measure(request, priority, args, png, vae_precision, dit_attention)
         if not result["overlapping_native_pids"]:
             break
         data["excluded"].append({"size": size, "priority": priority, **result})
@@ -121,6 +127,14 @@ def sample(request, size, priority, args, data, vae_precision="fp32"):
         raise RuntimeError("Expected DiT memory evidence and a warm modulation cache")
     if result["vae_numeric_path"] != VAE_NUMERIC_PATHS[vae_precision] or result["vae_decode_batch"] != 25:
         raise RuntimeError("VAE arithmetic or tile batch does not match the requested release measurement")
+    observed_path = result["dit"]["attention_numeric_path"]
+    sparse_calls = result["dit"]["attention_sparse_calls"]
+    grouped_calls = result["dit"]["attention_grouped_calls"]
+    if size == 4096 and dit_attention == "block-sparse":
+        if not observed_path.startswith("dit.attention.block-list.") or not 0 < sparse_calls <= grouped_calls:
+            raise RuntimeError("The 4K sample did not use block-sparse attention")
+    elif observed_path != DENSE_ATTENTION_PATH or sparse_calls or grouped_calls:
+        raise RuntimeError("The sample did not use dense attention")
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return result
 
@@ -133,14 +147,18 @@ def record_size(size, count, args, data):
     })
     samples = record["samples"]
     if not samples["performance"]:
-        warm = [(priority, "fp32") for priority in PRIORITIES] if size == 1024 else []
+        warm = [(priority, "fp32", "dense") for priority in PRIORITIES] if size == 1024 else []
         if args.compare_vae:
             if size == 4096:
-                warm.append(("performance", "fp32"))
-            warm.append(("performance", "bf16-ffn"))
-        for priority, precision in warm:
-            print(f"Warming {size}² {priority} {precision}", flush=True)
-            measure(request, priority, args, args.output.with_suffix(".warm.png"), precision)
+                warm.append(("performance", "fp32", "dense"))
+            warm.append(("performance", "bf16-ffn", "dense"))
+        if args.compare_attention:
+            if size == 4096:
+                warm.append(("performance", "fp32", "dense"))
+            warm.append(("performance", "fp32", "block-sparse"))
+        for priority, precision, attention in warm:
+            print(f"Warming {size}² {priority} {precision} {attention}", flush=True)
+            measure(request, priority, args, args.output.with_suffix(".warm.png"), precision, attention)
     for repeat in range(len(samples["performance"]), count):
         order = PRIORITIES if repeat % 2 == 0 else PRIORITIES[::-1]
         for priority in order:
@@ -154,6 +172,14 @@ def record_size(size, count, args, data):
                 record.setdefault("vae_abba", []).append(block)
                 # Use one preselected FP32 sample per block for the comparison between priorities.
                 result = next(run for run in block if run["vae_numeric_path"] == VAE_NUMERIC_PATHS["fp32"])
+            elif priority == "performance" and args.compare_attention:
+                first, second = ATTENTION_ARMS if repeat % 2 == 0 else ATTENTION_ARMS[::-1]
+                block = [
+                    sample(request, size, priority, args, data, dit_attention=mode)
+                    for mode in (first, second, second, first)
+                ]
+                record.setdefault("attention_abba", []).append(block)
+                result = next(run for run in block if run["dit_attention_requested"] == "dense")
             else:
                 result = sample(request, size, priority, args, data)
             samples[priority].append(result)
@@ -174,15 +200,18 @@ def main():
     parser.add_argument("--runs-1k", type=int, default=3)
     parser.add_argument("--runs-4k", type=int, default=1)
     parser.add_argument("--candidate", action="store_true", help="Measure a clean release candidate before its tag exists")
-    parser.add_argument("--compare-vae", action="store_true", help="Use rotated FP32/BF16 FFN blocks at performance priority")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--compare-vae", action="store_true", help="Use rotated FP32/BF16 FFN blocks at performance priority")
+    comparison.add_argument("--compare-attention", action="store_true",
+                            help="Use rotated dense/block-sparse attention blocks at performance priority")
     parser.add_argument("--resume", action="store_true", help="Resume after the last completed block of this exact campaign")
     args = parser.parse_args()
     if sys.platform != "darwin" or min(args.runs_1k, args.runs_4k) < 1:
         parser.error("Run on macOS with at least one sample per priority at each resolution")
     for name in ("models", "native_bin", "target", "output"):
         setattr(args, name, getattr(args, name).resolve())
-    if args.compare_vae and min(args.runs_1k, args.runs_4k) < 3:
-        parser.error("VAE comparison requires at least three blocks at each resolution")
+    if (args.compare_vae or args.compare_attention) and min(args.runs_1k, args.runs_4k) < 3:
+        parser.error("An interleaved comparison requires at least three blocks at each resolution")
     if args.output.exists() and not args.resume:
         parser.error("Output already exists. Choose a new result file to preserve the existing evidence.")
     if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
@@ -212,7 +241,8 @@ def main():
         "model_manifest_digest": json.loads((args.models / "package-report.json").read_text())["semantic_digest"],
         "native_sha256": sha256_file(args.native_bin),
         "metallib_sha256": sha256_file(args.native_bin.with_name("onyx_q4.metallib")),
-        "sampling_plan": {"1024": args.runs_1k, "4096": args.runs_4k, "compare_vae": args.compare_vae},
+        "sampling_plan": {"1024": args.runs_1k, "4096": args.runs_4k, "compare_vae": args.compare_vae,
+                          "compare_attention": args.compare_attention},
     }
     data = dict(identity, requests={}, excluded=[])
     data["method"] = (
@@ -224,6 +254,12 @@ def main():
         data["method"] += (
             " Warm FP32 and BF16 FFN at performance priority for each size, then rotate ABBA/BAAB blocks. "
             "The first FP32 sample of each block enters the release-priority comparison."
+        )
+    if args.compare_attention:
+        data["method"] += (
+            " Warm dense and block-sparse attention at performance priority for each size, then rotate "
+            "ABBA/BAAB blocks. Use the first dense sample of each block in the release-priority comparison. "
+            "Report 1024² block-sparse requests as dense fallback coverage."
         )
     if args.output.exists():
         saved = json.loads(args.output.read_text())

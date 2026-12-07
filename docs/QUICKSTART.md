@@ -61,6 +61,10 @@ See the [hardware validation guide](VALIDATION.md) for test commands and the [na
 
 Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to stream VAE weights and read weights serially. See the current release measurements for the peak physical memory of each path. [Execution priorities](PROFILES.md#user-priorities) · [Release benchmarks](../README.md#benchmarks)
 
+## Try block-sparse attention at 4K
+
+Use `--width 4096 --height 4096 --priority performance --dit-attention block-sparse` for text-only H3 W4 generation on M5 Max with at least 36 GiB. The experimental option can change the image. Use the same option, build and request for replay. Dense attention is the default and handles other devices and requests. [DiT numerical paths](PROFILES.md#dit-numerical-paths) · [Measured comparison](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
+
 ## Try mixed-precision VAE decoding
 
 Append `--vae-precision bf16-ffn` to a generation command to use BF16 for the VAE decoder's FFN input projections. The VAE uses FP32 by default. The experimental option can change a few RGB8 values, so repeat the same option when replaying an image. [Execution profiles](PROFILES.md#vae-numerical-paths) · [Measured comparison](OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)

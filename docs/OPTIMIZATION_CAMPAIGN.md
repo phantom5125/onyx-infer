@@ -4,7 +4,7 @@ The measurements below distinguish operator probes from measurements of the full
 
 ## Reproduce the current release
 
-The [current release results](../benchmarks/results/current-release.json) compare the two named priorities with FP32 VAE decoding, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures launcher wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
+The [current release results](../benchmarks/results/current-release.json) compare the two named priorities with dense DiT attention and FP32 VAE decoding, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures launcher wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
 
 The record identifies the clean commit that was benchmarked and the hashes of the binary and Metal library. The release tag adds the published report and documentation. CI compares the measurement-source hash with the build, runtime, model configuration, requests and benchmark inputs in the release tree.
 
@@ -17,19 +17,27 @@ uvx --from cmake cmake --build .build --target onyx-native --parallel 8
 
 .venv/bin/python benchmarks/run_release_benchmarks.py \
   --models /path/to/h3-w4 --target config/targets/m5-max-36gb.json \
-  --runs-1k 3 --runs-4k 3 --compare-vae \
+  --runs-1k 3 --runs-4k 3 --compare-attention \
   --output .build/current-release.json
 ```
 
-Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including image quality metrics for the VAE comparison, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
+Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including the paired image quality results, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
+
+## Block-sparse DiT attention
+
+The 4K comparison uses the same H3 W4S64 weights, M5 Max with 36 GiB, power and cache conditions, `performance` priority, and FP32 VAE with batch 25. The six PDD evaluations use the same prompt and initial noise in each pair. Three rotated ABBA blocks give six samples per attention mode. The first dense sample from each block enters the release-priority table. The 1K comparison exercises dense fallback and verifies the latent and PNG hashes.
+
+The isolated attention probe uses the first block's packed QKV, RMSNorm weights and RoPE tables captured from native 1024², 4096² and reference-extended 4096² requests. The Boolean-mask and block-list arms use the same retained K/V blocks. The probe measures Metal execution and the region including Q/K preparation independently of the end-to-end launcher. [Fixed-mask measurements](../benchmarks/results/m5-max-36gb-h3-4k-attention-block-list-v1.json) · [Task contract and capture command](../kernel-agent/contract-h3-4k-attention.md)
+
+The paired render checks use the teapot, a Moka pot blueprint with lettering, and a forest macro photograph for fine detail. Run each case once per attention mode and compare the matched PNGs with `.venv/bin/python -m benchmarks.measure_attention_quality DENSE.png BLOCK_SPARSE.png`. The release gate checks luminance SSIM and uses paired images to review composition, lettering and texture. [4K lettered blueprint](../benchmarks/requests/attention-lettering-4096.json) · [4K detail scene](../benchmarks/requests/attention-detail-4096.json) · [Raw measurements and paired checks](../benchmarks/results/current-release.json)
 
 ## Mixed-precision VAE FFN
 
-The BF16 FFN comparison uses the same release build, W4 weights, warmed modulation cache, `performance` priority, and VAE batch of 25. Three rotated ABBA blocks use the same seed and sampling steps at each resolution. The first FP32 result of each block feeds the release-priority table. Every comparison run has a matching DiT latent hash and a repeatable PNG hash within its VAE numerical path.
+The v0.5.2 BF16 FFN comparison uses the same release build, W4 weights, warmed modulation cache, `performance` priority, and VAE batch of 25. Three rotated ABBA blocks use the same seed and sampling steps at each resolution. The first FP32 result of each block feeds that release's priority table. Every comparison run has a matching DiT latent hash and a repeatable PNG hash within its VAE numerical path.
 
 All four 4K timing spreads across block medians stayed below 1%. The 1K launcher wall-time comparison also passed the drift gate. The 1K BF16 decoder-only spread reached 6.12%.
 
-Compare the PNG outputs with `.venv/bin/python -m benchmarks.measure_vae_quality FP32.png BF16.png`. The comparison reports luminance SSIM, PSNR, RGB8 errors in the whole image and maximum error within tile overlaps. [Release samples](../benchmarks/results/current-release.json) · [Task contract](../kernel-agent/contract-h3-vae-bf16.md)
+Compare the PNG outputs with `.venv/bin/python -m benchmarks.measure_vae_quality FP32.png BF16.png`. The comparison reports luminance SSIM, PSNR, RGB8 errors in the whole image and maximum error within tile overlaps. [v0.5.2 release samples](https://github.com/phantom5125/onyx-infer/blob/v0.5.2/benchmarks/results/current-release.json) · [Task contract](../kernel-agent/contract-h3-vae-bf16.md)
 
 ## Historical single-image experiments
 
