@@ -27,6 +27,8 @@ Review the output hashes, machine identity, sample counts and swap deltas. A pre
 
 The BF16 FFN comparison uses the same release build, W4 weights, warmed modulation cache, `performance` priority, and VAE batch of 25. Three rotated ABBA blocks use the same seed and sampling steps at each resolution. The first FP32 result of each block feeds the release-priority table. Every comparison run has a matching DiT latent hash and a repeatable PNG hash within its VAE numerical path.
 
+All four 4K timing spreads across block medians stayed below 1%. The 1K launcher wall-time comparison also passed the drift gate. The 1K BF16 decoder-only spread reached 6.12%.
+
 Compare the PNG outputs with `.venv/bin/python -m benchmarks.measure_vae_quality FP32.png BF16.png`. The comparison reports luminance SSIM, PSNR, RGB8 errors in the whole image and maximum error within tile overlaps. [Release samples](../benchmarks/results/current-release.json) · [Task contract](../kernel-agent/contract-h3-vae-bf16.md)
 
 ## Historical single-image experiments

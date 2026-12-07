@@ -33,3 +33,9 @@ The first 0.5.2 candidate recorded 21.161 s for the 4K FP32 VAE stage and 22.091
 The first 4K whole-image ABBA block measured 172.393 s with FP32 and 173.559 s with the unfused BF16 projection. The corresponding VAE stage medians were 20.997 and 22.075 s. The first block was retained as a screening result and the campaign moved to the fused projection.
 
 The fused candidate passed three isolated blocks per resolution. Native VAE medians were 16.407 to 10.733 s at 4096² and 1.198 to 0.870 s at 1024². The 4K block drift was below 0.65% for both arms. The largest RGB8 difference was two levels and 4K luminance SSIM was 0.999997. Release CTest passed 27/27 and Python passed 89/89. [Screening data](../benchmarks/results/m5-max-36gb-h3-vae-052-screen-v2.json)
+
+## 0.5.2 release qualification
+
+Promoted the fused projection and gate as the experimental `--vae-precision bf16-ffn` path. On the measured 0.5.2 build, six samples per precision put the 4096² launcher median at 171.552 s for FP32 and 166.154 s for BF16. The decoder medians were 20.421 and 15.003 s. All four 4K wall and decoder block spreads stayed below 1%. Process-tree physical footprint was approximately 13.24 and 13.23 GiB, respectively, and swap stayed constant. The 1024² launcher medians were 11.011 and 10.799 s. The 1024² BF16 decoder-stage block spread was 6.12%.
+
+The 4K teapot DiT latent hashes matched. PNG hashes repeated within each numerical path. The largest 4K RGB8 difference was one level, including tile overlaps, with luminance SSIM 0.999955. The lettered moka-pot and rectangular reference-edit replays passed the quality contract, preserved the matching DiT latents and recorded the actual VAE numerical path. FP32 replay also matched the v0.5.1 latent and PNG hashes. [Release measurements](../benchmarks/results/current-release.json)

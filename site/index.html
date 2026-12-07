@@ -84,21 +84,22 @@
 <!-- release-benchmark:start -->
 
   <div class="section-head">
-    <h2>Performance in <a href="https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.1">v0.5.1</a></h2>
+    <h2>Performance in <a href="https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.2">v0.5.2</a></h2>
     <p class="lede">M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.</p>
   </div>
   <div class="tbl-card">
     <table>
       <thead><tr><th scope="col">Resolution</th><th scope="col">Fastest end to end</th><th scope="col">Lowest peak physical memory</th><th scope="col">Runs per priority</th></tr></thead>
       <tbody>
-        <tr><th scope="row">1024×1024</th><td><strong>11.4 s</strong><br><code>performance</code></td><td><strong>4.84 GiB</strong><br><code>performance</code></td><td>3</td></tr>
-        <tr><th scope="row">4096×4096</th><td><strong>176.1 s</strong><br><code>performance</code></td><td><strong>12.12 GiB</strong><br><code>low-memory</code></td><td>1</td></tr>
+        <tr><th scope="row">1024×1024</th><td><strong>11.0 s</strong><br><code>performance</code></td><td><strong>4.78 GiB</strong><br><code>performance</code></td><td>3</td></tr>
+        <tr><th scope="row">4096×4096</th><td><strong>171.7 s</strong><br><code>performance</code></td><td><strong>12.15 GiB</strong><br><code>low-memory</code></td><td>3</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Results are the best medians across the two <code>--priority</code> settings. Peak physical memory is sampled across the generation process tree.
-    <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/current-release.json">Raw measurements</a> ·
-    <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Reproduce</a></p>
+  <p>Results are the best medians across the two <code>--priority</code> settings with FP32 VAE decoding. Peak physical memory is sampled across the generation process tree.
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.2/benchmarks/results/current-release.json">Raw measurements</a> ·
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.2/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Reproduce</a></p>
+  <p>The experimental <code>--vae-precision bf16-ffn</code> option reduced median 4096×4096 decoder time from <strong>20.42 to 15.00 s</strong> and median end-to-end time from <strong>171.6 to 166.2 s</strong>. Both arms used <code>performance</code> on the same build, with 6 interleaved runs per precision. <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.2/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Validation and reproduction</a></p>
 
 <!-- release-benchmark:end -->
 </div></section>
