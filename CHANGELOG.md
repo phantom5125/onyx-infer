@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- H3 image generation accepts `--vae-precision bf16-ffn`, an experimental VAE path that combines the BF16 FFN input projection and FP32 gated activation. Native replay records the VAE numerical path. [Usage](docs/QUICKSTART.md#try-mixed-precision-vae-decoding) · [4K comparison](docs/OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)
+- The English and Chinese READMEs and project homepage use the same validated release benchmark record. The record identifies the measured revision, input source hash and native binary.
+
 ## 0.5.1
 
 - The English and Chinese READMEs and project site show the source version alongside the latest GitHub release.

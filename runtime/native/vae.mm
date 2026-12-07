@@ -142,13 +142,18 @@ Tensor decode_tiles(GraphSession& session, WeightStore& store, const Tensor& z, 
     Tensor scale = store.tensor(prefix + ".scale1");
     x = fused ? session.gated_residual(x, attended, scale) : session.add(x, session.multiply(attended, scale));
     h = session.rms_norm(x, store.tensor(prefix + ".norm2.weight"), 1e-5);
-    Tensor hidden = session.linear(store, prefix + ".ff.w1", h, bf16_ffn_input);
-    if (fused) {
-      hidden = session.gated_activation(hidden);
+    Tensor hidden;
+    if (bf16_ffn_input) {
+      hidden = session.vae_bf16_ffn_input(store, prefix + ".ff.w1", h);
     } else {
-      Tensor gate = session.slice(hidden, 2, 0, hidden.shape[2] / 2);
-      Tensor up = session.slice(hidden, 2, hidden.shape[2] / 2, hidden.shape[2] / 2);
-      hidden = session.multiply(session.silu(gate), up);
+      hidden = session.linear(store, prefix + ".ff.w1", h);
+      if (fused) {
+        hidden = session.gated_activation(hidden);
+      } else {
+        Tensor gate = session.slice(hidden, 2, 0, hidden.shape[2] / 2);
+        Tensor up = session.slice(hidden, 2, hidden.shape[2] / 2, hidden.shape[2] / 2);
+        hidden = session.multiply(session.silu(gate), up);
+      }
     }
     hidden = session.linear(store, prefix + ".ff.w2", hidden);
     scale = store.tensor(prefix + ".scale2");
@@ -298,7 +303,7 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
   std::printf("{\"stage\":\"vae\",\"profile\":\"%s\",\"weights\":\"%s\",\"seconds\":%.6f,\"output\":\"%s\","
               "\"tiles\":%zu,\"decode_batch\":%zu,\"numeric_path\":\"%s\"}\n",
               options.profile.c_str(), options.weights.c_str(), seconds, output.c_str(), tile_count, batch,
-              bf16_ffn_input ? "vae.ffn-input.bf16-matmul.v1" : "vae.fp32.v1");
+              bf16_ffn_input ? "vae.ffn-input.bf16-matmul-gate.v2" : "vae.fp32.v1");
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
                 session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());

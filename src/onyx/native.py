@@ -30,7 +30,7 @@ DEFAULT_MODULATION_CACHE = Path.home() / "Library" / "Caches" / "onyx-infer" / "
 MODULATION_CACHE_KEEP = 2
 VAE_NUMERIC_PATHS = {
     "fp32": "vae.fp32.v1",
-    "bf16-ffn": "vae.ffn-input.bf16-matmul.v1",
+    "bf16-ffn": "vae.ffn-input.bf16-matmul-gate.v2",
 }
 
 

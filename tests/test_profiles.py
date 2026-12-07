@@ -207,7 +207,7 @@ def test_dit_prefetch_yields_to_the_weight_cache_unless_requested():
 
 @pytest.mark.parametrize(("requested", "reported"), [
     ("fp32", None),
-    ("bf16-ffn", "vae.ffn-input.bf16-matmul.v1"),
+    ("bf16-ffn", "vae.ffn-input.bf16-matmul-gate.v2"),
     ("bf16-ffn", None),
 ])
 def test_native_dit_prefetch_override_and_failed_cache_cleanup(

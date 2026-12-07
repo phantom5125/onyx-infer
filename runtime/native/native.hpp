@@ -136,7 +136,8 @@ class GraphSession {
  public:
   explicit GraphSession(id<MTLDevice> device);
   static bool uses_mpsgraph_linears();
-  Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x, bool bf16_raw_matmul = false);
+  Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x);
+  Tensor vae_bf16_ffn_input(WeightStore& store, const std::string& prefix, const Tensor& x);
   Tensor matmul(const Tensor& x, const Tensor& weight);
   Tensor rms_norm(const Tensor& x, const Tensor& weight, double epsilon);
   Tensor modulated_rms_norm(const Tensor& x, const Tensor& weight, const Tensor& scale, const Tensor& shift, double epsilon);

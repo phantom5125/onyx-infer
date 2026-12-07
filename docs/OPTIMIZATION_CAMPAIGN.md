@@ -4,17 +4,30 @@ The measurements below distinguish operator probes from measurements of the full
 
 ## Reproduce the current release
 
-The [current release results](../benchmarks/results/current-release.json) compare the two named priorities on the same tagged build, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures whole-process wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
+The [current release results](../benchmarks/results/current-release.json) compare the two named priorities with FP32 VAE decoding, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures launcher wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
 
-Build the native executable from a clean checkout of the release tag using the [quick-start guide](QUICKSTART.md). From that checkout, run the release benchmark driver from the current documentation checkout.
+The record identifies the clean commit that was benchmarked and the hashes of the binary and Metal library. The release tag adds the published report and documentation. CI compares the measurement-source hash with the build, runtime, model configuration, requests and benchmark inputs in the release tree.
+
+Build the native executable from a clean checkout of the release tag. The measured build uses CMake Release with the MLX backend enabled. See the [quick-start guide](QUICKSTART.md) for the Metal toolchain.
 
 ```bash
-.venv/bin/python /path/to/onyx-infer/benchmarks/run_release_benchmarks.py \
+uv sync --frozen --no-dev --extra reference
+uvx --from cmake cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release -DONYX_ENABLE_MLX=ON
+uvx --from cmake cmake --build .build --target onyx-native --parallel 8
+
+.venv/bin/python benchmarks/run_release_benchmarks.py \
   --models /path/to/h3-w4 --target config/targets/m5-max-36gb.json \
+  --runs-1k 3 --runs-4k 3 --compare-vae \
   --output .build/current-release.json
 ```
 
-Review the output hashes, machine identity, sample counts, and swap deltas. To update the published tables, copy the validated record to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py` from the documentation checkout. CI checks all three surfaces against the result file.
+Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including image quality metrics for the VAE comparison, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
+
+## Mixed-precision VAE FFN
+
+The BF16 FFN comparison uses the same release build, W4 weights, warmed modulation cache, `performance` priority, and VAE batch of 25. Three rotated ABBA blocks use the same seed and sampling steps at each resolution. The first FP32 result of each block feeds the release-priority table. Every comparison run has a matching DiT latent hash and a repeatable PNG hash within its VAE numerical path.
+
+Compare the PNG outputs with `.venv/bin/python -m benchmarks.measure_vae_quality FP32.png BF16.png`. The comparison reports luminance SSIM, PSNR, RGB8 errors in the whole image and maximum error within tile overlaps. [Release samples](../benchmarks/results/current-release.json) · [Task contract](../kernel-agent/contract-h3-vae-bf16.md)
 
 ## Historical single-image experiments
 

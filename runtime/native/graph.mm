@@ -48,6 +48,28 @@ MPSGraphTensor* cast_to(MPSGraph* graph, MPSGraphTensor* value, MPSDataType dtyp
   return value.dataType == dtype ? value : [graph castTensor:value toType:dtype name:nil];
 }
 
+MPSGraphTensor* dense_projection(MPSGraph* graph, NSArray<MPSGraphTensor*>* input, MPSDataType dot_type) {
+  MPSGraphTensor* activation = cast_to(graph, input[0], dot_type);
+  MPSGraphTensor* weight = cast_to(graph, input[1], dot_type);
+  weight = [graph transposeTensor:weight permutation:@[@1, @0] name:nil];
+  MPSGraphTensor* result = [graph matrixMultiplicationWithPrimaryTensor:activation secondaryTensor:weight name:nil];
+  result = cast_to(graph, result, input[0].dataType);
+  if (input.count == 3) {
+    MPSGraphTensor* bias = cast_to(graph, input[2], input[0].dataType);
+    result = [graph additionWithPrimaryTensor:result secondaryTensor:bias name:nil];
+  }
+  return result;
+}
+
+MPSGraphTensor* silu_gate(MPSGraph* graph, MPSGraphTensor* input, uint32_t axis) {
+  const int64_t width = input.shape[axis].longLongValue;
+  MPSGraphTensor* gate = [graph sliceTensor:input dimension:axis start:0 length:width / 2 name:nil];
+  MPSGraphTensor* up = [graph sliceTensor:input dimension:axis start:width / 2 length:width / 2 name:nil];
+  MPSGraphTensor* sigmoid = [graph sigmoidWithTensor:gate name:nil];
+  MPSGraphTensor* activated = [graph multiplicationWithPrimaryTensor:gate secondaryTensor:sigmoid name:nil];
+  return [graph multiplicationWithPrimaryTensor:activated secondaryTensor:up name:nil];
+}
+
 MPSGraphTensor* rms_unit(MPSGraph* graph, MPSGraphTensor* value, double epsilon) {
   const NSInteger axis = static_cast<NSInteger>(value.shape.count) - 1;
   MPSGraphTensor* square = [graph squareWithTensor:value name:nil];
@@ -501,34 +523,20 @@ Tensor GraphSession::linear_q4_simd(WeightStore& store, const std::string& weigh
   return y;
 }
 
-Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x, bool bf16_raw_matmul) {
+Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x) {
   const std::string weight_name = prefix + ".weight";
   const std::string_view mode = q4_linear_mode();
   Tensor weight = store.tensor(weight_name);
   const bool quantized = weight.dtype == MPSDataTypeUInt4;
-  if (bf16_raw_matmul && (quantized || x.dtype != MPSDataTypeFloat32)) {
-    throw std::runtime_error("BF16 FFN matmul requires unquantized weights and FP32 activations");
-  }
   const bool has_bias = store.has(prefix + ".bias");
   auto output_shape = x.shape;
   output_shape.back() = weight.shape[0];
   if (!quantized) {
     std::vector<Tensor> inputs = {x, weight};
     if (has_bias) inputs.push_back(store.tensor(prefix + ".bias"));
-    const std::string key = bf16_raw_matmul ? "linear:raw-bf16:" : "linear:raw:";
-    return run(key + std::to_string(has_bias), inputs, output_shape, x.dtype,
+    return run("linear:raw:" + std::to_string(has_bias), inputs, output_shape, x.dtype,
                ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
-      const MPSDataType dot_type = bf16_raw_matmul ? MPSDataTypeBFloat16 : input[0].dataType;
-      MPSGraphTensor* activation = cast_to(graph, input[0], dot_type);
-      MPSGraphTensor* w = cast_to(graph, input[1], dot_type);
-      w = [graph transposeTensor:w permutation:@[@1, @0] name:nil];
-      MPSGraphTensor* y = [graph matrixMultiplicationWithPrimaryTensor:activation secondaryTensor:w name:nil];
-      y = cast_to(graph, y, input[0].dataType);
-      if (has_bias) {
-        MPSGraphTensor* bias = cast_to(graph, input[2], input[0].dataType);
-        y = [graph additionWithPrimaryTensor:y secondaryTensor:bias name:nil];
-      }
-      return y;
+      return dense_projection(graph, input, input[0].dataType);
     });
   }
   const std::string type = store.dtype(weight_name);
@@ -948,13 +956,28 @@ Tensor GraphSession::gated_activation(const Tensor& x) {
   output_shape[axis] /= 2;
   return run("gated-activation", {x}, output_shape, x.dtype,
              ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
-    const int64_t width = input[0].shape[axis].longLongValue;
-    MPSGraphTensor* gate = [graph sliceTensor:input[0] dimension:axis start:0 length:width / 2 name:nil];
-    MPSGraphTensor* up = [graph sliceTensor:input[0] dimension:axis start:width / 2 length:width / 2 name:nil];
-    MPSGraphTensor* activated = [graph sigmoidWithTensor:gate name:nil];
-    MPSGraphTensor* gated = [graph multiplicationWithPrimaryTensor:gate secondaryTensor:activated name:nil];
-    return [graph multiplicationWithPrimaryTensor:gated secondaryTensor:up name:nil];
+    return silu_gate(graph, input[0], axis);
   });
+}
+
+Tensor GraphSession::vae_bf16_ffn_input(WeightStore& store, const std::string& prefix, const Tensor& x) {
+  const Tensor weight = store.tensor(prefix + ".weight");
+  if (weight.dtype == MPSDataTypeUInt4 || x.dtype != MPSDataTypeFloat32 || weight.shape[0] % 2 != 0) {
+    throw std::runtime_error("Mixed-precision VAE FFN requires an even unquantized projection and FP32 activations");
+  }
+  const int64_t width = x.shape.back();
+  const int64_t rows = x.elements() / width;
+  const int64_t features = weight.shape[0] / 2;
+  const bool has_bias = store.has(prefix + ".bias");
+  std::vector<Tensor> inputs = {reshape(x, {rows, width}), weight};
+  if (has_bias) inputs.push_back(store.tensor(prefix + ".bias"));
+  const Tensor output = run("vae:bf16-ffn-input:" + std::to_string(has_bias), inputs, {rows, features}, x.dtype,
+                            ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
+    return silu_gate(graph, dense_projection(graph, input, MPSDataTypeBFloat16), 1);
+  });
+  auto shape = x.shape;
+  shape.back() = features;
+  return reshape(output, shape);
 }
 
 Tensor GraphSession::gated_residual(const Tensor& x, const Tensor& value, const Tensor& gate) {
