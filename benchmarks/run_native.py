@@ -6,21 +6,26 @@ import sys
 from pathlib import Path
 
 
+from onyx.native import VAE_NUMERIC_PATHS
 from onyx.profiles import EXECUTION_PRIORITIES
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=None, priority=None):
+def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=None, priority=None,
+             vae_precision="fp32"):
     package = json.loads((ROOT / "artifacts/models/h3-w4/package-report.json").read_text())
+    numeric_profile = "w4.bf16.fp32-sensitive"
+    if vae_precision != "fp32":
+        numeric_profile += "." + VAE_NUMERIC_PATHS[vae_precision]
     command = [
         sys.executable, "-m", "onyx.replay",
         "--case", str(case_path),
         "--output-root", str(output_root),
         "--backend-version", "onyx-native-cpp-metal",
         "--plan-id", plan_id,
-        "--numeric-profile", "w4.bf16.fp32-sensitive",
+        "--numeric-profile", numeric_profile,
         "--quantization-profile", "onyx-w4s64-linear-v1",
         "--resolved-source-revision", package["source_revision"],
         "--manifest-digest", package["semantic_digest"],
@@ -35,6 +40,8 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
     ]
     if priority is not None:
         command.extend(["--priority", priority])
+    if vae_precision != "fp32":
+        command.extend(["--vae-precision", vae_precision])
     if target is not None:
         command[3:3] = ["--target", str(target)]
     if dit_prefetch is not None:
@@ -65,14 +72,18 @@ def main():
     parser.add_argument("--target", type=Path, help="Device capabilities JSON recorded in each RunRecord")
     parser.add_argument("--dit-prefetch", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--priority", choices=EXECUTION_PRIORITIES)
+    parser.add_argument("--vae-precision", choices=VAE_NUMERIC_PATHS, default="fp32")
     args = parser.parse_args()
     plan_id = args.plan_id or ("native.mpsgraph.q4.stream.v1" if args.dit_prefetch is False
                                else "native.mpsgraph.q4.prefetch.v1")
     if args.priority and not args.plan_id:
         plan_id = f"native.h3.{args.priority}.v1"
     output_root = ROOT / "artifacts/benchmarks/onyx-native-h3"
-    runs = [run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.priority)
-            for _ in range(args.runs)]
+    runs = [
+        run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.priority,
+                 args.vae_precision)
+        for _ in range(args.runs)
+    ]
     latest = {"run": runs[-1]}
     (output_root / "latest.json").write_text(json.dumps(latest, indent=2) + "\n")
     summary = {

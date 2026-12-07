@@ -308,6 +308,8 @@ RunRecord 至少包含：
 
 默认运行日志可以只保存 prompt 哈希和 Artifact 引用，避免本地隐私数据无意扩散；用于 replay 的 Loop Case 必须经显式导出，包含重现所需的实际输入。没有实际输入的摘要记录只能审计，不能声称可完整重放。
 
+H3 原生 VAE 阶段用 `StageTiming.numeric_path` 记录实际使用的数值路径。重放命令会保存请求的解码精度，便于在同一构建上复现。
+
 高频 kernel 计时可进入独立 trace 分片，RunEvent 只承载低频控制事件。二者通过 run/stage/kernel 身份关联，不用字符串拼接猜测关系。
 
 ## 11. Schema 演进规则

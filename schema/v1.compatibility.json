@@ -2434,6 +2434,12 @@
         "type": 4,
         "type_name": ""
       },
+      "numeric_path": {
+        "label": 1,
+        "number": 7,
+        "type": 9,
+        "type_name": ""
+      },
       "peak_memory_bytes": {
         "label": 1,
         "number": 5,

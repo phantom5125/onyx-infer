@@ -19,7 +19,7 @@
 
 # onyx-infer
 
-[Source version 0.5.1](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+[Source version 0.5.2](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
 Generate **4096×4096 images directly on Apple Silicon** with MiniMax-H3-Image. Onyx Infer runs the text encoder, 33.1B DiT, and VAE locally in C++20 and Metal 4.
 
@@ -31,14 +31,16 @@ PyTorch and Diffusers support offline import and reference validation. Native ge
 
 <!-- release-benchmark:start -->
 
-[v0.5.1](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.1) · M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.
+[v0.5.2](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.2) · M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.
 
 | Resolution | Fastest end to end | Lowest peak physical memory | Runs per priority |
 | --- | ---: | ---: | ---: |
-| 1024×1024 | **11.4 s** (`performance`) | **4.84 GiB** (`performance`) | 3 |
-| 4096×4096 | **176.1 s** (`performance`) | **12.12 GiB** (`low-memory`) | 1 |
+| 1024×1024 | **11.0 s** (`performance`) | **4.78 GiB** (`performance`) | 3 |
+| 4096×4096 | **171.7 s** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
 
-Results are the best medians across the two `--priority` settings. Peak physical memory is sampled across the generation process tree. [Raw measurements](benchmarks/results/current-release.json) · [Reproduce](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+Results are the best medians across the two `--priority` settings with FP32 VAE decoding. Peak physical memory is sampled across the generation process tree. [Raw measurements](benchmarks/results/current-release.json) · [Reproduce](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+
+The experimental `--vae-precision bf16-ffn` option reduced median 4096×4096 decoder time from **20.42 to 15.00 s** and median end-to-end time from **171.6 to 166.2 s**. Both arms used `performance` on the same build, with 6 interleaved runs per precision. [Validation and reproduction](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
 <!-- release-benchmark:end -->
 

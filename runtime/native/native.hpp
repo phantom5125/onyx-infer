@@ -137,6 +137,7 @@ class GraphSession {
   explicit GraphSession(id<MTLDevice> device);
   static bool uses_mpsgraph_linears();
   Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x);
+  Tensor vae_bf16_ffn_input(WeightStore& store, const std::string& prefix, const Tensor& x);
   Tensor matmul(const Tensor& x, const Tensor& weight);
   Tensor rms_norm(const Tensor& x, const Tensor& weight, double epsilon);
   Tensor modulated_rms_norm(const Tensor& x, const Tensor& weight, const Tensor& scale, const Tensor& shift, double epsilon);
@@ -238,6 +239,7 @@ Tensor encode_text(const std::string& model, const std::string& tokens, const st
     const std::string& vision_path = {});
 Tensor denoise_image(const std::string& model, const std::string& embedding, const std::string& noise, const std::string& pdd, const std::string& output, uint32_t width, uint32_t height, const StageOptions& options,
     const std::string& references_path = {});
-Tensor decode_image(const std::string& model, const std::string& latent, const std::string& config, const std::string& output, const StageOptions& options);
+Tensor decode_image(const std::string& model, const std::string& latent, const std::string& config,
+                    const std::string& output, const StageOptions& options, bool bf16_ffn_input);
 
 }  // namespace onyx

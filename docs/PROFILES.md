@@ -15,6 +15,10 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 
+## VAE numerical paths
+
+`--vae-precision fp32` uses the default decoder. The experimental `--vae-precision bf16-ffn` casts the operands of the FFN input matmul to BF16 and casts its result to FP32 before bias and gated activation in the same graph. Both modes read the same model package. The launcher checks the VAE native stage's numerical identity, and replay records it in the VAE stage's `numeric_path`. Use the same precision option, tile batch, build and request for a byte-for-byte replay. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)
+
 ## Legacy profile settings
 
 | Profile | Text and DiT weights | VAE weights | VAE tiles | DiT weight cache | Weight prefetch | Q4 linear path |

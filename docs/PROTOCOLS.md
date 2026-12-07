@@ -96,6 +96,8 @@ An audit-only record can retain a prompt hash and artifact references. Full repl
 
 Native H3 image records can include the executable SHA-256 in `build.native_binary_sha256` and native observations in the DiT stage's `dit_execution`. The stage reports the norm and gate modes, Q4 dispatch counts by executed variant, graph instances and reuse, and weight-policy counters. The plan ID is caller-provided. Older native binaries and other backends can omit DiT observations.
 
+The VAE stage reports its observed numerical path in `StageTiming.numeric_path`. The replay command records the requested precision so the same decoder path can be selected on the same build.
+
 ## 11. Schema evolution
 
 Add fields, capabilities, events, artifact kinds, metrics, and implementations with backward-compatible defaults. Existing field numbers, units, defaults, enumeration semantics, numerical behavior, and RNG keep their meaning. Reserve removed field numbers and enum slots. Metadata and event readers may preserve or ignore optional extension fields where safe. Negotiate capabilities explicitly. A semantic break requires a new major version with explicit migration or rejection. Protocol evolution goes through design review separately from performance experiments.

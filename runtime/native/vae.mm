@@ -110,7 +110,7 @@ Tensor pack_tiles(id<MTLDevice> device, const Tensor& latent, const std::vector<
 }
 
 Tensor decode_tiles(GraphSession& session, WeightStore& store, const Tensor& z, const Tensor& tokens,
-                    const Tensor& ones, const Tensor& cosine, const Tensor& sine) {
+                    const Tensor& ones, const Tensor& cosine, const Tensor& sine, bool bf16_ffn_input) {
   const int64_t batch = z.shape[0];
   const bool fused = batch > 1;
   Tensor post = session.reshape(store.tensor("post_quant_conv.weight"), {kLatentChannels, kLatentChannels});
@@ -142,13 +142,18 @@ Tensor decode_tiles(GraphSession& session, WeightStore& store, const Tensor& z, 
     Tensor scale = store.tensor(prefix + ".scale1");
     x = fused ? session.gated_residual(x, attended, scale) : session.add(x, session.multiply(attended, scale));
     h = session.rms_norm(x, store.tensor(prefix + ".norm2.weight"), 1e-5);
-    Tensor hidden = session.linear(store, prefix + ".ff.w1", h);
-    if (fused) {
-      hidden = session.gated_activation(hidden);
+    Tensor hidden;
+    if (bf16_ffn_input) {
+      hidden = session.vae_bf16_ffn_input(store, prefix + ".ff.w1", h);
     } else {
-      Tensor gate = session.slice(hidden, 2, 0, hidden.shape[2] / 2);
-      Tensor up = session.slice(hidden, 2, hidden.shape[2] / 2, hidden.shape[2] / 2);
-      hidden = session.multiply(session.silu(gate), up);
+      hidden = session.linear(store, prefix + ".ff.w1", h);
+      if (fused) {
+        hidden = session.gated_activation(hidden);
+      } else {
+        Tensor gate = session.slice(hidden, 2, 0, hidden.shape[2] / 2);
+        Tensor up = session.slice(hidden, 2, hidden.shape[2] / 2, hidden.shape[2] / 2);
+        hidden = session.multiply(session.silu(gate), up);
+      }
     }
     hidden = session.linear(store, prefix + ".ff.w2", hidden);
     scale = store.tensor(prefix + ".scale2");
@@ -222,7 +227,8 @@ void write_png(const std::string& path, uint32_t width, uint32_t height, const s
 
 }  // namespace
 
-Tensor decode_image(const std::string& model, const std::string& latent_path, const std::string& config_path, const std::string& output, const StageOptions& options) {
+Tensor decode_image(const std::string& model, const std::string& latent_path, const std::string& config_path,
+                    const std::string& output, const StageOptions& options, bool bf16_ffn_input) {
   const auto began = std::chrono::steady_clock::now();
   const size_t batch_limit = decode_batch();
   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
@@ -272,7 +278,7 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
       const size_t count = std::min(batch, tile_count - first);
       const Tensor packed = pack_tiles(device, latent, ys, xs, first, count);
       const Tensor decoded = decode_tiles(session, store, packed, session.slice(tokens, 0, 0, count),
-                                          ones, cosine, sine);
+                                          ones, cosine, sine, bf16_ffn_input);
       const auto* values = static_cast<const float*>(decoded.data());
       for (size_t index = 0; index < count; ++index) {
         const size_t row = (first + index) / xs.size();
@@ -295,8 +301,9 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
   write_png(output, width, height, rgb);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   std::printf("{\"stage\":\"vae\",\"profile\":\"%s\",\"weights\":\"%s\",\"seconds\":%.6f,\"output\":\"%s\","
-              "\"tiles\":%zu,\"decode_batch\":%zu}\n",
-              options.profile.c_str(), options.weights.c_str(), seconds, output.c_str(), tile_count, batch);
+              "\"tiles\":%zu,\"decode_batch\":%zu,\"numeric_path\":\"%s\"}\n",
+              options.profile.c_str(), options.weights.c_str(), seconds, output.c_str(), tile_count, batch,
+              bf16_ffn_input ? "vae.ffn-input.bf16-matmul-gate.v2" : "vae.fp32.v1");
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
                 session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());
