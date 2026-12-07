@@ -205,7 +205,13 @@ def test_dit_prefetch_yields_to_the_weight_cache_unless_requested():
     assert resolve_dit_prefetch(True, None, True, 10240 * 2**20)
 
 
-def test_native_dit_prefetch_override_and_failed_cache_cleanup(tmp_path, monkeypatch, capsys, caplog):
+@pytest.mark.parametrize(("requested", "reported"), [
+    ("fp32", None),
+    ("bf16-ffn", "vae.ffn-input.bf16-matmul.v1"),
+    ("bf16-ffn", None),
+])
+def test_native_dit_prefetch_override_and_failed_cache_cleanup(
+        tmp_path, monkeypatch, capsys, caplog, requested, reported):
     binary = tmp_path / "onyx-native"
     binary.touch()
     output = tmp_path / "image.png"
@@ -223,12 +229,20 @@ def test_native_dit_prefetch_override_and_failed_cache_cleanup(tmp_path, monkeyp
         stage = command[1]
         details = {"stage": stage, "profile": "max-quality"}
         if stage == "text":
+            assert "--vae-precision" not in command
             assert "--prefetch-weights" in command
             details["prefetch_weights"] = True
         elif stage == "dit":
+            assert "--vae-precision" not in command
             assert "--no-prefetch-weights" in command
             details.update(prefetch_weights=False, weight_cache={"budget": 0}, modulation_cache="miss")
         else:
+            if requested == "bf16-ffn":
+                assert command[command.index("--vae-precision") + 1] == requested
+            else:
+                assert "--vae-precision" not in command
+            if reported is not None:
+                details["numeric_path"] = reported
             Path(command[command.index("--output") + 1]).write_bytes(b"image")
         return SimpleNamespace(returncode=0, stdout=json.dumps(details), stderr="")
 
@@ -241,11 +255,18 @@ def test_native_dit_prefetch_override_and_failed_cache_cleanup(tmp_path, monkeyp
     monkeypatch.setattr(native.subprocess, "run", run_stage)
     monkeypatch.setattr(native, "DEFAULT_MODULATION_CACHE", cache)
     monkeypatch.setattr(native, "prune_modulation_cache", fail_cleanup)
-    native_main(["--models", str(tmp_path), "--prompt", "test", "--output", str(output),
-                 "--native-bin", str(binary), "--no-dit-prefetch"])
+    command = ["--models", str(tmp_path), "--prompt", "test", "--output", str(output),
+               "--native-bin", str(binary), "--no-dit-prefetch", "--vae-precision", requested]
+    if requested == "bf16-ffn" and reported is None:
+        with pytest.raises(RuntimeError, match="Native VAE reported"):
+            native_main(command)
+        assert not output.exists()
+        return
+    native_main(command)
 
     record = json.loads(capsys.readouterr().out)
     assert record["modulation_cache"]["status"] == "miss"
+    assert record["vae_numeric_path"] == (reported or "vae.fp32.v1")
     assert "dit_measurements" not in record
     assert output.read_bytes() == b"image"
     assert "Could not prune modulation cache" in caplog.text

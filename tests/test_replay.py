@@ -84,6 +84,8 @@ def test_replay_preserves_observed_native_dit_path(tmp_path):
             "stage_seconds": {"text": 2.0, "dit": 13.5, "vae": 1.0},
             "dit_execution": execution,
         }
+        if mode == "indexed":
+            report["vae_numeric_path"] = "vae.ffn-input.bf16-matmul.v1"
         run = run_replay(tmp_path, generator=GENERATOR + f"print({json.dumps(report)!r})")
         return trace_pb2.RunRecord.FromString(Path(run["run_record"]).read_bytes())
 
@@ -104,7 +106,9 @@ def test_replay_preserves_observed_native_dit_path(tmp_path):
     assert execution.graph_cache_hits == 2800
     assert not indexed.stages[0].HasField("dit_execution")
     assert indexed.build.native_binary_sha256 == bytes.fromhex("ab" * 32)
-    assert list(indexed.build.kernel_variant_ids) == ["q4.mpsgraph.f32", "q4.nax"]
+    assert not gathered.stages[2].HasField("numeric_path")
+    assert indexed.stages[2].numeric_path == "vae.ffn-input.bf16-matmul.v1"
+    assert list(indexed.build.kernel_variant_ids) == ["q4.mpsgraph.f32", "q4.nax", indexed.stages[2].numeric_path]
 
 
 def test_process_monitor_samples_live_process():

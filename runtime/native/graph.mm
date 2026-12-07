@@ -501,22 +501,29 @@ Tensor GraphSession::linear_q4_simd(WeightStore& store, const std::string& weigh
   return y;
 }
 
-Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x) {
+Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x, bool bf16_raw_matmul) {
   const std::string weight_name = prefix + ".weight";
   const std::string_view mode = q4_linear_mode();
   Tensor weight = store.tensor(weight_name);
   const bool quantized = weight.dtype == MPSDataTypeUInt4;
+  if (bf16_raw_matmul && (quantized || x.dtype != MPSDataTypeFloat32)) {
+    throw std::runtime_error("BF16 FFN matmul requires unquantized weights and FP32 activations");
+  }
   const bool has_bias = store.has(prefix + ".bias");
   auto output_shape = x.shape;
   output_shape.back() = weight.shape[0];
   if (!quantized) {
     std::vector<Tensor> inputs = {x, weight};
     if (has_bias) inputs.push_back(store.tensor(prefix + ".bias"));
-    return run("linear:raw:" + std::to_string(has_bias), inputs, output_shape, x.dtype,
+    const std::string key = bf16_raw_matmul ? "linear:raw-bf16:" : "linear:raw:";
+    return run(key + std::to_string(has_bias), inputs, output_shape, x.dtype,
                ^MPSGraphTensor*(MPSGraph* graph, NSArray<MPSGraphTensor*>* input) {
-      MPSGraphTensor* w = cast_to(graph, input[1], input[0].dataType);
+      const MPSDataType dot_type = bf16_raw_matmul ? MPSDataTypeBFloat16 : input[0].dataType;
+      MPSGraphTensor* activation = cast_to(graph, input[0], dot_type);
+      MPSGraphTensor* w = cast_to(graph, input[1], dot_type);
       w = [graph transposeTensor:w permutation:@[@1, @0] name:nil];
-      MPSGraphTensor* y = [graph matrixMultiplicationWithPrimaryTensor:input[0] secondaryTensor:w name:nil];
+      MPSGraphTensor* y = [graph matrixMultiplicationWithPrimaryTensor:activation secondaryTensor:w name:nil];
+      y = cast_to(graph, y, input[0].dataType);
       if (has_bias) {
         MPSGraphTensor* bias = cast_to(graph, input[2], input[0].dataType);
         y = [graph additionWithPrimaryTensor:y secondaryTensor:bias name:nil];

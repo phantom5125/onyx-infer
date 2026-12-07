@@ -227,6 +227,11 @@ def execute_case(case: Path, output_root: Path, command, args):
             timing.stage.stage_id = name
             timing.stage.stage_index = stage_index
             timing.wall_time_ns = round(float(seconds) * 1e9)
+            if name == "vae" and image_native and details.get("vae_numeric_path"):
+                numeric_path = details["vae_numeric_path"]
+                timing.numeric_path = numeric_path
+                if numeric_path not in record.build.kernel_variant_ids:
+                    record.build.kernel_variant_ids.append(numeric_path)
             if name == "dit" and image_native and details.get("dit_execution") is not None:
                 json_format.ParseDict(details["dit_execution"], timing.dit_execution, ignore_unknown_fields=True)
                 for variant in sorted(timing.dit_execution.q4_dispatches):

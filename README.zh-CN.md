@@ -11,7 +11,7 @@
 
 # onyx-infer
 
-[源码版本 0.5.1](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+[源码版本 0.5.2](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
 在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。
 

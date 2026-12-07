@@ -7,7 +7,6 @@ import os
 import subprocess
 import sys
 import time
-from collections import defaultdict
 from pathlib import Path
 
 import psutil
@@ -15,9 +14,12 @@ import psutil
 from ab_compare import case_request, macos_device, native_stage_pids, wait_for_idle
 from onyx import __version__
 from onyx.artifacts import sha256_file
+from onyx.native import VAE_NUMERIC_PATHS, stage_details
 from onyx.replay import ProcessMonitor
 
+ROOT = Path(__file__).resolve().parents[1]
 PRIORITIES = ("performance", "low-memory")
+VAE_ARMS = ("fp32", "bf16-ffn")
 
 
 class RUsage(ctypes.Structure):
@@ -54,7 +56,7 @@ class FootprintMonitor(ProcessMonitor):
             self.foreign.update(native_stage_pids(exclude=(self.process.pid,), root=self.process.pid))
 
 
-def measure(request, priority, args, png):
+def measure(request, priority, args, png, vae_precision="fp32"):
     command = [
         sys.executable, "-m", "onyx.native", "--priority", priority,
         "--models", str(args.models), "--native-bin", str(args.native_bin), "--output", str(png),
@@ -62,6 +64,8 @@ def measure(request, priority, args, png):
         "--prompt", request["prompt"], "--seed", str(request["seed"]), "--measure-dit",
         "--modulation-cache", str(args.output.with_suffix(".cache")),
     ]
+    if vae_precision != "fp32":
+        command.extend(["--vae-precision", vae_precision])
     environment = {key: value for key, value in os.environ.items() if not key.startswith("ONYX_")}
     wait_for_idle(60)
     if native_stage_pids():
@@ -76,6 +80,7 @@ def measure(request, priority, args, png):
             raise RuntimeError(stderr)
     result = json.loads(stdout)
     dit = result["dit_measurements"]
+    vae = stage_details("vae", result["stage_logs"]["vae"]["stdout"])
     if not monitor.samples or monitor.peak_footprint <= 0:
         raise RuntimeError("No physical footprints were captured")
     return {
@@ -88,7 +93,67 @@ def measure(request, priority, args, png):
         "latent_sha256": dit["latent_sha256"],
         "stage_seconds": result["stage_seconds"],
         "dit": result["dit_execution"],
+        "vae_numeric_path": vae.get("numeric_path"),
+        "vae_decode_batch": vae.get("decode_batch"),
     }
+
+
+def sample(request, size, priority, args, data, vae_precision="fp32"):
+    png = args.output.with_suffix(f".{size}.{priority}.{vae_precision}.png")
+    for _ in range(3):
+        result = measure(request, priority, args, png, vae_precision)
+        if not result["overlapping_native_pids"]:
+            break
+        data["excluded"].append({"size": size, "priority": priority, **result})
+        print(f"Retrying sample overlapped by native processes {result['overlapping_native_pids']}", flush=True)
+    else:
+        raise RuntimeError("Could not record an uncontended sample after three attempts")
+    if not result["peak_dit_physical_bytes"] or result["dit"]["modulation_cache_status"] != "hit":
+        raise RuntimeError("Expected DiT memory evidence and a warm modulation cache")
+    if result["vae_numeric_path"] != VAE_NUMERIC_PATHS[vae_precision] or result["vae_decode_batch"] != 25:
+        raise RuntimeError("VAE arithmetic or tile batch does not match the requested release measurement")
+    print(json.dumps(result, ensure_ascii=False), flush=True)
+    return result
+
+
+def record_size(size, count, args, data):
+    case = Path(f"benchmarks/requests/teapot-{size}.json")
+    request = case_request(ROOT / case)
+    record = data["requests"].setdefault(str(size), {
+        "case": str(case), "samples": {priority: [] for priority in PRIORITIES},
+    })
+    samples = record["samples"]
+    if not samples["performance"]:
+        warm = [(priority, "fp32") for priority in PRIORITIES] if size == 1024 else []
+        if args.compare_vae:
+            if size == 4096:
+                warm.append(("performance", "fp32"))
+            warm.append(("performance", "bf16-ffn"))
+        for priority, precision in warm:
+            print(f"Warming {size}² {priority} {precision}", flush=True)
+            measure(request, priority, args, args.output.with_suffix(".warm.png"), precision)
+    for repeat in range(len(samples["performance"]), count):
+        order = PRIORITIES if repeat % 2 == 0 else PRIORITIES[::-1]
+        for priority in order:
+            print(f"{size}² {priority} {repeat + 1}/{count}", flush=True)
+            if priority == "performance" and args.compare_vae:
+                first, second = VAE_ARMS if repeat % 2 == 0 else VAE_ARMS[::-1]
+                block = [
+                    sample(request, size, priority, args, data, precision)
+                    for precision in (first, second, second, first)
+                ]
+                record.setdefault("vae_abba", []).append(block)
+                # Use one preselected FP32 sample per block for the comparison between priorities.
+                result = next(run for run in block if run["vae_numeric_path"] == VAE_NUMERIC_PATHS["fp32"])
+            else:
+                result = sample(request, size, priority, args, data)
+            samples[priority].append(result)
+        partial = args.output.with_suffix(".part")
+        partial.write_text(json.dumps(data, indent=2) + "\n")
+        partial.replace(args.output)
+    for field in ("png_sha256", "latent_sha256"):
+        if len({result[field] for arm in samples.values() for result in arm}) != 1:
+            raise RuntimeError(f"{size}² {field} differs across FP32 priorities")
 
 
 def main():
@@ -99,69 +164,66 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--runs-1k", type=int, default=3)
     parser.add_argument("--runs-4k", type=int, default=1)
+    parser.add_argument("--candidate", action="store_true", help="Measure a clean release candidate before its tag exists")
+    parser.add_argument("--compare-vae", action="store_true", help="Use rotated FP32/BF16 FFN blocks at performance priority")
+    parser.add_argument("--resume", action="store_true", help="Resume after the last completed block of this exact campaign")
     args = parser.parse_args()
     if sys.platform != "darwin" or min(args.runs_1k, args.runs_4k) < 1:
         parser.error("Run on macOS with at least one sample per priority at each resolution")
     for name in ("models", "native_bin", "target", "output"):
         setattr(args, name, getattr(args, name).resolve())
-    if args.output.exists():
+    if args.compare_vae and min(args.runs_1k, args.runs_4k) < 3:
+        parser.error("VAE comparison requires at least three blocks at each resolution")
+    if args.output.exists() and not args.resume:
         parser.error("Output already exists. Choose a new result file to preserve the existing evidence.")
     if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
         parser.error("Run from a clean checkout of the release")
     release = f"v{__version__}"
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    tag = subprocess.run(["git", "rev-parse", "--verify", f"refs/tags/{release}^{{commit}}"],
-                         capture_output=True, text=True)
-    if tag.returncode or tag.stdout.strip() != commit:
-        parser.error(f"Check out release tag {release} before benchmarking")
+    if not args.candidate:
+        tag = subprocess.run(["git", "rev-parse", "--verify", f"refs/tags/{release}^{{commit}}"],
+                             capture_output=True, text=True)
+        if tag.returncode or tag.stdout.strip() != commit:
+            parser.error(f"Check out release tag {release} or use --candidate before benchmarking")
+    if subprocess.check_output([args.native_bin, "--version"], text=True).strip() != f"onyx-native {__version__}":
+        parser.error(f"Rebuild the native executable for {release}")
     device = macos_device()
     target = json.loads(args.target.read_text())
     for key in ("chip", "physical_memory_bytes", "model_identifier"):
         if device[key] != target[key]:
             parser.error(f"{key} does not match the requested target")
-    data = {
+    identity = {
         "release": release,
         "commit": commit,
+        "source_sha256": subprocess.check_output(
+            [sys.executable, ROOT / "tools/build_release_benchmarks.py", "--source-digest"], text=True,
+        ).strip(),
         "device": device,
         "model": "MiniMax-H3-Image W4",
         "model_manifest_digest": json.loads((args.models / "package-report.json").read_text())["semantic_digest"],
         "native_sha256": sha256_file(args.native_bin),
         "metallib_sha256": sha256_file(args.native_bin.with_name("onyx_q4.metallib")),
-        "method": "One warm-up at 1024² per priority, then rotate the priority order. Measure launcher process wall time and sample the sum of macOS physical footprints of the launcher and descendants every 20 ms. Report medians of per-run measurements.",
-        "requests": {},
-        "excluded": [],
+        "sampling_plan": {"1024": args.runs_1k, "4096": args.runs_4k, "compare_vae": args.compare_vae},
     }
+    data = dict(identity, requests={}, excluded=[])
+    data["method"] = (
+        "Warm both priorities at 1024² and rotate priority order. "
+        "Measure launcher process wall time and sample the sum of macOS physical footprints of the launcher "
+        "and descendants every 20 ms. Report medians."
+    )
+    if args.compare_vae:
+        data["method"] += (
+            " Warm FP32 and BF16 FFN at performance priority for each size, then rotate ABBA/BAAB blocks. "
+            "The first FP32 sample of each block enters the release-priority comparison."
+        )
+    if args.output.exists():
+        saved = json.loads(args.output.read_text())
+        if any(saved.get(key) != value for key, value in identity.items()):
+            parser.error("Saved results do not match the source, build, model, hardware or sampling plan")
+        data = saved
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    png = args.output.with_suffix(".png")
     for size, count in ((1024, args.runs_1k), (4096, args.runs_4k)):
-        case = Path(f"benchmarks/requests/teapot-{size}.json")
-        request = case_request(case)
-        if size == 1024:
-            for priority in PRIORITIES:
-                print(f"Warming {priority}", flush=True)
-                measure(request, priority, args, png)
-        samples = defaultdict(list)
-        for repeat in range(count):
-            order = PRIORITIES if repeat % 2 == 0 else PRIORITIES[::-1]
-            for priority in order:
-                print(f"{size}² {priority} {repeat + 1}/{count}", flush=True)
-                for _ in range(3):
-                    sample = measure(request, priority, args, png)
-                    if not sample["overlapping_native_pids"]:
-                        break
-                    data["excluded"].append({"size": size, "priority": priority, **sample})
-                    print(f"Retrying sample overlapped by native processes {sample['overlapping_native_pids']}", flush=True)
-                else:
-                    raise RuntimeError("Could not record an uncontended sample after three attempts")
-                if not sample["peak_dit_physical_bytes"] or sample["dit"]["modulation_cache_status"] != "hit":
-                    raise RuntimeError("Expected DiT memory evidence and a warm modulation cache")
-                print(json.dumps(sample, ensure_ascii=False), flush=True)
-                samples[priority].append(sample)
-        for field in ("png_sha256", "latent_sha256"):
-            if len({sample[field] for arm in samples.values() for sample in arm}) != 1:
-                raise RuntimeError(f"{size}² {field} differs across priorities")
-        data["requests"][str(size)] = {"case": str(case), "samples": samples}
-        args.output.write_text(json.dumps(data, indent=2) + "\n")
+        record_size(size, count, args, data)
 
 
 if __name__ == "__main__":

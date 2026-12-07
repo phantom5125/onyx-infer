@@ -80,7 +80,14 @@ int main(int argc, char** argv) {
         return 0;
       }
       if (stage == "vae") {
-        onyx::decode_image(argument(argc, argv, "--model"), argument(argc, argv, "--latent"), argument(argc, argv, "--config"), argument(argc, argv, "--output"), options);
+        const std::string precision = flag(argc, argv, "--vae-precision")
+            ? argument(argc, argv, "--vae-precision") : "fp32";
+        if (precision != "fp32" && precision != "bf16-ffn") {
+          throw std::runtime_error("Invalid --vae-precision. Use fp32 or bf16-ffn.");
+        }
+        onyx::decode_image(argument(argc, argv, "--model"), argument(argc, argv, "--latent"),
+                           argument(argc, argv, "--config"), argument(argc, argv, "--output"), options,
+                           precision == "bf16-ffn");
         return 0;
       }
       throw std::runtime_error("Unknown native stage: " + stage);

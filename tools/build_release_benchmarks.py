@@ -1,7 +1,10 @@
 """Render the current release benchmark into both READMEs and the homepage."""
 
 import argparse
+import hashlib
 import json
+import runpy
+import subprocess
 from pathlib import Path
 from statistics import median
 
@@ -12,6 +15,19 @@ GITHUB = "https://github.com/phantom5125/onyx-infer"
 START = "<!-- release-benchmark:start -->"
 END = "<!-- release-benchmark:end -->"
 PRIORITIES = ("performance", "low-memory")
+MEASUREMENT_PATHS = (
+    "CMakeLists.txt", "pyproject.toml", "uv.lock", "config", "ops", "runtime", "schema", "src",
+    "benchmarks/requests", "benchmarks/ab_compare.py", "benchmarks/run_release_benchmarks.py",
+)
+
+
+def source_digest():
+    files = subprocess.check_output(["git", "ls-files", "-z", "--", *MEASUREMENT_PATHS], cwd=ROOT)
+    digest = hashlib.sha256()
+    for name in sorted(filter(None, files.split(b"\0"))):
+        digest.update(name + b"\0")
+        digest.update(hashlib.sha256((ROOT / name.decode()).read_bytes()).digest())
+    return digest.hexdigest()
 
 
 def summarize(data):
@@ -109,8 +125,15 @@ def render(path, text, check):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check that the published tables match the evidence.")
+    parser.add_argument("--source-digest", action="store_true", help="Print the measured build and benchmark input hash.")
     args = parser.parse_args()
+    if args.source_digest:
+        print(source_digest())
+        return
     data = json.loads((ROOT / EVIDENCE).read_text())
+    version = runpy.run_path(str(ROOT / "src/onyx/__init__.py"))["__version__"]
+    if data.get("release") != f"v{version}" or data.get("source_sha256") != source_digest():
+        raise SystemExit("Release benchmark evidence does not match this version and measurement source")
     rows = summarize(data)
     checks = [
         render(ROOT / "README.md", markdown(data, rows, chinese=False), args.check),
