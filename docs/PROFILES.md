@@ -15,6 +15,10 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 
+## DiT numerical paths
+
+`--dit-attention dense` uses the default MPSGraph attention. `--dit-attention block-sparse` skips selected image K/V tiles in later denoising steps while preserving the text prefix and a grid of global tiles. It applies to text-only 4096×4096 H3 W4 with `--priority performance` on M5 Max with at least 36 GiB. Other configurations use dense attention, including 1K generation and reference edits. Replay records the observed DiT `numeric_path`. Match the request, attention option and build to reproduce a render. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
+
 ## VAE numerical paths
 
 `--vae-precision fp32` uses the default decoder. The experimental `--vae-precision bf16-ffn` casts the operands of the FFN input matmul to BF16 and casts its result to FP32 before bias and gated activation in the same graph. Both modes read the same model package. The launcher checks the VAE native stage's numerical identity, and replay records it in the VAE stage's `numeric_path`. Use the same precision option, tile batch, build and request for a byte-for-byte replay. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)

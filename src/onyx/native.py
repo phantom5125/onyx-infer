@@ -32,6 +32,7 @@ VAE_NUMERIC_PATHS = {
     "fp32": "vae.fp32.v1",
     "bf16-ffn": "vae.ffn-input.bf16-matmul-gate.v2",
 }
+DIT_ATTENTION_MODES = ("dense", "block-sparse")
 
 
 def resolve_modulation_cache(requested: Path | None, disabled: bool) -> Path | None:
@@ -92,6 +93,8 @@ def main(argv=None):
                         help="Record the DiT latent SHA-256 and lifetime process memory from macOS time -l")
     parser.add_argument("--vae-precision", choices=VAE_NUMERIC_PATHS, default="fp32",
                         help="VAE decoder arithmetic: fp32 (default) or experimental bf16-ffn")
+    parser.add_argument("--dit-attention", choices=DIT_ATTENTION_MODES, default="dense",
+                        help="DiT attention: dense (default) or experimental 4K block-sparse")
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument("--priority", choices=EXECUTION_PRIORITIES,
                         help="Execution objective. H3 single-image generation supports performance and low-memory.")
@@ -164,6 +167,7 @@ def main(argv=None):
     dit_measurements = {}
     modulation_cache_status = None
     dit_execution = None
+    dit_numeric_path = None
     vae_numeric_path = VAE_NUMERIC_PATHS[args.vae_precision]
     pruned = []
     with tempfile.TemporaryDirectory(prefix="onyx-native-") as temporary:
@@ -210,6 +214,8 @@ def main(argv=None):
             declared_cache = dit_weight_cache_bytes if name == "dit" else 0
             if name == "dit":
                 command.extend(["--cache-bytes", str(declared_cache)])
+                if args.dit_attention != "dense":
+                    command.extend(["--dit-attention", args.dit_attention])
                 if modulation_cache is not None:
                     command.extend(["--modulation-cache", str(modulation_cache.resolve())])
             if name in prefetch:
@@ -233,6 +239,9 @@ def main(argv=None):
                     raise RuntimeError("The native DiT stage did not consume the requested references. Rebuild onyx-native.")
                 modulation_cache_status = details.get("modulation_cache")
                 dit_execution = details.get("execution")
+                dit_numeric_path = (dit_execution or {}).get("attention_numeric_path")
+                if args.dit_attention != "dense" and not dit_numeric_path:
+                    raise RuntimeError("The native DiT stage did not report its attention path. Rebuild onyx-native.")
                 if args.measure_dit:
                     dit_measurements = dit_memory_measurements(result.stderr)
             if name == "vae":
@@ -255,6 +264,7 @@ def main(argv=None):
         "backend": "onyx-native-cpp-metal",
         "native_binary_sha256": native_binary_sha256,
         "dit_execution": dit_execution,
+        **({"dit_numeric_path": dit_numeric_path} if dit_numeric_path else {}),
         "vae_numeric_path": vae_numeric_path,
         "profile": base_profile,
         **({"priority": args.priority} if args.priority else {}),

@@ -95,7 +95,7 @@ def load_snapshot():
 def native_stage_pids(exclude=(), root=None):
     """List native stage and benchmark processes whose GPU work would contend with a sample."""
     found = []
-    benchmark_executables = {"onyx-dit-block-profile", "onyx-metal-bench", "onyx-q4-path-compare"}
+    benchmark_executables = {"onyx-dit-attention-probe", "onyx-dit-block-profile", "onyx-metal-bench", "onyx-q4-path-compare"}
     for process in psutil.process_iter():
         if process.pid in exclude:
             continue

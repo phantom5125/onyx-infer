@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Native H3 generation accepts `--dit-attention block-sparse` for text-only 4096×4096 with `--priority performance` on M5 Max. The mode groups attention heads, fuses Q/K preparation and skips selected K/V tiles in later sampling steps. Native replay records the effective attention path. [Usage](docs/QUICKSTART.md#try-block-sparse-attention-at-4k) · [4K comparison](docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
+
 ## 0.5.2
 
 - H3 image generation accepts `--vae-precision bf16-ffn`, an experimental VAE path that combines the BF16 FFN input projection and FP32 gated activation. Native replay records the VAE numerical path. [Usage](docs/QUICKSTART.md#try-mixed-precision-vae-decoding) · [4K comparison](docs/OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)

@@ -54,7 +54,7 @@ set(MLX_METAL_HEADERS "${METAL_DIR}/mlx_root")
 file(GLOB_RECURSE Q4_STEEL_HEADERS CONFIGURE_DEPENDS "${MLX_METAL_HEADERS}/*.h")
 # q4_gemm_nax instantiates MLX's neural-accelerator QMM kernel, which includes the Metal
 # Performance Primitives headers from the SDK.
-foreach(kernel IN ITEMS q4_gemm q4_gemm_simd q4_gemm_steel q4_gemm_nax adaln)
+foreach(kernel IN ITEMS q4_gemm q4_gemm_simd q4_gemm_steel q4_gemm_nax adaln h3_attention_nax)
   set(source "${METAL_DIR}/${kernel}.metal")
   set(air "${CMAKE_CURRENT_BINARY_DIR}/${kernel}.air")
   add_custom_command(
@@ -91,9 +91,10 @@ add_library(onyx_weight_store STATIC runtime/native/weight_store.mm)
 target_include_directories(onyx_weight_store PUBLIC runtime/native)
 target_link_libraries(onyx_weight_store PUBLIC "${FOUNDATION_FRAMEWORK}" "${METAL_FRAMEWORK}")
 
-add_library(onyx_graph STATIC runtime/native/graph.mm runtime/native/q4_nax.mm runtime/native/adaln.mm)
+add_library(onyx_graph STATIC runtime/native/graph.mm runtime/native/q4_nax.mm runtime/native/adaln.mm runtime/native/dit_attention.mm)
 add_dependencies(onyx_graph onyx_metal_library)
 target_include_directories(onyx_graph SYSTEM PRIVATE "${MPSCORE_INCLUDE_DIR}")
+target_include_directories(onyx_graph PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(onyx_graph PRIVATE ONYX_Q4_METALLIB="${Q4_LIBRARY}")
 target_link_libraries(onyx_graph PUBLIC onyx_weight_store "${MPSGRAPH_FRAMEWORK}" "${MPS_FRAMEWORK}")
 if(ONYX_MLX_AVAILABLE)
@@ -116,7 +117,7 @@ target_link_libraries(onyx-mpsgraph-q4-probe PRIVATE "${FOUNDATION_FRAMEWORK}" "
 add_executable(onyx-steel-real-data-probe tools/steel_real_data_probe.mm)
 target_link_libraries(onyx-steel-real-data-probe PRIVATE "${FOUNDATION_FRAMEWORK}" "${METAL_FRAMEWORK}" "${MPSGRAPH_FRAMEWORK}")
 
-foreach(probe IN ITEMS mpsgraph_probe q4_linear_probe q4_path_compare dit_block_profile dit_modulation_probe dit_gate_probe linear_steel_probe)
+foreach(probe IN ITEMS mpsgraph_probe q4_linear_probe q4_path_compare dit_block_profile dit_attention_probe dit_modulation_probe dit_gate_probe linear_steel_probe)
   string(REPLACE "_" "-" target "onyx-${probe}")
   add_executable(${target} "tools/${probe}.mm")
   target_link_libraries(${target} PRIVATE onyx_graph)

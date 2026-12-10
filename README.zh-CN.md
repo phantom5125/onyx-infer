@@ -11,7 +11,7 @@
 
 # onyx-infer
 
-[源码版本 0.5.2](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+[源码版本 0.5.3](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
 在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。
 
@@ -23,16 +23,16 @@ PyTorch 和 Diffusers 用于离线导入和参考验证。原生推理由 MPSGra
 
 <!-- release-benchmark:start -->
 
-[v0.5.2](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.2) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
+[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
 
 | 分辨率 | 最快端到端 | 最低峰值物理内存 | 每档运行次数 |
 | --- | ---: | ---: | ---: |
-| 1024×1024 | **11.0 秒** (`performance`) | **4.78 GiB** (`performance`) | 3 |
-| 4096×4096 | **171.7 秒** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+| 1024×1024 | **11.0 秒** (`performance`) | **4.82 GiB** (`performance`) | 3 |
+| 4096×4096 | **168.2 秒** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
 
-两种 `--priority` 均使用 FP32 VAE，表中比较测量中位数。内存为生成进程树的物理内存采样峰值。[原始数据](benchmarks/results/current-release.json) · [复现方法](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+两种 `--priority` 均使用稠密 DiT attention 和 FP32 VAE，表中比较测量中位数。内存为生成进程树的物理内存采样峰值。[原始数据](benchmarks/results/current-release.json) · [复现方法](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
-在同一构建上，4096×4096 的实验选项 `--vae-precision bf16-ffn` 将 VAE 中位耗时从 **20.42 秒降到 15.00 秒**，整图从 **171.6 秒降到 166.2 秒**。使用 `performance`，每种精度 6 次交替测量。[验证与复现](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+在同一构建上，4096×4096 的实验选项 `--dit-attention block-sparse` 将 DiT 中位耗时从 **149.3 秒降到 138.3 秒**，整图从 **168.2 秒降到 157.2 秒**。使用 `performance` 和 FP32 VAE，每种 attention 路径 6 次交替测量。[画质验证与复现](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
 <!-- release-benchmark:end -->
 

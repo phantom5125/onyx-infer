@@ -32,6 +32,8 @@ struct StageOptions {
   uint64_t cache_bytes = 0;  // DiT LRU budget in bytes. Zero selects streaming.
   std::string modulation_cache_dir;
   bool prefetch_weights = false;
+  std::string dit_attention_capture_dir;
+  bool dit_block_sparse = false;
 };
 
 StageOptions parse_stage_options(int argc, char** argv);
@@ -132,6 +134,16 @@ float bf16_to_float(uint16_t value);
 uint16_t float_to_fp16_bits(float value);
 float fp16_bits_to_float(uint16_t bits);
 
+struct DiTAttentionMask {
+  id<MTLBuffer> boolean_rows = nil;
+  id<MTLBuffer> block_offsets = nil;
+  id<MTLBuffer> block_indices = nil;
+  double density = 1.0;
+};
+
+DiTAttentionMask spatial_dit_attention_mask(id<MTLDevice> device, int prefix,
+                                             int height, int width, int radius);
+
 class GraphSession {
  public:
   explicit GraphSession(id<MTLDevice> device);
@@ -152,6 +164,18 @@ class GraphSession {
   Tensor rope(const Tensor& x, const Tensor& cosine, const Tensor& sine);
   Tensor attention(const Tensor& q, const Tensor& k, const Tensor& v, bool causal, double scale);
   Tensor fused_qkv_attention(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight, const Tensor* cosine, const Tensor* sine);
+  std::vector<Tensor> prepare_dit_qkv(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight,
+                                      const Tensor* cosine, const Tensor* sine);
+  // In a graph batch the result borrows scratch until the next preparation.
+  std::vector<Tensor> metal_prepare_dit_qkv(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight,
+                                            const Tensor& cosine, const Tensor& sine,
+                                            uint32_t head_start = 0, uint32_t head_count = 56);
+  Tensor tiled_dit_attention(const std::vector<Tensor>& qkv, const DiTAttentionMask& mask,
+                             double* gpu_ms = nullptr);
+  // Encode consumers on this session before the next grouped attention overwrites the output scratch.
+  Tensor grouped_dit_attention(const Tensor& qkv, const Tensor& q_weight, const Tensor& k_weight,
+                               const Tensor& cosine, const Tensor& sine, const DiTAttentionMask& mask,
+                               double* gpu_ms = nullptr);
   Tensor tile_attention(const Tensor& qkv, const Tensor& cosine, const Tensor& sine);
   Tensor reshape(const Tensor& x, const std::vector<int64_t>& shape);
   Tensor transpose(const Tensor& x, const std::vector<uint32_t>& permutation);
@@ -187,6 +211,14 @@ class GraphSession {
   uint64_t graph_cache_hits_ = 0;
   std::map<std::string_view, uint64_t> q4_dispatches_;
   std::map<std::string, Tensor> zero_cache_;
+  std::map<uint32_t, id<MTLComputePipelineState>> dit_attention_pipelines_;
+  id<MTLLibrary> dit_attention_library_ = nil;
+  id<MTLComputePipelineState> dit_prepare_pipeline_ = nil;
+  id<MTLBuffer> dit_prepared_qkv_ = nil;
+  id<MTLBuffer> dit_attention_output_ = nil;
+  id<MTLLibrary> load_dit_attention_library();
+  void encode_dit_attention(id<MTLCommandBuffer> command, const std::vector<Tensor>& qkv,
+                            const DiTAttentionMask& mask, const Tensor& output, uint32_t head_start);
   id<MTLComputePipelineState> adaln_gate_pipeline_ = nil;
   bool profile_enabled_ = false;
   std::map<std::string, std::pair<uint64_t, uint64_t>> profile_;
