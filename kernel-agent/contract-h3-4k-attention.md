@@ -32,3 +32,9 @@ Processing seven heads per dispatch reuses a single QKV allocation and output bu
 The strongest footprint screen used grouped attention for all six steps. The first two keep every K/V block, followed by spatial radii of 48, 36, 24 and 12 patches. The teapot screen took 140.04 s with 11.32 GiB peak process-tree physical footprint and luminance SSIM 0.96227. The Moka pot blueprint holdout reached 0.71457. Its main title remained legible, with changes to the internal cross-section and dimension labels. Retain the dense graph for the first four steps and validate wider final-step masks on the paired holdouts. [Raw operator and screening results](../benchmarks/results/m5-max-36gb-h3-4k-attention-campaign-v1.json)
 
 Pass `metal` after the keep percentage to compare the Metal preparation and grouped dispatch. The probe prints GPU time for the combined grouped command, region wall time, and per-arm rotated blocks. Separately timed mask creation describes the fixed probe input. The release runner reports the runtime spatial plan creation time in the DiT execution metadata.
+
+## Release decision, December 7–10, 2026
+
+The blueprint and detail holdouts passed with spatial radii of 48 and 32 in the final two evaluations. Moving early evaluations to the grouped Metal kernel with every K/V tile visible lowered blueprint SSIM to 0.73110. The release uses the original dense graph in the early evaluations.
+
+The selected 0.5.3 build passed the five fixed-mask operator checks. Across three complete 4K blocks, wall and DiT medians improved in every block. Timing drift stayed below 5% and the accepted blocks had no positive system swap deltas. The 1K fallback and all dense release-priority samples repeated the v0.5.2 PNG and latent hashes. The lowest luminance SSIM among the three 4K cases was 0.98668. [Release measurements and quality checks](../benchmarks/results/current-release.json)
