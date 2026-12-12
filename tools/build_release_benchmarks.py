@@ -2,9 +2,11 @@
 
 import argparse
 import hashlib
+import io
 import json
 import runpy
 import subprocess
+import tarfile
 from pathlib import Path
 from statistics import median
 
@@ -25,13 +27,42 @@ MEASUREMENT_PATHS = (
 )
 
 
+def digest_files(files):
+    digest = hashlib.sha256()
+    for name, content in sorted(files):
+        digest.update(name + b"\0")
+        digest.update(hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
+
 def source_digest():
     files = subprocess.check_output(["git", "ls-files", "-z", "--", *MEASUREMENT_PATHS], cwd=ROOT)
-    digest = hashlib.sha256()
-    for name in sorted(filter(None, files.split(b"\0"))):
-        digest.update(name + b"\0")
-        digest.update(hashlib.sha256((ROOT / name.decode()).read_bytes()).digest())
-    return digest.hexdigest()
+    return digest_files((name, (ROOT / name.decode()).read_bytes()) for name in files.split(b"\0") if name)
+
+
+def check_source(data, version, published):
+    release = f"v{version}"
+    if data.get("release") != release:
+        raise ValueError("Release benchmark version differs from the package")
+    ref = f"refs/tags/{release}"
+    tagged = published and subprocess.run(
+        ["git", "show-ref", "--verify", "--quiet", ref], cwd=ROOT,
+    ).returncode == 0
+    if tagged:
+        # A development checkout may have moved on. Verify both the immutable
+        # record and its input bytes at the release tag, never just its label.
+        original = subprocess.check_output(["git", "show", f"{ref}:{EVIDENCE}"], cwd=ROOT)
+        if original != (ROOT / EVIDENCE).read_bytes():
+            raise ValueError(f"Published evidence differs from {release}")
+        tree = subprocess.check_output(["git", "archive", ref, "--", *MEASUREMENT_PATHS], cwd=ROOT)
+        with tarfile.open(fileobj=io.BytesIO(tree), mode="r:") as archive:
+            expected = digest_files(
+                (entry.name.encode(), archive.extractfile(entry).read()) for entry in archive if entry.isfile()
+            )
+    else:
+        expected = source_digest()
+    if data.get("source_sha256") != expected:
+        raise ValueError("Release benchmark evidence does not match the measurement source")
 
 
 def summarize(data):
@@ -333,15 +364,18 @@ def render(path, text, check):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check that the published tables match the evidence.")
+    parser.add_argument("--published", action="store_true",
+                        help="With --check, verify a published release against its tag when available.")
     parser.add_argument("--source-digest", action="store_true", help="Print the measured build and benchmark input hash.")
     args = parser.parse_args()
+    if args.published and not args.check:
+        parser.error("--published requires --check")
     if args.source_digest:
         print(source_digest())
         return
     data = json.loads((ROOT / EVIDENCE).read_text())
     version = runpy.run_path(str(ROOT / "src/onyx/__init__.py"))["__version__"]
-    if data.get("release") != f"v{version}" or data.get("source_sha256") != source_digest():
-        raise SystemExit("Release benchmark evidence does not match this version and measurement source")
+    check_source(data, version, args.published)
     rows = summarize(data)
     vae = summarize_vae(data)
     attention = summarize_attention(data)
