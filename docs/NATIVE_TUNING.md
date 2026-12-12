@@ -71,3 +71,9 @@ On the final binary, six clean warm 1024² teapot samples per arm measured 16.88
 At 4096², three clean depth-1 samples and four clean depth-2 samples on the final binary measured 172.39 → 167.35 s end to end and 153.68 → 148.91 s in DiT. Depth 2 increased median peak DiT physical footprint from 10.06 to 13.21 GiB. Every included latent and PNG matched the stock hashes, no sample increased swap, and both arms stayed within the 5% drift gate. Use depth 2 for latency and depth 1 for lower memory; both remain opt-in pending M4 validation. [4K summary and raw reports](../benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json)
 
 On macOS, `--measure-dit` adds the latent SHA-256, lifetime peak DiT physical footprint, and lifetime peak DiT RSS to the launcher JSON. The A/B runner also records swap deltas and build identity. Warm the modulation cache before timing. With graph batching active, per-operation profile timings measure host-side encoding. Use the stage or whole-request timings for execution comparisons. [A/B reproduction](../benchmarks/kernel-experiments/m5-max-graph-critical-path-20261128.md#reproduction)
+
+## VAE stage timing
+
+Set `ONYX_PROFILE=1` on a development build to include `tile_loop_seconds` in the VAE profile log. The A/B runner preserves it in `stages.vae.tile_loop_seconds`. The fields `packing`, `decoder`, `assembly` and `png` are elapsed seconds. Assembly includes final row conversion. Initialization and per-batch cleanup fall outside these intervals, so their sum can be lower than the full VAE time. Check the stage's `numeric_path` and `decode_batch` when comparing runs. Unset the variable for unprofiled measurements.
+
+[Fixed-latent checks and measurements](../benchmarks/results/m5-max-36gb-h3-vae-strip-v1.json)

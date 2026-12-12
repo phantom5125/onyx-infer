@@ -202,6 +202,8 @@ def run_arm(arm, common, request, output, work):
                 elif "profile" in item:
                     details["profile_ops"] = item["profile"]
                     details["weight_read"] = item.get("weight_read")
+                    if "tile_loop_seconds" in item:
+                        details["tile_loop_seconds"] = item["tile_loop_seconds"]
                 elif "foreground_weight_reads" in item:
                     details["foreground_weight_reads"] = item["foreground_weight_reads"]
         details.pop("output", None)

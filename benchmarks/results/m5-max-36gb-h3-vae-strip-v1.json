@@ -1,0 +1,353 @@
+{
+  "protocol": "onyx.vae-strip-diagnostic.v1",
+  "revision": "09b9438b2e8bf4d322a403735b083b33d238e438",
+  "target": "Mac17,14 / M5 Max / 36 GiB",
+  "mode": "resident / max-quality / batch 25",
+  "native_sha256": "9fc48e985245c80b6a335c7991e1b797c3a196e27b6033c0ce6947daa4725271",
+  "latents": {
+    "1024": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+    "4096": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d"
+  },
+  "ctest": "25/25 passed",
+  "samples": [
+    {
+      "seconds": 1.304267,
+      "tiles": 25,
+      "decode_batch": 25,
+      "size": 1024,
+      "variant": "plain",
+      "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc"
+    },
+    {
+      "seconds": 1.25907,
+      "tiles": 25,
+      "decode_batch": 25,
+      "size": 1024,
+      "variant": "profile1",
+      "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+      "breakdown_seconds": {
+        "packing": 5.2e-05,
+        "decoder": 1.141318,
+        "assembly": 0.003195,
+        "png": 0.061142
+      },
+      "raw_linear_graph_seconds": 0.731004581
+    },
+    {
+      "seconds": 17.916416,
+      "tiles": 441,
+      "decode_batch": 25,
+      "size": 4096,
+      "variant": "plain",
+      "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a"
+    },
+    {
+      "seconds": 19.145773,
+      "tiles": 441,
+      "decode_batch": 25,
+      "size": 4096,
+      "variant": "profile1",
+      "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+      "breakdown_seconds": {
+        "packing": 0.001861,
+        "decoder": 18.069064,
+        "assembly": 0.0682,
+        "png": 0.950779
+      },
+      "raw_linear_graph_seconds": 13.328125197
+    },
+    {
+      "seconds": 17.253901,
+      "tiles": 441,
+      "decode_batch": 25,
+      "size": 4096,
+      "variant": "profile2",
+      "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+      "breakdown_seconds": {
+        "packing": 0.001695,
+        "decoder": 16.197199,
+        "assembly": 0.060878,
+        "png": 0.939156
+      },
+      "raw_linear_graph_seconds": 11.811680925
+    },
+    {
+      "seconds": 17.36914,
+      "tiles": 441,
+      "decode_batch": 25,
+      "size": 4096,
+      "variant": "profile3",
+      "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+      "breakdown_seconds": {
+        "packing": 0.001716,
+        "decoder": 16.296653,
+        "assembly": 0.06067,
+        "png": 0.953957
+      },
+      "raw_linear_graph_seconds": 11.897810091
+    }
+  ],
+  "4096_profile_median_seconds": {
+    "packing": 0.001716,
+    "decoder": 16.296653,
+    "assembly": 0.060878,
+    "png": 0.950779
+  },
+  "4096_median_packing_plus_assembly_fraction": 0.0036266001526263545,
+  "4096_raw_linear_graph_median_seconds": 11.897810091,
+  "decision": "GPU offload for CPU packing and assembly is deferred. Keep the diagnostic and focus on measured decoder projections. Profile reads are diagnostic, not a timing A/B.",
+  "revalidation_050": {
+    "base_tree": "45b6ff9a22a9a7e2d5b30ab1b95d1355fd9b1e29",
+    "base_revision": "586e304cd7f01456c9cf7faa750145a1f685c181",
+    "native_sha256": "e569a9b55ec2cfdf471c2649ca27565f4bbc33d71b7d25c39385d3a674e2cb7d",
+    "ctest": "26/26",
+    "method": "Profile on/off PNG replay at identical settings. The rectangular latent uses the first 40 columns of the archived 1024x1024 latent. The individual timings are descriptive.",
+    "samples": [
+      {
+        "shape": "4096x4096",
+        "batch": 25,
+        "profile": false,
+        "seconds": 17.846039,
+        "tiles": 441,
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a"
+      },
+      {
+        "shape": "4096x4096",
+        "batch": 25,
+        "profile": true,
+        "seconds": 17.597828,
+        "tiles": 441,
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "tile_loop_seconds": {
+          "packing": 0.001452,
+          "decoder": 16.464463,
+          "assembly": 0.06106,
+          "png": 1.010755
+        }
+      },
+      {
+        "shape": "640x1024",
+        "batch": 1,
+        "profile": false,
+        "seconds": 2.528648,
+        "tiles": 15,
+        "png_sha256": "9b3ba24802e915c8854521fb2d00d658135c5be14c5eaeabf6cc383d0eb50c5d"
+      },
+      {
+        "shape": "640x1024",
+        "batch": 1,
+        "profile": true,
+        "seconds": 2.554173,
+        "tiles": 15,
+        "png_sha256": "9b3ba24802e915c8854521fb2d00d658135c5be14c5eaeabf6cc383d0eb50c5d",
+        "tile_loop_seconds": {
+          "packing": 0.000176,
+          "decoder": 2.455141,
+          "assembly": 0.002303,
+          "png": 0.041825
+        }
+      },
+      {
+        "shape": "640x1024",
+        "batch": 25,
+        "profile": false,
+        "seconds": 0.861698,
+        "tiles": 15,
+        "png_sha256": "bebbc910dd343bed077892697cbb9ed7d678af59dd6526642ae89da019c0f5e9"
+      },
+      {
+        "shape": "640x1024",
+        "batch": 25,
+        "profile": true,
+        "seconds": 1.033131,
+        "tiles": 15,
+        "png_sha256": "bebbc910dd343bed077892697cbb9ed7d678af59dd6526642ae89da019c0f5e9",
+        "tile_loop_seconds": {
+          "packing": 3.9e-05,
+          "decoder": 0.935779,
+          "assembly": 0.001916,
+          "png": 0.04139
+        }
+      }
+    ]
+  },
+  "integration_053": {
+    "base": "2915000",
+    "hardware": "M5 Max 36 GiB",
+    "fixture": "profile-stage-matrix-v1 fixed latents, seed 42",
+    "scope": "One fixed-latent replay per mode for parity. Memory is VAE process physical footprint from time -l.",
+    "runs": [
+      {
+        "size": 1024,
+        "mode": "base",
+        "precision": "fp32",
+        "peak_physical_bytes": 2468235352,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.228894,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "profile",
+        "precision": "fp32",
+        "peak_physical_bytes": 2468071512,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.217909,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "tile_loop_seconds": {
+          "packing": 5.6e-05,
+          "decoder": 1.108461,
+          "assembly": 0.003572,
+          "png": 0.057507
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "off",
+        "precision": "fp32",
+        "peak_physical_bytes": 2467989544,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.326031,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "base",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524776512,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.894091,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "profile",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524629056,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.898232,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "tile_loop_seconds": {
+          "packing": 5.6e-05,
+          "decoder": 0.780848,
+          "assembly": 0.00349,
+          "png": 0.057564
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "off",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524661872,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.897419,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "base",
+        "precision": "fp32",
+        "peak_physical_bytes": 2554267856,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.205388,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "profile",
+        "precision": "fp32",
+        "peak_physical_bytes": 2553809008,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.344519,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "tile_loop_seconds": {
+          "packing": 0.00146,
+          "decoder": 16.323871,
+          "assembly": 0.066126,
+          "png": 0.900387
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "off",
+        "precision": "fp32",
+        "peak_physical_bytes": 2553874568,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.504086,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      }
+    ]
+  }
+}

@@ -233,7 +233,8 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
   const size_t batch_limit = decode_batch();
   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
   GraphSession session(device);
-  if (std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
+  const bool profile = std::getenv("ONYX_PROFILE") != nullptr;
+  if (profile) session.enable_profiling(true);
   WeightStore store(model, options.weights == "resident");
   Tensor latent = load_tensor(latent_path, "latent");
   if (latent.shape.size() != 3 || latent.shape[0] != kLatentChannels ||
@@ -273,13 +274,24 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
   auto [cosine, sine] = vae_cosine_sine();
   const Tensor tokens = tile_tokens(session, store, batch, store.shape("decoder.x_embedder.weight").at(0));
   size_t finalized_y = 0;
+  std::chrono::steady_clock::duration packing{}, decoding{}, assembly{}, png{};
+  auto checkpoint = began;
+  const auto account = [&](auto& elapsed) {
+    if (!profile) return;
+    const auto now = std::chrono::steady_clock::now();
+    elapsed += now - checkpoint;
+    checkpoint = now;
+  };
   for (size_t first = 0; first < tile_count; first += batch) {
     @autoreleasepool {
+      if (profile) checkpoint = std::chrono::steady_clock::now();
       const size_t count = std::min(batch, tile_count - first);
       const Tensor packed = pack_tiles(device, latent, ys, xs, first, count);
+      account(packing);
       const Tensor decoded = decode_tiles(session, store, packed, session.slice(tokens, 0, 0, count),
                                           ones, cosine, sine, bf16_ffn_input);
       const auto* values = static_cast<const float*>(decoded.data());
+      account(decoding);
       for (size_t index = 0; index < count; ++index) {
         const size_t row = (first + index) / xs.size();
         const size_t column = (first + index) % xs.size();
@@ -295,18 +307,25 @@ Tensor decode_image(const std::string& model, const std::string& latent_path, co
         const size_t horizontal = column ? (xs[column - 1] + kTileLatents - xs[column]) * kPixelsPerLatent : 0;
         blend_tile(values + index * kTileValues, previous, strip, width, x, vertical, horizontal);
       }
+      account(assembly);
     }
   }
+  if (profile) checkpoint = std::chrono::steady_clock::now();
   finalize_rows(strip, rgb.data() + finalized_y * row_values, (height - finalized_y) * row_values);
+  account(assembly);
   write_png(output, width, height, rgb);
+  account(png);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   std::printf("{\"stage\":\"vae\",\"profile\":\"%s\",\"weights\":\"%s\",\"seconds\":%.6f,\"output\":\"%s\","
               "\"tiles\":%zu,\"decode_batch\":%zu,\"numeric_path\":\"%s\"}\n",
               options.profile.c_str(), options.weights.c_str(), seconds, output.c_str(), tile_count, batch,
               bf16_ffn_input ? "vae.ffn-input.bf16-matmul-gate.v2" : "vae.fp32.v1");
-  if (std::getenv("ONYX_PROFILE")) {
-    std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
-                session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());
+  if (profile) {
+    const auto elapsed_seconds = [](auto elapsed) { return std::chrono::duration<double>(elapsed).count(); };
+    std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f},"
+                "\"tile_loop_seconds\":{\"packing\":%.6f,\"decoder\":%.6f,\"assembly\":%.6f,\"png\":%.6f}}\n",
+                session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds(),
+                elapsed_seconds(packing), elapsed_seconds(decoding), elapsed_seconds(assembly), elapsed_seconds(png));
   }
   return latent;
 }
