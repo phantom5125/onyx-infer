@@ -17,10 +17,18 @@ namespace onyx {
 namespace {
 
 constexpr uint32_t kDiTBlocks = 50;
-// Weights one DiT block consumes, in the order the block reads them.
+// Default prefetch order follows the consumers in a DiT block.
 const std::vector<std::string> kBlockTensors = {
     "norm1.weight", "attn.qkv_proj.weight", "attn.q_norm.weight", "attn.k_norm.weight",
     "attn.out_proj.weight", "norm2.weight", "mlp.fc1.weight", "mlp.fc2.weight"};
+// On the first 1K scan the two readers can start both large projections
+// before the short attention tensors. Later scans keep the usual queue order.
+const std::vector<std::string> kFirstScanTensors = [] {
+  auto order = kBlockTensors;
+  auto fc1 = std::find(order.begin() + 2, order.end(), "mlp.fc1.weight");
+  if (fc1 != order.end()) std::rotate(order.begin() + 2, fc1, fc1 + 1);
+  return order;
+}();
 // Weight and bias appended to a linear-layer name, such as an AdaLN projection.
 const std::vector<std::string> kLinearSuffixes = {".weight", ".bias"};
 constexpr float kReferenceSigma = 0.001f;
@@ -490,12 +498,13 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   session.enable_q4_nax_fp32(managed ? fast_dit : (nax_fp32_env && std::string_view(nax_fp32_env) == "1"));
   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
   // where the next step's patch projection and block 0 follow the last block.
-  const auto queue_block = [&](uint32_t layer) {
+  const auto& first_scan = fast_dit && width == 1024 ? kFirstScanTensors : kBlockTensors;
+  const auto queue_block = [&](uint32_t layer, const std::vector<std::string>& tensors) {
     if (!options.prefetch_weights) return;
     if (layer == 0) store.prefetch("video_patch_proj", kLinearSuffixes);
-    store.prefetch("blocks." + std::to_string(layer) + ".", kBlockTensors);
+    store.prefetch("blocks." + std::to_string(layer) + ".", tensors);
   };
-  queue_block(0);
+  queue_block(0, first_scan);
   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
     @autoreleasepool {
     const DiTAttentionMask* attention_mask = sparse_attention && kBlockSparseRadii[step] > 0
@@ -539,7 +548,11 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     Tensor h = modulate(x, store.tensor("blocks.0.norm1.weight"), kAttentionShift);
     for (uint32_t layer = 0; layer < kDiTBlocks; ++layer) {
       @autoreleasepool {
-      if (layer + 1 < kDiTBlocks || step + 1 < 6) queue_block((layer + 1) % kDiTBlocks);
+      if (layer + 1 < kDiTBlocks) {
+        queue_block(layer + 1, step == 0 ? first_scan : kBlockTensors);
+      } else if (step + 1 < kSamplingSteps) {
+        queue_block(0, kBlockTensors);
+      }
       if (lazy_modulation && step == 0) {
         // The first step fills the tables and the other five reuse them. The next block's
         // table is needed at the end of this block, where its first norm already begins.
