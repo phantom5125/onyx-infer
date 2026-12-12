@@ -1,0 +1,4880 @@
+{
+  "machine": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "binary": "728c7f37ff558f25848143262be3fb98501b37c9f1d836d9a02175700ec005b7",
+  "metallib": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+  "case": "teapot-1024",
+  "priority": "performance",
+  "samples": [
+    {
+      "seconds": 15.884537749923766,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5175234040,
+      "peak_dit_physical_bytes": 5120887376,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.507286958163604,
+        "dit": 11.631018500076607,
+        "vae": 1.5787436659447849
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 34,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 85656876608,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 5533931507,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1418,
+        "modulation_cache_status": "miss",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 0,
+      "arm": "A",
+      "position": 0
+    },
+    {
+      "seconds": 11.76928966701962,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5115235736,
+      "peak_dit_physical_bytes": 5067065888,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.268120665801689,
+        "dit": 7.699920542072505,
+        "vae": 1.6182060830760747
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2379270769,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 0,
+      "arm": "B",
+      "position": 1
+    },
+    {
+      "seconds": 11.675022292183712,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5112352320,
+      "peak_dit_physical_bytes": 5062035952,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.247534624999389,
+        "dit": 7.721852333983406,
+        "vae": 1.52013724995777
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2399486517,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 1,
+      "arm": "A",
+      "position": 0
+    },
+    {
+      "seconds": 11.577318999916315,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5100342680,
+      "peak_dit_physical_bytes": 5067016640,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2845936671365052,
+        "dit": 7.701702749822289,
+        "vae": 1.4101600421126932
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2259543525,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 1,
+      "arm": "B",
+      "position": 1
+    },
+    {
+      "seconds": 11.780751832993701,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5108272560,
+      "peak_dit_physical_bytes": 5076928936,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.272310708882287,
+        "dit": 7.72095216694288,
+        "vae": 1.6101162917912006
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2362719475,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 1,
+      "arm": "B",
+      "position": 2
+    },
+    {
+      "seconds": 11.525240416172892,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5106994632,
+      "peak_dit_physical_bytes": 5069507104,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2689967080950737,
+        "dit": 7.675140124978498,
+        "vae": 1.4029960001353174
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2211813503,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 1,
+      "arm": "A",
+      "position": 3
+    },
+    {
+      "seconds": 11.760531249921769,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5097393608,
+      "peak_dit_physical_bytes": 5062363656,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2770718750543892,
+        "dit": 7.842304208083078,
+        "vae": 1.4591593330260366
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2705473029,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 2,
+      "arm": "B",
+      "position": 0
+    },
+    {
+      "seconds": 12.059600458014756,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5248290440,
+      "peak_dit_physical_bytes": 5191928568,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2457362501882017,
+        "dit": 8.019562707981095,
+        "vae": 1.6122966669499874
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2922744411,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 2,
+      "arm": "A",
+      "position": 1
+    },
+    {
+      "seconds": 12.038323041051626,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5112761800,
+      "peak_dit_physical_bytes": 5076339160,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2907047499902546,
+        "dit": 7.89207479194738,
+        "vae": 1.6698101661168039
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2326845375,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 2,
+      "arm": "A",
+      "position": 2
+    },
+    {
+      "seconds": 11.92341558309272,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5118168448,
+      "peak_dit_physical_bytes": 5056383400,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.286049500107765,
+        "dit": 7.808343624928966,
+        "vae": 1.6474729999899864
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2415792790,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 2,
+      "arm": "B",
+      "position": 3
+    },
+    {
+      "seconds": 11.85687941708602,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5108321712,
+      "peak_dit_physical_bytes": 5078190624,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2761008751112968,
+        "dit": 7.9086995830293745,
+        "vae": 1.4875563750974834
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2327979225,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 3,
+      "arm": "A",
+      "position": 0
+    },
+    {
+      "seconds": 11.778089916100726,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5109599712,
+      "peak_dit_physical_bytes": 5090216504,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2664363340009004,
+        "dit": 7.727887875167653,
+        "vae": 1.5958333329763263
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2329579937,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 3,
+      "arm": "B",
+      "position": 1
+    },
+    {
+      "seconds": 11.969046292128041,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5120265648,
+      "peak_dit_physical_bytes": 5071653384,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2702676251064986,
+        "dit": 7.808744709007442,
+        "vae": 1.7015196669381112
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2307918706,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 3,
+      "arm": "B",
+      "position": 2
+    },
+    {
+      "seconds": 11.873665499966592,
+      "wait_ms": [],
+      "text": false,
+      "peak_physical_bytes": 5126163912,
+      "peak_dit_physical_bytes": 5086153248,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2613382909912616,
+        "dit": 7.805842457804829,
+        "vae": 1.6172368749976158
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 2383185640,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "block": 3,
+      "arm": "A",
+      "position": 3
+    }
+  ],
+  "summary": {
+    "A": {
+      "wall_s": {
+        "block_medians": [
+          11.600131354178302,
+          12.048961749533191,
+          11.865272458526306
+        ],
+        "median_of_blocks": 11.865272458526306,
+        "spread": 0.037827230425910935,
+        "median": 11.865272458526306
+      },
+      "dit_s": {
+        "block_medians": [
+          7.698496229480952,
+          7.955818749964237,
+          7.857271020417102
+        ],
+        "median_of_blocks": 7.857271020417102,
+        "spread": 0.03274960476921735,
+        "median": 7.848958624876104
+      },
+      "wait_s": {
+        "block_medians": [
+          2.30565001,
+          2.624794893,
+          2.3555824325000003
+        ],
+        "median_of_blocks": 2.3555824325000003,
+        "spread": 0.13548448935463006,
+        "median": 2.3555824325000003
+      },
+      "dit_peak_gib": {
+        "block_medians": [
+          4.717867381870747,
+          4.781534768640995,
+          4.733141452074051
+        ],
+        "median_of_blocks": 4.733141452074051,
+        "spread": 0.013451401656789598,
+        "median": 4.7285714112222195
+      },
+      "process_peak_gib": {
+        "block_medians": [
+          4.7587542571127415,
+          4.824740923941135,
+          4.765803750604391
+        ],
+        "median_of_blocks": 4.765803750604391,
+        "spread": 0.013845863212480292,
+        "median": 4.7614398039877415
+      }
+    },
+    "B": {
+      "wall_s": {
+        "block_medians": [
+          11.679035416455008,
+          11.841973416507244,
+          11.873568104114383
+        ],
+        "median_of_blocks": 11.841973416507244,
+        "spread": 0.016427387633568276,
+        "median": 11.779420874547213
+      },
+      "dit_s": {
+        "block_medians": [
+          7.711327458382584,
+          7.825323916506022,
+          7.7683162920875475
+        ],
+        "median_of_blocks": 7.7683162920875475,
+        "spread": 0.014674538707898602,
+        "median": 7.76811575004831
+      },
+      "wait_s": {
+        "block_medians": [
+          2.3111315,
+          2.5606329094999998,
+          2.3187493215000003
+        ],
+        "median_of_blocks": 2.3187493215000003,
+        "spread": 0.1076017175235644,
+        "median": 2.3461497060000003
+      },
+      "dit_peak_gib": {
+        "block_medians": [
+          4.723642755299807,
+          4.711908780038357,
+          4.731989413499832
+        ],
+        "median_of_blocks": 4.723642755299807,
+        "spread": 0.004251090631048551,
+        "median": 4.721186134964228
+      },
+      "process_peak_gib": {
+        "block_medians": [
+          4.753756914287806,
+          4.756991777569056,
+          4.7636522725224495
+        ],
+        "median_of_blocks": 4.756991777569056,
+        "spread": 0.002080171397668616,
+        "median": 4.7580675557255745
+      }
+    }
+  },
+  "base": "4db9f0b",
+  "arms": {
+    "A": "QKV, FC1, Q norm, K norm",
+    "B": "QKV, Q norm, K norm, FC1"
+  },
+  "method": "Warm both arms. Compare the median of block medians for ABBA / BAAB / ABBA without profiling. Subsequent profiled samples are diagnostic only.",
+  "diagnostics": {
+    "machine": {
+      "model_identifier": "Mac17,14",
+      "chip": "Apple M5 Max",
+      "physical_memory_bytes": 38654705664,
+      "macos_version": "27.2.1",
+      "macos_build": "26B131",
+      "power_source": "Now drawing from 'AC Power'",
+      "power_settings": {
+        "lowpowermode": "0"
+      }
+    },
+    "binary": "728c7f37ff558f25848143262be3fb98501b37c9f1d836d9a02175700ec005b7",
+    "metallib": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+    "case": "teapot-1024",
+    "priority": "performance",
+    "samples": [
+      {
+        "seconds": 11.764073207974434,
+        "wait_ms": [],
+        "read_profile": {
+          "groups": {
+            "blocks.1.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2769458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 5,
+              "blocked_prefetch_ns": 38084291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 5,
+              "blocked_prefetch_ns": 45603293,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6478167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2903125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5865375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14524208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 10910334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18512708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 10351167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 15634875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6146125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3510208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2911916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1776083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13548250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14177042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6213833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3500959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2932459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5959042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 16241458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17849708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6229792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3540500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2934709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5995916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 21229874,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 19103292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6637459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3098292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6170000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 469416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5157708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 17332250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 15957500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6226250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3360083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3085084,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6283125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 22076625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17828792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6187708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2626333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3214709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 345500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6084666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 22121792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18243500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6342625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4392583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4215250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 115667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5059333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 21749292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17716750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6425625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3429875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3023500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6059250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 22274083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17674041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6612875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3558459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2916959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5972916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 21839458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18210250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5605167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3203875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6653541,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 431167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5572750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19089000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16604208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6259208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2497750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3229875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4756041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 26272624,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 19546083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6437250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3331667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2998167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6099917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20479750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 24146042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6542917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2561709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6423958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 360834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5442917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 17340958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17465875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6270958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3430500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3090625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6088709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20663251,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 19727500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6040292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3449500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3140167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6087083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19193334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 21100542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6214041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3509167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3099208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6019167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 21590333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18765834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6403000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2380958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6574417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 498125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5598250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 18348083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18651708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6626292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3614125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2948666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6208959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 23020541,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17128166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6623416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4265209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4179500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 835208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5497333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20364959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 21393125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6370084,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3078250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2800750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 201583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6119875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 23662417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14941208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6400667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3115250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3088166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6000000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 22376709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17716625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8147709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3639750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3072667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6306417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 25035208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 20108167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5931375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3447792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2994125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4699708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 23207750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16678250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6456042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4383875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3858667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 422583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5281834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20696875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 20768292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6461417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4801166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 33566959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7897958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 16714042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7930000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3637500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 26149833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5952500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11601000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6015083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3385375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 4387917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6100666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11422333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 37411625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6085125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3462916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2740708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6060625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11201750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6523792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 16910750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4518375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3957334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 444333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4241041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 10901750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2868666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6515292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3606208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3057958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6003500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 25985458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6563666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3364833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3145709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6036042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 22944208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6453958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3510416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3042334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6030709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11112083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4534167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5920958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3351167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3338792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5128458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13265750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6428167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4457625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3892958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 377084,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5218541,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9625667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6632584,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3352042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3373041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6152166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11545042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6282375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4572709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3815542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 368792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5788625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9033417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6355750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3669792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3126875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6212916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11710042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6587292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3397916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7175667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 420625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5479041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9264042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6068666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3423916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3155375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5102833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12817625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6228708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3328625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3546375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5628167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11630667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6031958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3762042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3148250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6075708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11598417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6477625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3828792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3942417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5795750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11692375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5378833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2254459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4769125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6661458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12598125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5168250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3034792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4331667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5293834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13012042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5939042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2667959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4699792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6445250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12133250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5862500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "condition_proj.bias": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 155750
+            },
+            "condition_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 55050240,
+              "direct_calls": 1,
+              "direct_ns": 8066250
+            },
+            "final_layer.norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 64512,
+              "direct_calls": 6,
+              "direct_ns": 5069166
+            },
+            "rope.inv_freq": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 64,
+              "direct_calls": 1,
+              "direct_ns": 170334
+            },
+            "token_refiner.blocks.0.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 173959
+            },
+            "token_refiner.blocks.0.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 19267584,
+              "direct_calls": 1,
+              "direct_ns": 3002291
+            },
+            "token_refiner.blocks.0.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 2408448,
+              "direct_calls": 1,
+              "direct_ns": 554875
+            },
+            "token_refiner.blocks.0.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 11209
+            },
+            "token_refiner.blocks.0.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 57802752,
+              "direct_calls": 1,
+              "direct_ns": 8391417
+            },
+            "token_refiner.blocks.0.attn.qkv_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 7225344,
+              "direct_calls": 1,
+              "direct_ns": 1278416
+            },
+            "token_refiner.blocks.0.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 77070336,
+              "direct_calls": 1,
+              "direct_ns": 10661708
+            },
+            "token_refiner.blocks.0.mlp.fc1.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 9633792,
+              "direct_calls": 1,
+              "direct_ns": 1577917
+            },
+            "token_refiner.blocks.0.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 38535168,
+              "direct_calls": 1,
+              "direct_ns": 4496458
+            },
+            "token_refiner.blocks.0.mlp.fc2.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 4816896,
+              "direct_calls": 1,
+              "direct_ns": 700875
+            },
+            "token_refiner.blocks.0.norm1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 195125
+            },
+            "token_refiner.blocks.0.norm2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 196625
+            },
+            "token_refiner.blocks.1.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 4333
+            },
+            "token_refiner.blocks.1.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 19267584,
+              "direct_calls": 1,
+              "direct_ns": 2387125
+            },
+            "token_refiner.blocks.1.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 2408448,
+              "direct_calls": 1,
+              "direct_ns": 554625
+            },
+            "token_refiner.blocks.1.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 24375
+            },
+            "token_refiner.blocks.1.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 57802752,
+              "direct_calls": 1,
+              "direct_ns": 8786917
+            },
+            "token_refiner.blocks.1.attn.qkv_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 7225344,
+              "direct_calls": 1,
+              "direct_ns": 1346708
+            },
+            "token_refiner.blocks.1.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 77070336,
+              "direct_calls": 1,
+              "direct_ns": 12299875
+            },
+            "token_refiner.blocks.1.mlp.fc1.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 9633792,
+              "direct_calls": 1,
+              "direct_ns": 1633667
+            },
+            "token_refiner.blocks.1.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 38535168,
+              "direct_calls": 1,
+              "direct_ns": 4733083
+            },
+            "token_refiner.blocks.1.mlp.fc2.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 4816896,
+              "direct_calls": 1,
+              "direct_ns": 677750
+            },
+            "token_refiner.blocks.1.norm1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 200208
+            },
+            "token_refiner.blocks.1.norm2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 10208
+            },
+            "token_refiner.final_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 14750
+            },
+            "video_patch_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 224542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            }
+          },
+          "prefetch": {
+            "allocation_ns": 51739756,
+            "bytes": 59026096128,
+            "calls": 2612,
+            "pread_ns": 10607764661
+          },
+          "prefetch_drain_ns": 125,
+          "step_prefetch_wait_ns": [
+            1375728098,
+            947840012,
+            19031206,
+            12778424,
+            11797838,
+            11865087
+          ],
+          "synchronous": {
+            "allocation_ns": 508746,
+            "bytes": 488700992,
+            "calls": 34,
+            "pread_ns": 76825962
+          }
+        },
+        "weight_cache": {
+          "budget": 0,
+          "bytes": 0,
+          "entries": 0,
+          "hits": 0,
+          "read_calls": 2646,
+          "read_bytes": 59514797120
+        },
+        "text": false,
+        "peak_physical_bytes": 5104635360,
+        "peak_dit_physical_bytes": 5073127944,
+        "swap_delta_bytes": 0,
+        "overlapping_native_pids": [],
+        "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "stage_seconds": {
+          "text": 2.264918667031452,
+          "dit": 7.790800959104672,
+          "vae": 1.5584000828675926
+        },
+        "dit": {
+          "attention_mask_ms": 0,
+          "weight_cache_budget_bytes": 0,
+          "norm_mode": "indexed",
+          "q4_dispatches": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "weight_policy": "prefetch",
+          "graph_instances": 27,
+          "graph_batch_depth": 2,
+          "weight_read_bytes": 59514797120,
+          "attention_sparse_calls": 0,
+          "priority": "performance",
+          "prefetch_wait_ns": 2379040790,
+          "attention_grouped_calls": 0,
+          "graph_cache_hits": 1269,
+          "modulation_cache_status": "hit",
+          "attention_density": 1,
+          "gate_mode": "metal",
+          "lazy_modulation": false,
+          "attention_numeric_path": "dit.attention.mpsgraph.v1"
+        },
+        "dit_attention_requested": "dense",
+        "vae_numeric_path": "vae.fp32.v1",
+        "vae_decode_batch": 25,
+        "arm": "A"
+      },
+      {
+        "seconds": 11.596224499866366,
+        "wait_ms": [],
+        "read_profile": {
+          "groups": {
+            "blocks.1.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8736291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1751459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 5,
+              "blocked_prefetch_ns": 37548790,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 5,
+              "blocked_prefetch_ns": 45963583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.1.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6500000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 4960876,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1408625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6262833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20778251,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.2.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6369958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3937709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1422792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9614833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 15068958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.3.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6519541,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9279041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1453042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 10903000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16260000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.4.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6147917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13091459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1116459,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 16595083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16133083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.5.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6289042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13979875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 559708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20990250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14003333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.6.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6506625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11449916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3737833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 18958791,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16445166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.7.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6099208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13062042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1392125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19291334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16343167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.8.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6106250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14557792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1264834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20347667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16718042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.9.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5910125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13904083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1399750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 21156666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16642458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.10.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6002542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14447833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1570958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20060666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18514500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.11.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5916209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13875542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1391209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19629292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 18531250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.12.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6615125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13634292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1587708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 18822625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17531500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.13.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5582000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13292666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 502875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 23383750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 15698958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.14.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6240750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12199292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 475458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 23879000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 19529833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.15.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6193167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 14001416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 422625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19595249,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 16804417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.16.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6255000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13720875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1189250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19741250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17279250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.17.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6015709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13631875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1354208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 19352876,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17464375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.18.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6106125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9914708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 25494499,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 21592208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.19.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6328750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13662292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1390792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 18147082,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 17315125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.20.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5974834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13595167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1402625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 20044291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 54507083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.21.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6573083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14096250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1147334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9040875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 525792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.22.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6242125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14076792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1365458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9003750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2791125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.23.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6724209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13456416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1457125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9073542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2789292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.24.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5714875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12082083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 185667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11758583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13831583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.25.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6297583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14234458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1830334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 2,
+              "blocked_prefetch_ns": 11063417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.26.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5583958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13864791,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1182208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9138709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2281209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6195542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.27.norm2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 127041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13584292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1355791,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8986833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.28.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6079208,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13268541,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1276792,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9119709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.29.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6656209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12926041,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1248959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9004708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.30.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5884291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 15228708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 551667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9172458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.31.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5796875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11914250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 394791,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11848083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.32.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6558625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13855250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1485625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9415708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.33.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6080125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12897292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1377167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9546084,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.34.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6432833,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13862125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1234583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9017834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.35.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6513666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13719375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 481916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9138417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.36.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7244334,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14432542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1346083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7697583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.37.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6238583,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13262209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1185000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9050917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.38.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7014417,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12700709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1797000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8875667,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12852875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.39.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6421250,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13174834,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1563292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8654166,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 2473291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.40.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6243292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14068917,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1356666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9144458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.41.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6438750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14368042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1534209,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 9653750,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.42.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6169125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12325500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11911416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.43.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6490500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 14059084,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 809083,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8907708,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.44.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6624959,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11576416,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4165292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8508167,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.45.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6219375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 13539916,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 1301000,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8741709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.46.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6648625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11191458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 5301042,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7025375,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 347292,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6204666,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.norm1.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 4580458,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.47.norm2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3011709,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 11762291,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 3578875,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 8311125,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.48.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 7881333,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 10230625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 24958,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 12853625,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "blocks.49.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 6691542,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            },
+            "condition_proj.bias": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 121375
+            },
+            "condition_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 55050240,
+              "direct_calls": 1,
+              "direct_ns": 7985917
+            },
+            "final_layer.norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 64512,
+              "direct_calls": 6,
+              "direct_ns": 5479875
+            },
+            "rope.inv_freq": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 64,
+              "direct_calls": 1,
+              "direct_ns": 165083
+            },
+            "token_refiner.blocks.0.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 193959
+            },
+            "token_refiner.blocks.0.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 19267584,
+              "direct_calls": 1,
+              "direct_ns": 3003375
+            },
+            "token_refiner.blocks.0.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 2408448,
+              "direct_calls": 1,
+              "direct_ns": 542166
+            },
+            "token_refiner.blocks.0.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 16833
+            },
+            "token_refiner.blocks.0.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 57802752,
+              "direct_calls": 1,
+              "direct_ns": 8409584
+            },
+            "token_refiner.blocks.0.attn.qkv_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 7225344,
+              "direct_calls": 1,
+              "direct_ns": 1263708
+            },
+            "token_refiner.blocks.0.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 77070336,
+              "direct_calls": 1,
+              "direct_ns": 10829583
+            },
+            "token_refiner.blocks.0.mlp.fc1.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 9633792,
+              "direct_calls": 1,
+              "direct_ns": 1563125
+            },
+            "token_refiner.blocks.0.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 38535168,
+              "direct_calls": 1,
+              "direct_ns": 4441417
+            },
+            "token_refiner.blocks.0.mlp.fc2.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 4816896,
+              "direct_calls": 1,
+              "direct_ns": 685875
+            },
+            "token_refiner.blocks.0.norm1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 174416
+            },
+            "token_refiner.blocks.0.norm2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 229458
+            },
+            "token_refiner.blocks.1.attn.k_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 4000
+            },
+            "token_refiner.blocks.1.attn.out_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 19267584,
+              "direct_calls": 1,
+              "direct_ns": 2310375
+            },
+            "token_refiner.blocks.1.attn.out_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 2408448,
+              "direct_calls": 1,
+              "direct_ns": 563208
+            },
+            "token_refiner.blocks.1.attn.q_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 256,
+              "direct_calls": 1,
+              "direct_ns": 13042
+            },
+            "token_refiner.blocks.1.attn.qkv_proj.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 57802752,
+              "direct_calls": 1,
+              "direct_ns": 8765333
+            },
+            "token_refiner.blocks.1.attn.qkv_proj.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 7225344,
+              "direct_calls": 1,
+              "direct_ns": 1331500
+            },
+            "token_refiner.blocks.1.mlp.fc1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 77070336,
+              "direct_calls": 1,
+              "direct_ns": 11218083
+            },
+            "token_refiner.blocks.1.mlp.fc1.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 9633792,
+              "direct_calls": 1,
+              "direct_ns": 1645375
+            },
+            "token_refiner.blocks.1.mlp.fc2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 38535168,
+              "direct_calls": 1,
+              "direct_ns": 4717333
+            },
+            "token_refiner.blocks.1.mlp.fc2.weight/scale": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 4816896,
+              "direct_calls": 1,
+              "direct_ns": 693500
+            },
+            "token_refiner.blocks.1.norm1.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 210750
+            },
+            "token_refiner.blocks.1.norm2.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 7916
+            },
+            "token_refiner.final_norm.weight": {
+              "blocked_prefetch_calls": 0,
+              "blocked_prefetch_ns": 0,
+              "direct_bytes": 10752,
+              "direct_calls": 1,
+              "direct_ns": 6792
+            },
+            "video_patch_proj.weight": {
+              "blocked_prefetch_calls": 1,
+              "blocked_prefetch_ns": 251500,
+              "direct_bytes": 0,
+              "direct_calls": 0,
+              "direct_ns": 0
+            }
+          },
+          "prefetch": {
+            "allocation_ns": 51324279,
+            "bytes": 59026096128,
+            "calls": 2612,
+            "pread_ns": 10576763306
+          },
+          "prefetch_drain_ns": 125,
+          "step_prefetch_wait_ns": [
+            1431813287,
+            629337251,
+            17651618,
+            27207323,
+            29418696,
+            12829615
+          ],
+          "synchronous": {
+            "allocation_ns": 431291,
+            "bytes": 488700992,
+            "calls": 34,
+            "pread_ns": 76122082
+          }
+        },
+        "weight_cache": {
+          "budget": 0,
+          "bytes": 0,
+          "entries": 0,
+          "hits": 0,
+          "read_calls": 2646,
+          "read_bytes": 59514797120
+        },
+        "text": false,
+        "peak_physical_bytes": 5120642408,
+        "peak_dit_physical_bytes": 5068393016,
+        "swap_delta_bytes": 0,
+        "overlapping_native_pids": [],
+        "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "stage_seconds": {
+          "text": 2.2666734580416232,
+          "dit": 7.688377499813214,
+          "vae": 1.4631067919544876
+        },
+        "dit": {
+          "attention_mask_ms": 0,
+          "weight_cache_budget_bytes": 0,
+          "norm_mode": "indexed",
+          "q4_dispatches": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "weight_policy": "prefetch",
+          "graph_instances": 27,
+          "graph_batch_depth": 2,
+          "weight_read_bytes": 59514797120,
+          "attention_sparse_calls": 0,
+          "priority": "performance",
+          "prefetch_wait_ns": 2148257915,
+          "attention_grouped_calls": 0,
+          "graph_cache_hits": 1269,
+          "modulation_cache_status": "hit",
+          "attention_density": 1,
+          "gate_mode": "metal",
+          "lazy_modulation": false,
+          "attention_numeric_path": "dit.attention.mpsgraph.v1"
+        },
+        "dit_attention_requested": "dense",
+        "vae_numeric_path": "vae.fp32.v1",
+        "vae_decode_batch": 25,
+        "arm": "B"
+      }
+    ]
+  }
+}

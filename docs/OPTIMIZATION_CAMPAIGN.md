@@ -215,3 +215,7 @@ On M5 Max 36 GiB, the H3 W4 1024² teapot edit with one gallery teapot reference
 | Depth two | 29.421 s | 23.489 s | 10.15 GiB | 10.84 GiB |
 
 These are medians of three paired block medians after warming both arms. Wall time fell 17.10% and DiT time fell 20.52%. Wall spreads were 0.16% and 0.25%. The higher DiT peak limits the scope of this change. All samples matched the original tensor and image hashes. Larger and multi-image cases have no speed claim. [Contract](../kernel-agent/contract-reference-graph.md) · [Measurements and holdouts](../benchmarks/results/m5-max-36gb-reference-graph-v1.json)
+
+## Q/K normalization read order
+
+Keep FC1 directly after QKV in the first 1K scan. Moving the two normalization reads before FC1 lowered the median wall time from 11.865 to 11.842 s but lost two of the three paired blocks. A separate profiled pair showed more wait at the output projection. The ordering experiment changed no output hashes. [Decision and paired measurements](../kernel-agent/contract-dit-norm-prefetch.md)
