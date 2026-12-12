@@ -32,15 +32,17 @@ std::map<std::string, std::string> read_all(onyx::WeightStore& store, uint64_t* 
   const auto names = store.names();
   for (int pass = 0; pass < 2; ++pass) {
     for (const std::string& name : names) {
-      const std::string digest = sha256_hex(store.tensor(name));
-      if (pass == 1) hashes[name] = digest;
+      @autoreleasepool {
+        const std::string digest = sha256_hex(store.tensor(name));
+        if (pass == 1) hashes[name] = digest;
+      }
     }
   }
   (void)hits_delta_begin;
   return hashes;
 }
 
-bool direct_profile_matches(const onyx::WeightStore& store, uint64_t calls, uint64_t bytes) {
+bool direct_profile_matches(const onyx::WeightStore& store, uint64_t calls, uint64_t bytes, uint64_t scales = 0) {
   const auto json = store.foreground_read_profile_json();
   NSData* data = [NSData dataWithBytes:json.data() length:json.size()];
   NSDictionary* profile = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
@@ -53,7 +55,9 @@ bool direct_profile_matches(const onyx::WeightStore& store, uint64_t calls, uint
   }
   NSDictionary* direct = profile[@"synchronous"];
   NSDictionary* queued = profile[@"prefetch"];
-  return direct && queued && observed_calls == calls && observed_bytes == bytes &&
+  const uint64_t peak = [profile[@"peak_payload_bytes"] unsignedLongLongValue];
+  return [profile[@"live_payload_bytes"] isEqual:@(scales)] && peak > 0 && peak <= store.bytes_read() &&
+         peak >= scales && direct && queued && observed_calls == calls && observed_bytes == bytes &&
          [direct[@"calls"] unsignedLongLongValue] == calls &&
          [direct[@"bytes"] unsignedLongLongValue] == bytes &&
          [queued[@"calls"] unsignedLongLongValue] + calls == store.read_calls() &&
@@ -88,15 +92,20 @@ int main(int argc, char** argv) {
       {
         onyx::WeightStore pipeline(pack, false, 0);
         pipeline.enable_foreground_read_profiling();
+        uint64_t scales = 0;
         for (const std::string& name : pipeline.names()) {
-          pipeline.prefetch("", {name});
-          pipeline_hashes[name] = sha256_hex(pipeline.tensor(name));
-          if (pipeline.dtype(name).starts_with("Q4")) {
-            pipeline_hashes[name + "/scale"] = sha256_hex(pipeline.scale(name));
+          @autoreleasepool {
+            pipeline.prefetch("", {name});
+            pipeline_hashes[name] = sha256_hex(pipeline.tensor(name));
+            if (pipeline.dtype(name).starts_with("Q4")) {
+              const auto scale = pipeline.scale(name);
+              pipeline_hashes[name + "/scale"] = sha256_hex(scale);
+              scales += scale.buffer.length;
+            }
           }
         }
         pipeline.finish_prefetch();
-        profile_ok = profile_ok && direct_profile_matches(pipeline, 0, 0);
+        profile_ok = profile_ok && direct_profile_matches(pipeline, 0, 0, scales);
       }
       bool pipeline_ok = pipeline_hashes.size() >= streaming_hashes.size();
       for (const auto& [name, digest] : streaming_hashes) {

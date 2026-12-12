@@ -1,4 +1,5 @@
 #import "native.hpp"
+#import <objc/runtime.h>
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -12,7 +13,46 @@
 #include <stdexcept>
 
 namespace onyx {
+struct WeightReadProfile {
+  std::mutex mutex;
+  uint64_t live = 0;
+  uint64_t peak = 0;
+};
+}  // namespace onyx
+
+// Attach one charge to the Metal object. Tensor views, graph submissions and
+// cache entries can all retain the same buffer, even after its store is gone.
+@interface OnyxWeightCharge : NSObject {
+ @public
+  std::shared_ptr<onyx::WeightReadProfile> profile;
+  uint64_t bytes;
+}
+@end
+
+@implementation OnyxWeightCharge
+- (void)dealloc {
+  if (profile) {
+    const std::lock_guard guard(profile->mutex);
+    profile->live -= bytes;
+  }
+}
+@end
+
+namespace onyx {
 namespace {
+
+void track_buffer(id<MTLBuffer> buffer, const std::shared_ptr<WeightReadProfile>& profile) {
+  static char key;
+  OnyxWeightCharge* charge = [OnyxWeightCharge new];
+  charge->bytes = buffer.length;
+  charge->profile = profile;
+  {
+    const std::lock_guard guard(profile->mutex);
+    profile->live += charge->bytes;
+    profile->peak = std::max(profile->peak, profile->live);
+  }
+  objc_setAssociatedObject(buffer, &key, charge, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
 
 // Reader threads per store. Cold model files deliver about 6.4 GiB/s on the M5 Max
 // reference machine with any thread count, so a second reader only keeps small tensors
@@ -162,6 +202,14 @@ WeightStore::~WeightStore() {
   if (fd_ >= 0) close(fd_);
 }
 
+void WeightStore::enable_foreground_read_profiling() {
+  if (read_profile_) return;
+  if (!prefetch_readers_.empty() || read_calls_) {
+    throw std::logic_error("Enable weight profiling before the first read");
+  }
+  read_profile_ = std::make_shared<WeightReadProfile>();
+}
+
 std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t>& step_waits) const {
   // Called after the reader queue drains. Background threads only update the
   // phase counters under the same lock as bytes_read_ and read_calls_.
@@ -178,7 +226,14 @@ std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t
         @"direct_ns": @(read.direct_ns), @"blocked_prefetch_calls": @(read.blocked_calls),
         @"blocked_prefetch_ns": @(read.blocked_ns)};
   }
-  NSDictionary* profile = @{@"groups": groups, @"prefetch_drain_ns": @(prefetch_drain_ns_),
+  uint64_t live = 0, peak = 0;
+  if (read_profile_) {
+    const std::lock_guard guard(read_profile_->mutex);
+    live = read_profile_->live;
+    peak = read_profile_->peak;
+  }
+  NSDictionary* profile = @{@"live_payload_bytes": @(live), @"peak_payload_bytes": @(peak),
+                            @"groups": groups, @"prefetch_drain_ns": @(prefetch_drain_ns_),
                             @"step_prefetch_wait_ns": waits, @"synchronous": phases(synchronous_reads_),
                             @"prefetch": phases(prefetched_reads_)};
   NSData* data = [NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil];
@@ -287,7 +342,7 @@ void WeightStore::finish_prefetch() {
   const auto wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - began).count();
   prefetch_wait_ns_ += wait_ns;
-  if (profile_foreground_reads_) prefetch_drain_ns_ += wait_ns;
+  if (read_profile_) prefetch_drain_ns_ += wait_ns;
   if (!prefetch_errors_.empty()) {
     const auto failed = prefetch_errors_.begin();
     std::exception_ptr error = failed->second;
@@ -305,7 +360,7 @@ Tensor WeightStore::take_prefetched(const std::string& key) {
   const auto ready = [&] {
     return prefetch_stop_ || prefetched_.count(key) || prefetch_errors_.count(key);
   };
-  const bool blocked = profile_foreground_reads_ && !ready();
+  const bool blocked = read_profile_ && !ready();
   result_ready_.wait(lock, ready);
   const auto wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - began).count();
@@ -380,7 +435,9 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
   const auto read_start = std::chrono::steady_clock::now();
   id<MTLBuffer> buffer = [device_ newBufferWithLength:length options:resource_options];
   if (!buffer) throw std::runtime_error("Metal weight allocation failed: " + name);
-  const auto allocated = profile_foreground_reads_ ? std::chrono::steady_clock::now() : read_start;
+  const auto allocated = read_profile_ ? std::chrono::steady_clock::now() : read_start;
+  if (read_profile_) track_buffer(buffer, read_profile_);
+  const auto pread_start = read_profile_ ? std::chrono::steady_clock::now() : read_start;
   uint64_t completed = 0;
   while (completed < length) {
     const ssize_t result = pread(fd_, static_cast<uint8_t*>(buffer.contents) + completed, length - completed, data_begin_ + begin + completed);
@@ -388,16 +445,16 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
     if (result == 0) throw std::runtime_error("Unexpected end of model file: " + name);
     completed += result;
   }
-  const auto finished = profile_foreground_reads_ ? std::chrono::steady_clock::now() : read_start;
+  const auto finished = read_profile_ ? std::chrono::steady_clock::now() : read_start;
   uint64_t elapsed_ns;
   {
     const std::lock_guard lock(read_stats_mutex_);
-    if (profile_foreground_reads_) {
+    if (read_profile_) {
       auto& phases = background ? prefetched_reads_ : synchronous_reads_;
       ++phases.calls;
       phases.bytes += length;
       phases.allocation_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(allocated - read_start).count();
-      phases.pread_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(finished - allocated).count();
+      phases.pread_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(finished - pread_start).count();
     }
     bytes_read_ += length;
     read_bytes_by_name_[name] += length;
@@ -406,7 +463,7 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
         std::chrono::steady_clock::now() - read_start).count();
     read_ns_ += elapsed_ns;
   }
-  if (!background && profile_foreground_reads_) {
+  if (!background && read_profile_) {
     auto& profile = foreground_reads_[scales ? name + "/scale" : name];
     ++profile.direct_calls;
     profile.direct_bytes += length;
