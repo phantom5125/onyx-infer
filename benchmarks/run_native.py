@@ -1,5 +1,6 @@
 import argparse
 import json
+from importlib.metadata import version
 import statistics
 import subprocess
 import sys
@@ -32,7 +33,7 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
         "--resolved-source-revision", package["source_revision"],
         "--manifest-digest", package["semantic_digest"],
         "--rng-algorithm", "numpy.pcg64.standard_normal",
-        "--rng-version", "2.5.4",
+        "--rng-version", version("numpy"),
         "--cache-state", "unspecified",
         "--", sys.executable, "-m", "onyx.native",
         "--models", str(ROOT / "artifacts/models/h3-w4"),
@@ -60,8 +61,11 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
         for stage in record["stages"]
     }
     for line in (record_path.parent / "process.log").read_text().splitlines():
-        details = json.loads(line)
-        if "stage_seconds" in details:
+        try:
+            details = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(details, dict) and "stage_seconds" in details:
             run["backend"] = details
     return run
 
