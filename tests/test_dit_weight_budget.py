@@ -69,3 +69,36 @@ def test_w4_report_matches_native_read_counters():
         fixed = report["once_data_bytes"] + report["resident_scale_bytes"] + 6 * report["other_data_bytes_per_step"]
         assert row["plans"] == [budget.plan(p["budget_bytes"], fixed, row["projection_bytes_per_block"])
                                 for p in row["plans"]]
+
+
+def test_rank_archived_block_waits():
+    results = Path(__file__).resolve().parents[1] / "benchmarks/results"
+    trace = json.loads((results / "m5-max-36gb-dit-read-diagnostics-v1.json").read_text())
+    ranking = budget.rank_blocks(trace)
+    assert ranking["samples"] == 3
+    assert ranking["median_first_step_wait_ns"] == 1454814382
+    assert ranking["median_remaining_steps_wait_ns"] == 50236890
+    assert [b["index"] for b in ranking["blocks"][:10]] == [1, 42, 14, 37, 20, 41, 49, 33, 26, 44]
+
+
+def test_rank_one_measured_arm():
+    stage = {
+        "execution": {"modulation_cache_status": "hit", "weight_policy": "prefetch",
+                      "weight_cache_budget_bytes": 0},
+        "foreground_weight_reads": {
+            "step_prefetch_wait_ns": [20, 1, 1, 1, 1, 1],
+            "groups": {"blocks.2.x": {"blocked_prefetch_ns": 4}, "blocks.2.y": {"blocked_prefetch_ns": 3},
+                       "blocks.1.x": {"blocked_prefetch_ns": 7}, "other": {"blocked_prefetch_ns": 20}},
+        },
+    }
+    sample = dict(arm="control", stages={"dit": stage}, foreign_native_after=[], swap_delta_bytes=0, png_sha256="a")
+    report = {"protocol": "onyx.ab-compare.v1", "runs": [{"arm": "other"}, sample]}
+    ranking = budget.rank_blocks(report, "control")
+    assert ranking["blocks"][:3] == [{"index": 1, "median_blocked_ns": 7}, {"index": 2, "median_blocked_ns": 7},
+                                    {"index": 0, "median_blocked_ns": 0}]
+    with pytest.raises(ValueError, match="Choose one"):
+        budget.rank_blocks(report)
+    for change in (dict(foreign_native_after=[12]), dict(swap_delta_bytes=1), dict(png_sha256="b")):
+        report["runs"] = [sample, {**sample, **change}]
+        with pytest.raises(ValueError):
+            budget.rank_blocks(report, "control")
