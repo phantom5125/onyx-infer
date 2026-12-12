@@ -1,0 +1,74 @@
+{
+  "base": "7bac97c",
+  "files": 10,
+  "package_bytes": 61687785657,
+  "converter": "onyx-infer:0.1.0a0",
+  "source_revision": "df334556f585a596a710cf4f7ce3a567c0738ee5",
+  "semantic_digest": "022bcc74ac63f481b951e958626eaa1bf4b14e6d709712f1e0155112ccdd67bf",
+  "lock_sha256": "963d1e20abd1709bc3298870bd67d7ddd43434b2de560f0aefaf75c50dc43a18",
+  "create_lock_seconds": 21.809342292137444,
+  "install_seconds": 147.87767429091036,
+  "ranges": 238,
+  "download_payload_bytes": 61687785657,
+  "resumed_text_pack_offset": 268435456,
+  "setup_peak_logical_bytes": 61872335033,
+  "setup_peak_allocated_file_bytes": 61898936320,
+  "scope": "Local HTTP loopback only. Temporary empty destination on APFS. Interrupted the installer after a complete 256 MiB text pack range and resumed with the same lock. Peaks sample file lengths and st_blocks every 50 ms in the destination parent, excluding the source, filesystem metadata, and caches. Wall time includes install-time SHA-256 verification. No public endpoint or publisher.",
+  "replay": {
+    "native_sha256": "6a59ef9b907bdf2e08ace5d5b9a84ade729e538e24fcb546dc4e45508a15b3ae",
+    "metallib_sha256": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+    "machine": {
+      "model_identifier": "Mac17,14",
+      "chip": "Apple M5 Max",
+      "physical_memory_bytes": 38654705664,
+      "macos_version": "27.2.1",
+      "macos_build": "26B131",
+      "power_source": "Now drawing from 'AC Power'",
+      "power_settings": {
+        "lowpowermode": "0"
+      }
+    },
+    "samples": {
+      "1024": {
+        "seconds": 17.22231624997221,
+        "peak_physical_bytes": 5567008344,
+        "peak_dit_physical_bytes": 5571578568,
+        "swap_delta_bytes": 0,
+        "overlapping_native_pids": [],
+        "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "stage_seconds": {
+          "text": 4.607848000014201,
+          "dit": 11.03323733410798,
+          "vae": 1.390305917011574
+        },
+        "dit": {
+          "attention_mask_ms": 0,
+          "weight_cache_budget_bytes": 0,
+          "norm_mode": "indexed",
+          "q4_dispatches": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "weight_policy": "prefetch",
+          "graph_instances": 34,
+          "graph_batch_depth": 2,
+          "weight_read_bytes": 85656876608,
+          "attention_sparse_calls": 0,
+          "priority": "performance",
+          "prefetch_wait_ns": 4484447408,
+          "attention_grouped_calls": 0,
+          "graph_cache_hits": 1418,
+          "modulation_cache_status": "miss",
+          "attention_density": 1,
+          "gate_mode": "metal",
+          "lazy_modulation": false,
+          "attention_numeric_path": "dit.attention.mpsgraph.v1"
+        },
+        "dit_attention_requested": "dense",
+        "vae_numeric_path": "vae.fp32.v1",
+        "vae_decode_batch": 25
+      }
+    }
+  }
+}
