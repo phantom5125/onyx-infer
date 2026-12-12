@@ -162,6 +162,30 @@ WeightStore::~WeightStore() {
   if (fd_ >= 0) close(fd_);
 }
 
+std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t>& step_waits) const {
+  // Called after the reader queue drains. Background threads only update the
+  // phase counters under the same lock as bytes_read_ and read_calls_.
+  const auto phases = [](const ReadPhases& read) {
+    return @{@"calls": @(read.calls), @"bytes": @(read.bytes),
+             @"allocation_ns": @(read.allocation_ns), @"pread_ns": @(read.pread_ns)};
+  };
+  NSMutableArray* waits = [NSMutableArray arrayWithCapacity:step_waits.size()];
+  for (const auto ns : step_waits) [waits addObject:@(ns)];
+  NSMutableDictionary* groups = [NSMutableDictionary dictionary];
+  for (const auto& [name, read] : foreground_reads_) {
+    groups[[NSString stringWithUTF8String:name.c_str()]] = @{
+        @"direct_calls": @(read.direct_calls), @"direct_bytes": @(read.direct_bytes),
+        @"direct_ns": @(read.direct_ns), @"blocked_prefetch_calls": @(read.blocked_calls),
+        @"blocked_prefetch_ns": @(read.blocked_ns)};
+  }
+  NSDictionary* profile = @{@"groups": groups, @"prefetch_drain_ns": @(prefetch_drain_ns_),
+                            @"step_prefetch_wait_ns": waits, @"synchronous": phases(synchronous_reads_),
+                            @"prefetch": phases(prefetched_reads_)};
+  NSData* data = [NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil];
+  if (!data) throw std::runtime_error("Could not encode foreground weight reads");
+  return std::string(static_cast<const char*>(data.bytes), data.length);
+}
+
 std::string WeightStore::file_identity() const {
   struct stat info {};
   if (fstat(fd_, &info) != 0) return {};
@@ -260,8 +284,10 @@ void WeightStore::finish_prefetch() {
   const auto began = std::chrono::steady_clock::now();
   std::unique_lock lock(prefetch_mutex_);
   result_ready_.wait(lock, [this] { return prefetch_queue_.empty() && prefetch_active_ == 0; });
-  prefetch_wait_ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(
+  const auto wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - began).count();
+  prefetch_wait_ns_ += wait_ns;
+  if (profile_foreground_reads_) prefetch_drain_ns_ += wait_ns;
   if (!prefetch_errors_.empty()) {
     std::exception_ptr error = prefetch_errors_.begin()->second;
     prefetch_errors_.erase(prefetch_errors_.begin());
@@ -273,11 +299,19 @@ Tensor WeightStore::take_prefetched(const std::string& key) {
   std::unique_lock lock(prefetch_mutex_);
   if (!prefetch_pending_.count(key)) return {};
   const auto began = std::chrono::steady_clock::now();
-  result_ready_.wait(lock, [&] {
+  const auto ready = [&] {
     return prefetch_stop_ || prefetched_.count(key) || prefetch_errors_.count(key);
-  });
-  prefetch_wait_ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(
+  };
+  const bool blocked = profile_foreground_reads_ && !ready();
+  result_ready_.wait(lock, ready);
+  const auto wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - began).count();
+  prefetch_wait_ns_ += wait_ns;
+  if (blocked) {
+    auto& read = foreground_reads_[key];
+    ++read.blocked_calls;
+    read.blocked_ns += wait_ns;
+  }
   prefetch_pending_.erase(key);
   if (auto found = prefetched_.find(key); found != prefetched_.end()) {
     Tensor value = found->second;
@@ -307,7 +341,7 @@ void WeightStore::read_loop() {
     Tensor value{};
     @autoreleasepool {
       try {
-        value = request.scales ? read_scale(request.name) : read(request.name, "data_offsets", false);
+        value = request.scales ? read_scale(request.name, true) : read(request.name, "data_offsets", false, true);
       } catch (...) {
         error = std::current_exception();
       }
@@ -332,7 +366,7 @@ std::vector<int64_t> WeightStore::shape(const std::string& name) const {
   return shape_of(spec[@"shape"]);
 }
 
-Tensor WeightStore::read(const std::string& name, const std::string& field, bool scales) {
+Tensor WeightStore::read(const std::string& name, const std::string& field, bool scales, bool background) {
   NSDictionary* spec = specs_[[NSString stringWithUTF8String:name.c_str()]];
   if (!spec) throw std::runtime_error("Unknown tensor: " + name);
   NSArray* offsets = spec[[NSString stringWithUTF8String:field.c_str()]];
@@ -343,6 +377,7 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
   const auto read_start = std::chrono::steady_clock::now();
   id<MTLBuffer> buffer = [device_ newBufferWithLength:length options:resource_options];
   if (!buffer) throw std::runtime_error("Metal weight allocation failed: " + name);
+  const auto allocated = profile_foreground_reads_ ? std::chrono::steady_clock::now() : read_start;
   uint64_t completed = 0;
   while (completed < length) {
     const ssize_t result = pread(fd_, static_cast<uint8_t*>(buffer.contents) + completed, length - completed, data_begin_ + begin + completed);
@@ -350,13 +385,29 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
     if (result == 0) throw std::runtime_error("Unexpected end of model file: " + name);
     completed += result;
   }
+  const auto finished = profile_foreground_reads_ ? std::chrono::steady_clock::now() : read_start;
+  uint64_t elapsed_ns;
   {
     const std::lock_guard lock(read_stats_mutex_);
+    if (profile_foreground_reads_) {
+      auto& phases = background ? prefetched_reads_ : synchronous_reads_;
+      ++phases.calls;
+      phases.bytes += length;
+      phases.allocation_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(allocated - read_start).count();
+      phases.pread_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(finished - allocated).count();
+    }
     bytes_read_ += length;
     read_bytes_by_name_[name] += length;
     ++read_calls_;
-    read_ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(
+    elapsed_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now() - read_start).count();
+    read_ns_ += elapsed_ns;
+  }
+  if (!background && profile_foreground_reads_) {
+    auto& profile = foreground_reads_[scales ? name + "/scale" : name];
+    ++profile.direct_calls;
+    profile.direct_bytes += length;
+    profile.direct_ns += elapsed_ns;
   }
   const std::string type = scales ? "F32" : dtype(name);
   return Tensor{buffer, shape(name), data_type(type)};
@@ -376,8 +427,8 @@ Tensor WeightStore::scale(const std::string& name) {
   return result;
 }
 
-Tensor WeightStore::read_scale(const std::string& name) {
-  Tensor result = read(name, "scale_offsets", true);
+Tensor WeightStore::read_scale(const std::string& name, bool background) {
+  Tensor result = read(name, "scale_offsets", true, background);
   const uint64_t group = std::stoull(dtype(name).substr(3));
   result.shape = {result.shape[0], result.shape[1] / static_cast<int64_t>(group)};
   return result;

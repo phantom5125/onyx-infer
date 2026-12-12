@@ -74,6 +74,8 @@ class WeightStore {
   void finish_prefetch();
   uint64_t prefetch_wait_ns() const { return prefetch_wait_ns_; }
   double prefetch_wait_seconds() const { return prefetch_wait_ns() / 1e9; }
+  void enable_foreground_read_profiling() { profile_foreground_reads_ = true; }
+  std::string foreground_read_profile_json(const std::vector<uint64_t>& step_waits = {}) const;
   uint64_t bytes_read() const { return bytes_read_; }
   uint64_t read_calls() const { return read_calls_; }
   double read_seconds() const { return read_ns_ / 1e9; }
@@ -103,13 +105,30 @@ class WeightStore {
   uint64_t read_ns_ = 0;
   std::map<std::string, uint64_t> read_bytes_by_name_;
   std::mutex read_stats_mutex_;
+  struct ReadPhases {
+    uint64_t calls = 0;
+    uint64_t bytes = 0;
+    uint64_t allocation_ns = 0;
+    uint64_t pread_ns = 0;
+  };
+  ReadPhases synchronous_reads_, prefetched_reads_;
+  struct ForegroundRead {
+    uint64_t direct_calls = 0;
+    uint64_t direct_bytes = 0;
+    uint64_t direct_ns = 0;
+    uint64_t blocked_calls = 0;
+    uint64_t blocked_ns = 0;
+  };
+  bool profile_foreground_reads_ = false;
+  uint64_t prefetch_drain_ns_ = 0;
+  std::map<std::string, ForegroundRead> foreground_reads_;
   // Reader pipeline. The reader threads share only the queue, the in-flight count, the
   // results, and the errors. The caches above stay on the calling thread.
   struct Request {
     std::string name;
     bool scales = false;
   };
-  Tensor read_scale(const std::string& name);
+  Tensor read_scale(const std::string& name, bool background = false);
   Tensor take_prefetched(const std::string& key);
   void read_loop();
   std::mutex prefetch_mutex_;
@@ -123,7 +142,7 @@ class WeightStore {
   bool prefetch_stop_ = false;
   std::vector<std::thread> prefetch_readers_;
   uint64_t prefetch_wait_ns_ = 0;
-  Tensor read(const std::string& name, const std::string& field, bool scales);
+  Tensor read(const std::string& name, const std::string& field, bool scales, bool background = false);
 };
 
 MPSDataType data_type(const std::string& name);
