@@ -253,3 +253,29 @@ Two M5 Max 36 GiB experiments at `0059ecb` left both execution paths unchanged. 
 The [VAE probe](../kernel-agent/contract-vae-w2.md) reduced cumulative output projection time from 3.648 to 1.620 s including packing. Overall VAE improvement was smaller than the candidate's spread. Physical peak grew by 0.236 GiB, PNG hashes changed and the 1K timing series failed the stability check. The existing `bf16-ffn` profile still uses its regular output projection. [Timing and quality measurements](../benchmarks/results/m5-max-36gb-vae-w2-v1.json)
 
 The [buffer probe](../kernel-agent/contract-dit-buffer-pool.md) reused 1,188 of 1,200 block projection buffers at a constant read volume of 59,514,797,120 bytes. Whole-request time moved from 11.651 to 11.500 s, but DiT time increased in two blocks and exposed prefetch waits grew. The 578,027,520-byte pool excluded scales and other tensors. [Timings, wait counters and output hashes](../benchmarks/results/m5-max-36gb-dit-buffer-pool-v1.json)
+
+## Rank DiT blocks by foreground waits
+
+Use a trace from the same model, request, device and execution settings as the proposed experiment. The planner accepts the [archived H3 trace](../benchmarks/results/m5-max-36gb-dit-read-diagnostics-v1.json). For an `onyx.ab-compare.v1` report, collect with `ONYX_DIT_WEIGHT_PROFILE=1` and `--measure-dit`, then also specify `--arm NAME`. Only the selected arm is considered. The input must include measured swap and process overlap, use a warm modulation cache with zero-cache prefetch, and reproduce one PNG hash across the profiled samples.
+
+```bash
+.venv/bin/python benchmarks/dit_weight_budget.py artifacts/models/h3-w4/transformer.onxpack \
+  --budget-mib 4096 \
+  --read-profile benchmarks/results/m5-max-36gb-dit-read-diagnostics-v1.json
+```
+
+For each profiled request, sum the blocked prefetch times of all tensors under each `blocks.N.` prefix, including scales. Rank by the median sum across requests, breaking ties by ascending block index. Missing groups contribute zero. Each W4 plan that fits the budget gets a `candidate_blocks` list. This command only generates a plan. It never changes generation settings.
+
+The three archived profiles rank blocks 1, 42, 14, 37, 20, 41, 49, 33, 26 and 44 first. These scores include the first use, which retention cannot avoid. Median first-step wait was 1.455 s. The remaining five steps together accounted for only 0.050 s. Use the ranking to select a test set and measure the actual effect separately.
+
+### 4 GiB shared transformer budget
+
+On M5 Max 36 GiB, the [private W4 experiment](../kernel-agent/contract-dit-joint-budget.md) retained the four projections of the ten highest-ranked blocks under a shared 4 GiB payload limit. The comparison used a synchronous LRU with the same 1,926,758,400-byte admission limit and the same total cap. Scales and outstanding reads counted toward the total in both budgeted arms. The instrumented zero-cache control tracked the same allocations without imposing a cap.
+
+| Warm 1024² performance mode | Read GB | DiT seconds | Wall seconds | Peak process tree GiB |
+| --- | ---: | ---: | ---: | ---: |
+| Default prefetch | 59.51 | 7.402 | 11.320 | 4.82 |
+| Ten pinned blocks with prefetch | 49.88 | 7.462 | 11.289 | 6.60 |
+| Fixed LRU | 59.51 | 7.734 | 11.619 | 6.04 |
+
+The 200 retained projection hits saved 9.63 GB per request. DiT slowed in all three blocks and the 31 ms difference in launcher time fell within observed variation. Keep default prefetch. The experimental cache and limit switches are absent from the runtime. [Measurements](../benchmarks/results/m5-max-36gb-dit-joint-budget-v1.json)

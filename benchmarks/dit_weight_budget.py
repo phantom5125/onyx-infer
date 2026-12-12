@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from statistics import median
 from pathlib import Path
 
 from onyx.quantize import PackReader
@@ -118,14 +119,82 @@ def estimate(pack, budgets):
     return result
 
 
+def rank_blocks(report, arm=None):
+    """Rank whole blocks by median foreground wait, including first use."""
+    if report.get("protocol") == "onyx.ab-compare.v1":
+        if not arm:
+            raise ValueError("Choose one A/B arm with --arm")
+        samples = [row for row in report["runs"] if row["arm"] == arm]
+    else:
+        if arm:
+            raise ValueError("--arm requires an onyx.ab-compare.v1 report")
+        samples = report["samples"]
+
+    scores = []
+    waits = []
+    hashes = set()
+    for sample in samples:
+        stage = sample.get("stages", {}).get("dit", {})
+        profile = stage.get("foreground_weight_reads") or sample.get("read_profile")
+        if not profile:
+            continue
+        execution = stage.get("execution") or sample["dit"]
+        foreign = sample.get("foreign_native_after", sample.get("overlapping_native_pids"))
+        if (execution["modulation_cache_status"] != "hit" or execution["weight_policy"] != "prefetch"
+                or execution["weight_cache_budget_bytes"] != 0 or foreign != []
+                or sample.get("swap_delta_bytes", 1) > 0):
+            raise ValueError("Use uncontended zero-cache prefetch profiles with warm modulation and measured swap")
+        hashes.add(sample["png_sha256"])
+        steps = profile["step_prefetch_wait_ns"]
+        if len(steps) != STEPS or any(ns < 0 for ns in steps):
+            raise ValueError("Expected six nonnegative step waits")
+        waits.append(steps)
+        totals = [0] * BLOCKS
+        for key, group in profile["groups"].items():
+            if key.startswith("blocks."):
+                index = int(key.split(".")[1])
+                ns = group["blocked_prefetch_ns"]
+                if not 0 <= index < BLOCKS or ns < 0:
+                    raise ValueError("Invalid block index or wait duration")
+                totals[index] += ns
+        scores.append(totals)
+
+    if not scores or len(hashes) != 1:
+        raise ValueError("Expected profiled samples for a single reproducible request")
+    medians = [median(column) for column in zip(*scores)]
+    order = sorted(range(BLOCKS), key=lambda i: (-medians[i], i))
+    return {
+        "samples": len(scores),
+        "png_sha256": hashes.pop(),
+        "median_first_step_wait_ns": median(row[0] for row in waits),
+        "median_remaining_steps_wait_ns": median(sum(row[1:]) for row in waits),
+        "blocks": [{"index": i, "median_blocked_ns": medians[i]} for i in order],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pack", type=Path)
     parser.add_argument("--budget-mib", type=int, nargs="+", default=[4096, 10240])
+    parser.add_argument("--read-profile", type=Path, help="DiT read diagnostics or a measured A/B report")
+    parser.add_argument("--arm", help="Profiled arm in an A/B report")
     args = parser.parse_args()
     if min(args.budget_mib) <= 0:
         parser.error("Budgets must be positive")
-    print(json.dumps(estimate(PackReader(args.pack), [n << 20 for n in args.budget_mib]), indent=2))
+    if args.arm and not args.read_profile:
+        parser.error("--arm requires --read-profile")
+    result = estimate(PackReader(args.pack), [n << 20 for n in args.budget_mib])
+    if args.read_profile:
+        try:
+            ranking = rank_blocks(json.loads(args.read_profile.read_text()), args.arm)
+        except (KeyError, ValueError, TypeError, IndexError) as error:
+            parser.error(f"Invalid read profile: {error}")
+        result["wait_ranking"] = ranking
+        for entry in result["w4"]["plans"]:
+            count = entry["resident_blocks"]
+            if count is not None:
+                entry["candidate_blocks"] = [b["index"] for b in ranking["blocks"][:count]]
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
