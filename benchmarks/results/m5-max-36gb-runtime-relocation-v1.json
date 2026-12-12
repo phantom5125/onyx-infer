@@ -1,0 +1,313 @@
+{
+  "native_sha256": "a1183e3e966c1751eda715c8d376adfecae023ddfe15cdcd7dcd785fdaad6204",
+  "metallib_sha256": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+  "machine": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "samples": {
+    "1024": {
+      "seconds": 14.768879167037085,
+      "peak_physical_bytes": 5223419360,
+      "peak_dit_physical_bytes": 5173824032,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+      "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+      "stage_seconds": {
+        "text": 2.2262048330157995,
+        "dit": 11.007092291954905,
+        "vae": 1.3893725839443505
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 34,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 85656876608,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 4662142787,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1418,
+        "modulation_cache_status": "miss",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25
+    }
+  },
+  "base": "863079f",
+  "build": "Release, arm64, macOS deployment target 26.2, ONYX_ENABLE_MLX=OFF",
+  "archive": "onyx-infer-0.5.3-macos-arm64.tar.gz",
+  "archive_bytes": 294847,
+  "archive_sha256": "f0cc9971fd01fc6aa2c703c15378992a75111ce4ed00ee9536572689329af766",
+  "relocated_attention_probe": {
+    "tokens": 16453,
+    "prefix_tokens": 69,
+    "requested_keep_percent": 25,
+    "actual_density": 0.26159404,
+    "preparation": "metal",
+    "fixed_selection_ms": 0.105042,
+    "block_list_upload_ms": 0.019042,
+    "boolean_mask_prepare_ms": 16.101583,
+    "mask_bytes": 270701209,
+    "list_bytes": 70552,
+    "prepared_qkv_bytes": 707610624,
+    "output_bytes": 235870208,
+    "correct": true,
+    "cpu_reference": {
+      "max_abs": 0.00797958733,
+      "rmse": 0.00132868688,
+      "max_tolerance_ratio": 0.143059381
+    },
+    "dense_mask_comparison": {
+      "max_abs": 0,
+      "rmse": 0,
+      "max_tolerance_ratio": 0
+    },
+    "preparation_comparison": {
+      "max_abs": 0.03125,
+      "rmse": 3.86785524e-05,
+      "max_tolerance_ratio": 0.367647059
+    },
+    "grouped_comparison": {
+      "max_abs": 0,
+      "rmse": 0,
+      "max_tolerance_ratio": 0
+    },
+    "blocks": [
+      [
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 21.5045,
+          "gpu_ms": 252.606917,
+          "region_ms": 279.467459
+        },
+        {
+          "arm": "block-list",
+          "prepare_ms": 20.333708,
+          "gpu_ms": 61.1395,
+          "region_ms": 86.395583
+        },
+        {
+          "arm": "block-list",
+          "prepare_ms": 21.387334,
+          "gpu_ms": 61.532125,
+          "region_ms": 87.207125
+        },
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 22.009292,
+          "gpu_ms": 249.76625,
+          "region_ms": 276.140417
+        }
+      ],
+      [
+        {
+          "arm": "block-list",
+          "prepare_ms": 22.542125,
+          "gpu_ms": 60.820125,
+          "region_ms": 87.823417
+        },
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 21.808291,
+          "gpu_ms": 249.143375,
+          "region_ms": 275.209208
+        },
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 20.999875,
+          "gpu_ms": 249.251625,
+          "region_ms": 274.751916
+        },
+        {
+          "arm": "block-list",
+          "prepare_ms": 22.095084,
+          "gpu_ms": 61.94725,
+          "region_ms": 88.761917
+        }
+      ],
+      [
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 22.625083,
+          "gpu_ms": 250.19925,
+          "region_ms": 277.117916
+        },
+        {
+          "arm": "block-list",
+          "prepare_ms": 22.170583,
+          "gpu_ms": 59.616042,
+          "region_ms": 86.447542
+        },
+        {
+          "arm": "block-list",
+          "prepare_ms": 22.298833,
+          "gpu_ms": 61.692958,
+          "region_ms": 88.501666
+        },
+        {
+          "arm": "boolean-mask",
+          "prepare_ms": 21.256458,
+          "gpu_ms": 248.652875,
+          "region_ms": 275.027625
+        }
+      ]
+    ],
+    "incumbent_region_ms": [
+      221.957375,
+      223.502959,
+      219.084417
+    ],
+    "preparation_abba": [
+      [
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 32.770875,
+          "region_ms": 99.415208
+        },
+        {
+          "arm": "metal",
+          "prepare_ms": 19.802583,
+          "region_ms": 87.842416
+        },
+        {
+          "arm": "metal",
+          "prepare_ms": 20.55175,
+          "region_ms": 89.124709
+        },
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 32.452542,
+          "region_ms": 100.559583
+        }
+      ],
+      [
+        {
+          "arm": "metal",
+          "prepare_ms": 19.968625,
+          "region_ms": 87.553959
+        },
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 33.048875,
+          "region_ms": 101.259541
+        },
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 33.045958,
+          "region_ms": 96.627916
+        },
+        {
+          "arm": "metal",
+          "prepare_ms": 20.685667,
+          "region_ms": 92.157458
+        }
+      ],
+      [
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 31.8325,
+          "region_ms": 99.614583
+        },
+        {
+          "arm": "metal",
+          "prepare_ms": 20.230916,
+          "region_ms": 86.837791
+        },
+        {
+          "arm": "metal",
+          "prepare_ms": 21.55675,
+          "region_ms": 88.414083
+        },
+        {
+          "arm": "mpsgraph",
+          "prepare_ms": 32.890625,
+          "region_ms": 99.105958
+        }
+      ]
+    ],
+    "grouping_abba": [
+      [
+        {
+          "arm": "all-heads",
+          "region_ms": 88.851542
+        },
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 63.528542,
+          "grouped_gpu_ms": 60.022708
+        },
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 59.964333,
+          "grouped_gpu_ms": 59.743875
+        },
+        {
+          "arm": "all-heads",
+          "region_ms": 84.381083
+        }
+      ],
+      [
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 59.835125,
+          "grouped_gpu_ms": 59.6335
+        },
+        {
+          "arm": "all-heads",
+          "region_ms": 81.899166
+        },
+        {
+          "arm": "all-heads",
+          "region_ms": 86.903625
+        },
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 59.653541,
+          "grouped_gpu_ms": 59.431542
+        }
+      ],
+      [
+        {
+          "arm": "all-heads",
+          "region_ms": 82.77525
+        },
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 59.826084,
+          "grouped_gpu_ms": 59.604333
+        },
+        {
+          "arm": "groups-of-seven",
+          "region_ms": 59.897375,
+          "grouped_gpu_ms": 59.700625
+        },
+        {
+          "arm": "all-heads",
+          "region_ms": 87.31325
+        }
+      ]
+    ]
+  },
+  "scope": "Local build only. Checked CPack digest, byte-compared native and metallib to the build, hid the original metallib and ran from an extracted path with a space. Copied the test-only probe beside the installed binary. One 1K cold performance replay on the build host, no clean-host or distribution claim."
+}

@@ -71,8 +71,7 @@ DiTAttentionMask spatial_dit_attention_mask(id<MTLDevice> device, int prefix,
 id<MTLLibrary> GraphSession::load_dit_attention_library() {
   if (!dit_attention_library_) {
     NSError* error = nil;
-    dit_attention_library_ = [queue_.device newLibraryWithURL:[NSURL fileURLWithPath:@ONYX_Q4_METALLIB]
-                                                       error:&error];
+    dit_attention_library_ = [queue_.device newLibraryWithURL:native_metallib_url() error:&error];
     if (!dit_attention_library_) {
       throw std::runtime_error(std::string("Could not load the H3 attention library: ") +
                                (error.localizedDescription.UTF8String ?: "unknown error"));

@@ -1,12 +1,14 @@
 # Generate your first image
 
-You need an Apple Silicon Mac with macOS 26.2 or later, the Xcode Metal 4 toolchain, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12 or later. The 1024×1024 workflow has been tested on 24 GB and 36 GB Macs. The minimum unified memory requirement is unverified.
+You need an Apple Silicon Mac with macOS 26.2 or later, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12 or later. The 1024×1024 workflow has been tested on 24 GB and 36 GB Macs. The minimum unified memory requirement is unverified.
 
 Allow about 200 GB of disk space for the 135 GB source checkpoint and converted files together, plus space for build tools. The W4 inference files total about 62 GB including the VAE, PDD heads, and tokenizer. The conversion symlinks several files from the source checkpoint, so keep the linked files in place.
 
 Review the [MiniMax-H3-Image license at the pinned ModelScope revision](https://modelscope.cn/models/MiniMax/MiniMax-H3-Image/resolve/df334556f585a596a710cf4f7ce3a567c0738ee5/LICENSE) before obtaining the model. It defines geographic and use restrictions. The Onyx Infer release provides source code and does not bundle model weights.
 
 ## Build the native runtime
+
+Building from source requires the Xcode Metal 4 toolchain. If you have a matching runtime archive, clone the repository and sync Python dependencies as below, then skip the compiler and CMake commands. See [Using a runtime archive](#using-a-runtime-archive).
 
 ```bash
 git clone https://github.com/phantom5125/onyx-infer.git
@@ -20,6 +22,12 @@ uvx --from cmake cmake --build .build --target onyx-native --parallel 8
 ```
 
 If either tool lookup fails, select a full Xcode installation and install its Metal toolchain. If you have a standalone Metal toolchain, pass its compiler path as `-DMETAL_COMPILER=/path/to/metal` at configure time. The matching `metallib` must be in the same directory.
+
+### Using a runtime archive
+
+On the development branch, a Release build with `ONYX_ENABLE_MLX=OFF` can package the executable, compiled Metal library and licenses. Run `uvx --from cmake cpack --config .build/CPackConfig.cmake -B .build/packages` after building the executable. This produces a tarball and a SHA-256 checksum. The archive excludes the Python launcher, optional Python MLX dependency and model files.
+
+Verify the checksum against the producer's trusted digest. Extract the archive anywhere on the target Mac. Keep `bin/onyx-native` and `bin/onyx_q4.metallib` together. Pass `--native-bin "/path/to/extracted/bin/onyx-native"` to the matching checkout's `onyx native-generate` command. The target does not compile shaders. The archive command creates a local build and does not publish or notarize it.
 
 ## Prepare the model
 
@@ -90,3 +98,4 @@ On the development branch, `--priority performance` reuses vision features for u
 To try the experimental DiT memory optimization, omit `--priority` and prefix the generation command with `ONYX_DIT_INDEXED_MODULATION=1`. It uses a compact modulation table for reference edits. The reported memory figures come from the verified 16-reference case.
 
 For a replay case, record the inputs in `request.references` in order, with each file's byte size, SHA-256 and local path. A relative path is resolved from the case file's directory. Include a standalone `{references}` argument in the generator command to pass the verified files to `onyx native-generate`.
+The [local relocation check](../benchmarks/results/m5-max-36gb-runtime-relocation-v1.json) ran on the build host with macOS 27.2.1. A clean machine without Xcode and the 26.2 deployment floor still need separate testing.

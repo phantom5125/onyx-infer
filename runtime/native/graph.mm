@@ -197,6 +197,13 @@ std::string_view q4_linear_mode() {
 
 }  // namespace
 
+NSURL* native_metallib_url(const char* override_path) {
+  if (override_path) return [NSURL fileURLWithPath:[NSString stringWithUTF8String:override_path]];
+  NSURL* executable = [NSBundle.mainBundle.executableURL URLByResolvingSymlinksInPath];
+  if (!executable) throw std::runtime_error("Cannot locate the native executable");
+  return [executable.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"onyx_q4.metallib"];
+}
+
 GraphSession::GraphSession(id<MTLDevice> device) : queue_([device newCommandQueue]), graphs_([NSMutableDictionary new]) {
   if (!queue_) throw std::runtime_error("Could not create Metal command queue");
 }
@@ -397,9 +404,7 @@ Tensor GraphSession::linear_steel(WeightStore& store, const std::string& weight_
 
   if (!steel_pipeline_) {
     NSError* error = nil;
-    const char* path = std::getenv("ONYX_METALLIB");
-    if (!path) path = ONYX_Q4_METALLIB;
-    NSURL* url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path]];
+    NSURL* url = native_metallib_url(std::getenv("ONYX_METALLIB"));
     id<MTLLibrary> library = [queue_.device newLibraryWithURL:url error:&error];
     if (!library) throw std::runtime_error(std::string("Could not load metallib for steel linear: ") + error.localizedDescription.UTF8String);
     id<MTLFunction> function = [library newFunctionWithName:@"affine_qmm_t_float16_t_gs_64_b_4_hgs_0_alN_0_batch_0_bm_32_bn_32"];
@@ -474,9 +479,7 @@ Tensor GraphSession::linear_q4_simd(WeightStore& store, const std::string& weigh
 
   if (!simd_pipeline_) {
     NSError* error = nil;
-    const char* path = std::getenv("ONYX_METALLIB");
-    if (!path) path = ONYX_Q4_METALLIB;
-    NSURL* url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path]];
+    NSURL* url = native_metallib_url(std::getenv("ONYX_METALLIB"));
     id<MTLLibrary> library = [queue_.device newLibraryWithURL:url error:&error];
     if (!library) throw std::runtime_error(std::string("simd linear: metallib load failed: ") + error.localizedDescription.UTF8String);
     id<MTLFunction> gemm_fn = [library newFunctionWithName:@"onyx_q4_gemm_simd_bn32_bk32_bf16"];  // Use BF16 matrix multiply.
@@ -679,7 +682,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
       static dispatch_once_t once_token;
       dispatch_once(&once_token, ^{
         NSError* library_error = nil;
-        NSURL* library_url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:ONYX_Q4_METALLIB]];
+        NSURL* library_url = native_metallib_url();
         q4_library = [queue_.device newLibraryWithURL:library_url error:&library_error];
         if (!q4_library) throw std::runtime_error("Could not load q4 kernel library: " + std::string(library_error.localizedDescription.UTF8String));
       });
