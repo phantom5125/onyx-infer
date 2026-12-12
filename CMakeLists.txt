@@ -145,7 +145,12 @@ target_link_libraries(onyx-weight-store-cache-test PRIVATE onyx_weight_store)
 add_executable(onyx-mtl4-counter-probe tools/mtl4_counter_probe.mm)
 target_link_libraries(onyx-mtl4-counter-probe PRIVATE onyx_weight_store)
 
+add_executable(onyx-prefetch-retry-test tests/prefetch_retry.mm)
+target_link_libraries(onyx-prefetch-retry-test PRIVATE onyx_weight_store)
+
 enable_testing()
+add_test(NAME onyx_prefetch_retry COMMAND onyx-prefetch-retry-test)
+set_tests_properties(onyx_prefetch_retry PROPERTIES TIMEOUT 15)
 add_test(NAME onyx_relocated_metal
   COMMAND "${CMAKE_COMMAND}" "-DPROBE=$<TARGET_FILE:onyx-dit-gate-probe>" "-DSHADERS=${Q4_LIBRARY}"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/relocated_metal.cmake")
