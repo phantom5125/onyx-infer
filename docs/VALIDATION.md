@@ -10,11 +10,16 @@ Use `tools/native_validate.py` locally or in GitHub Actions to produce `onyx.ci.
 | `kernel` | Q4 GEMM for a selected variant, shape, and group size | Optional |
 | `h3` | Native generation and replay | Required |
 | `h3-e2e` | Native generation and community comparison | Required, including community weights for full reproduction |
+| `candidate` | Q4 GEMM or AdaLN screen, 1024 replay, then optional end-to-end acceptance | Required |
 | `all` | Contract, Metal, and native generation | Required |
 
 Choose `teapot-1024`, `teapot-4096`, or a request JSON via `--case`. Use `metal-only` for a run without image generation. The archived VAE matrix records measurements from an earlier profile registry. Bind a new matrix to the registry SHA-256 used for its run.
 
+The `candidate` suite stops at the first failed gate. It incrementally builds the selected screening target, builds `onyx-native` after screening passes, runs `teapot-1024` by default, and does not run 4K unless `--acceptance-case teapot-4096` is explicit. Select the AdaLN synthetic BF16 bitwise probe with `--screen adaln`. The default `--screen kernel` selects Q4 GEMM. Keep 4K acceptance enabled when the OptimizationCase requires 16 MP latency, memory, or output evidence.
+
 Use `--skip-build` to reuse the current build. Use `-DONYX_ENABLE_MLX=OFF` to validate a build without MLX. For a standalone Metal compiler set `METAL_COMPILER`. To enable real-weight CTest probes pass `-DONYX_Q4_TEST_PACK=/path/to/probe.onxpack`.
+
+Candidate validation checks the dimensions inside both request files before launching the screen. The initial request must be 1024×1024 and optional acceptance must be 4096×4096. Supply `--expect-replay-sha256` with a trusted lowercase PNG digest for a bitwise 1K gate. A mismatch stops the run before 4K. Without this option, repeated runs check determinism only. One run alone cannot establish equivalence. The first result is the first completed check, including a build when required.
 
 ## Hosted and self-hosted workflows
 
@@ -47,6 +52,13 @@ python tools/native_validate.py \
   --label local-q4-tile32
 python tools/native_validate.py --suite h3 --case teapot-1024 --runs 3 --label local-native-1024
 python tools/native_validate.py --suite h3 --case teapot-4096 --label local-native-4096
+python tools/native_validate.py \
+  --suite candidate --screen adaln --case teapot-1024 \
+  --candidate-ready-at 2026-12-01T12:00:00-08:00 \
+  --label candidate-adaln-1024
+python tools/native_validate.py \
+  --suite candidate --screen adaln --case teapot-1024 \
+  --acceptance-case teapot-4096 --label candidate-adaln-4k
 python tools/native_validate.py --suite all --runs 1 --label local-full
 ```
 
@@ -54,7 +66,7 @@ Keep the GPU and machine available for the measurement. Give each invocation a u
 
 ## Reports
 
-Reports under `artifacts/ci/` include the source revision, dirty state, target, commands, return codes, durations, and log tails. Kernel reports also include correctness, shapes, and wall-time and GPU medians. Native reports include latency, peak memory, and output hash consistency. Per-run records and PNGs live at `artifacts/benchmarks/onyx-native-h3/<case-id>/<run-id>/`.
+Reports under `artifacts/ci/` include the source revision, dirty state, target, commands, return codes, durations, and log tails. Every check has ISO 8601 start and finish timestamps plus a monotonic duration. The `timing` object records candidate-ready, first-result, and decision times and the two candidate-ready latencies. Pass `--candidate-ready-at` with a timezone-aware ISO 8601 timestamp when candidate preparation begins before validation; otherwise validation start is the ready time. Kernel reports also include correctness, shapes, and wall-time and GPU medians. Native reports include latency, peak memory, and output hash consistency. Per-run records and PNGs live at `artifacts/benchmarks/onyx-native-h3/<case-id>/<run-id>/`.
 
 Attach the JSON and Markdown files to pull requests or use the workflow artifacts. Include the measured shapes, hardware, output hashes, and any cases still to be verified.
 

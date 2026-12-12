@@ -17,6 +17,22 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
+def iso_timestamp(value):
+    try:
+        parsed = datetime.datetime.fromisoformat(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected an ISO 8601 timestamp") from error
+    if parsed.tzinfo is None:
+        raise argparse.ArgumentTypeError("timestamp must include a timezone")
+    return parsed.astimezone(datetime.timezone.utc).isoformat()
+
+
+def seconds_between(started_at, finished_at):
+    start = datetime.datetime.fromisoformat(started_at)
+    finish = datetime.datetime.fromisoformat(finished_at)
+    return (finish - start).total_seconds()
+
+
 def source_revision():
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
@@ -33,13 +49,14 @@ def case_file(value):
 
 
 class Reporter:
-    def __init__(self, suite, label, variant, target=DEFAULT_TARGET):
+    def __init__(self, suite, label, variant, target=DEFAULT_TARGET, candidate_ready_at=None):
         self.suite = suite
         self.label = re.sub(r"[^A-Za-z0-9_.-]+", "-", label).strip("-.") or "validation"
         self.variant = variant
         self.target = target
         self.started_at = utc_now()
         self.started_ns = time.monotonic_ns()
+        self.candidate_ready_at = candidate_ready_at or self.started_at
         self.checks = []
         self.details = {}
         self.status = "pass"
@@ -51,6 +68,7 @@ class Reporter:
         self.details["blocked_reason"] = reason
 
     def run(self, name, command, timeout=7200):
+        started_at = utc_now()
         started = time.monotonic_ns()
         print(f"[{name}] {' '.join(map(str, command))}", flush=True)
         try:
@@ -67,6 +85,8 @@ class Reporter:
             "command": [str(part) for part in command],
             "status": "pass" if returncode == 0 else "fail",
             "returncode": returncode,
+            "started_at": started_at,
+            "finished_at": utc_now(),
             "duration_ns": duration,
             "log_tail": log[-4000:],
         })
@@ -81,6 +101,8 @@ class Reporter:
         directory.mkdir(parents=True, exist_ok=True)
         revision, dirty = source_revision()
         target = json.loads(self.target.read_text())
+        finished_at = utc_now()
+        first_result_at = self.checks[0]["finished_at"] if self.checks else None
         report = {
             "protocol": "onyx.ci.v1",
             "suite": self.suite,
@@ -88,8 +110,17 @@ class Reporter:
             "status": self.status,
             "reason": self.reason,
             "started_at": self.started_at,
-            "finished_at": utc_now(),
+            "finished_at": finished_at,
             "duration_ns": time.monotonic_ns() - self.started_ns,
+            "timing": {
+                "candidate_ready_at": self.candidate_ready_at,
+                "first_result_at": first_result_at,
+                "decision_at": finished_at,
+                "candidate_ready_to_first_result_seconds": (
+                    seconds_between(self.candidate_ready_at, first_result_at) if first_result_at else None
+                ),
+                "candidate_ready_to_decision_seconds": seconds_between(self.candidate_ready_at, finished_at),
+            },
             "git": {"revision": revision, "dirty": dirty},
             "target": {
                 "target_id": target["target_id"],
@@ -123,6 +154,18 @@ class Reporter:
         ]
         if report["reason"]:
             lines.append(f"- Reason: {report['reason']}")
+        timing = report.get("timing")
+        if timing:
+            first_result = timing["candidate_ready_to_first_result_seconds"]
+            lines += [
+                "",
+                "## Candidate turnaround",
+                "",
+                f"- Candidate ready: `{timing['candidate_ready_at']}`",
+                f"- Decision: `{timing['decision_at']}`",
+                f"- Ready to first result: **{first_result:.3f} s**" if first_result is not None else "- Ready to first result: **n/a**",
+                f"- Ready to decision: **{timing['candidate_ready_to_decision_seconds']:.3f} s**",
+            ]
         native = report["details"].get("native")
         if native:
             lines += [
@@ -134,6 +177,18 @@ class Reporter:
                 f"- Peak bytes: **{native.get('peak_bytes_max', 'n/a')}**",
                 f"- Outputs identical: **{native.get('all_outputs_identical', 'n/a')}**",
             ]
+        for key, title in (("replay", "1024 replay"), ("acceptance", "Acceptance replay")):
+            native = report["details"].get(key)
+            if native:
+                lines += [
+                    "",
+                    f"## {title}",
+                    "",
+                    f"- Plan: `{native.get('plan_id', '')}`",
+                    f"- Median seconds: **{native.get('seconds_median', 'n/a')}**",
+                    f"- Peak bytes: **{native.get('peak_bytes_max', 'n/a')}**",
+                    f"- Outputs identical: **{native.get('all_outputs_identical', 'n/a')}**",
+                ]
         kernel = report["details"].get("kernel")
         if kernel:
             lines += [
@@ -164,6 +219,27 @@ def build_commands(skip_build):
     return [] if skip_build else [("cmake-configure", configure), ("cmake-build", build)]
 
 
+def ensure_target(reporter, target, skip_build):
+    executable = ROOT / ".build" / target
+    if skip_build and executable.exists():
+        return
+    configure_command, build_command = build_commands(False)
+    if not (ROOT / ".build/CMakeCache.txt").exists():
+        reporter.run(*configure_command)
+    name, command = build_command
+    reporter.run(f"{name}-{target}", [*command, "--target", target])
+
+
+def adaln_step(reporter, rows):
+    output = reporter.run("screen-adaln", [
+        str(ROOT / ".build/onyx-dit-gate-probe"), str(rows), "--verify-only",
+    ])
+    result = json.loads(output)
+    if not result.get("bitwise_equal") or not result.get("cpu_bitwise_equal"):
+        raise RuntimeError("AdaLN numerical check failed")
+    reporter.details["adaln"] = result
+
+
 def contract_steps(reporter, skip_build):
     reporter.run("uv-sync", ["uv", "sync", "--locked", "--extra", "reference"])
     reporter.run("schema-compile", ["uv", "run", "python", "tools/compile_schema.py"])
@@ -181,6 +257,7 @@ def kernel_step(reporter, variant, shape):
         for name, command in build_commands(False):
             reporter.run(name, command)
     output = ROOT / "artifacts/ci/kernel-result.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
     command = [
         str(ROOT / ".build/onyx-metal-bench"),
         "--m", str(shape["m"]), "--n", str(shape["n"]), "--k", str(shape["k"]),
@@ -206,19 +283,56 @@ def require_h3_package():
         raise FileNotFoundError("Missing H3 package files: " + ", ".join(missing))
 
 
-def native_steps(reporter, label, runs, case, compare):
+def native_steps(reporter, label, runs, case, compare, detail_key="native", check_name="native-generation"):
     require_h3_package()
-    reporter.run("native-generation", [
+    reporter.run(check_name, [
         "uv", "run", "python", "benchmarks/run_native.py",
         "--label", label, "--runs", str(runs), "--case", str(case), "--plan-id", label,
         "--target", str(reporter.target.resolve()),
     ], timeout=7200 * max(1, runs))
     summary_path = ROOT / "artifacts/benchmarks/onyx-native-h3" / f"{label}.json"
-    reporter.details["native"] = json.loads(summary_path.read_text())
-    if not reporter.details["native"].get("all_outputs_identical", False):
+    reporter.details[detail_key] = json.loads(summary_path.read_text())
+    if not reporter.details[detail_key].get("all_outputs_identical", False):
         raise RuntimeError("Native outputs are not deterministic across runs")
     if compare:
         reporter.run("community-comparison", ["uv", "run", "python", "benchmarks/compare_generation.py"])
+    return reporter.details[detail_key]
+
+
+def candidate_steps(reporter, args, case, acceptance_case):
+    if case is None:
+        raise ValueError("Candidate validation requires a benchmark case")
+    for path, side, option in ((case, 1024, "--case"), (acceptance_case, 4096, "--acceptance-case")):
+        if path is None:
+            continue
+        size = json.loads(path.read_text())["request"]["size"]
+        if (size["width"], size["height"]) != (side, side):
+            raise ValueError(f"Candidate {option} requires a {side}x{side} request")
+    target = "onyx-dit-gate-probe" if args.screen == "adaln" else "onyx-metal-bench"
+    reporter.details["candidate"] = {
+        "screen": args.screen,
+        "replay_case": str(case),
+        "acceptance_case": str(acceptance_case) if acceptance_case else None,
+    }
+    ensure_target(reporter, target, args.skip_build)
+    if args.screen == "adaln":
+        adaln_step(reporter, args.adaln_rows)
+    else:
+        kernel_step(reporter, args.variant, vars(args))
+    ensure_target(reporter, "onyx-native", args.skip_build)
+    native_steps(
+        reporter, f"{reporter.label}-1024", args.runs, case, False,
+        detail_key="replay", check_name="native-replay-1024",
+    )
+    if args.expect_replay_sha256:
+        runs = reporter.details["replay"]["runs"]
+        if not runs or any(run["output_sha256"] != args.expect_replay_sha256 for run in runs):
+            raise RuntimeError("1024 replay PNG differs from the expected SHA-256")
+    if acceptance_case is not None:
+        native_steps(
+            reporter, f"{reporter.label}-acceptance", args.runs, acceptance_case, False,
+            detail_key="acceptance", check_name="native-acceptance",
+        )
 
 
 def profiles_step(reporter):
@@ -248,10 +362,15 @@ def profiles_step(reporter):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="onyx-native-validate")
-    parser.add_argument("--suite", choices=("contract", "metal", "kernel", "h3", "h3-e2e", "profiles", "all"), default="all")
+    parser.add_argument("--suite", choices=("contract", "metal", "kernel", "h3", "h3-e2e", "candidate", "profiles", "all"), default="all")
     parser.add_argument("--label", default="local-validation")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--case", default="teapot-1024")
+    parser.add_argument("--acceptance-case", help="Optional end-to-end case, such as teapot-4096, run only after replay passes")
+    parser.add_argument("--expect-replay-sha256", help="Require the candidate 1024 PNG to match this SHA-256")
+    parser.add_argument("--screen", choices=("kernel", "adaln"), default="kernel")
+    parser.add_argument("--adaln-rows", type=int, default=1093)
+    parser.add_argument("--candidate-ready-at", type=iso_timestamp, help="Timezone-aware ISO 8601 candidate-ready timestamp")
     parser.add_argument("--variant", choices=("tile16", "tile32"), default="tile16")
     parser.add_argument("--m", type=int, default=1024)
     parser.add_argument("--n", type=int, default=21504)
@@ -262,8 +381,24 @@ def main(argv=None):
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Device capabilities JSON used in validation reports")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "artifacts/ci")
     args = parser.parse_args(argv)
-    reporter = Reporter(args.suite, args.label, args.variant, args.target.resolve())
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    if args.suite != "candidate" and (args.acceptance_case or args.expect_replay_sha256):
+        parser.error("--acceptance-case and --expect-replay-sha256 require --suite candidate")
+    if args.acceptance_case == "metal-only":
+        parser.error("--acceptance-case requires a 4096x4096 request")
+    if args.expect_replay_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.expect_replay_sha256):
+        parser.error("--expect-replay-sha256 requires 64 lowercase hexadecimal digits")
+    if args.candidate_ready_at and seconds_between(args.candidate_ready_at, utc_now()) < 0:
+        parser.error("--candidate-ready-at cannot be in the future")
+    if args.adaln_rows < 1:
+        parser.error("--adaln-rows must be positive")
+    reporter = Reporter(
+        args.suite, args.label, args.variant, args.target.resolve(),
+        candidate_ready_at=args.candidate_ready_at,
+    )
     case = case_file(args.case)
+    acceptance_case = case_file(args.acceptance_case) if args.acceptance_case else None
     try:
         if args.suite in ("h3", "h3-e2e") and case is None:
             raise ValueError("H3 validation requires a benchmark case")
@@ -278,6 +413,8 @@ def main(argv=None):
             kernel_step(reporter, args.variant, vars(args))
         if args.suite in ("h3", "h3-e2e", "all"):
             native_steps(reporter, args.label, args.runs, case, args.suite == "h3-e2e")
+        if args.suite == "candidate":
+            candidate_steps(reporter, args, case, acceptance_case)
         if args.suite == "profiles":
             profiles_step(reporter)
     except FileNotFoundError as error:

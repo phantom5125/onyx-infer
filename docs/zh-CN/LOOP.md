@@ -122,6 +122,8 @@ Evaluation {
 
 容差按 op、dtype 和 shape 预先定义。不能统一使用一个宽松像素误差掩盖中间阶段已经发散的问题。
 
+H3 candidate 搜索使用 `tools/native_validate.py --suite candidate`，先跑算子筛选，再跑固定请求的 1024 复验。只有 Case 需要 16 MP 耗时、内存或输出证据时，才增加 `--acceptance-case teapot-4096`。任一门失败都会跳过后续检查，命令见[验证文档](../VALIDATION.md#examples)。
+
 ## 4. 性能实验方法
 
 - 基准机和后台负载固定；记录 OS、Xcode、Metal library、供电和热状态。测量期间停止模型下载、构建和其他 GPU 任务，避免磁盘、内存与 page cache 竞争。
