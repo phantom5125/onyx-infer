@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- H3 W4 `--priority performance` reuses local vision features for repeated edits. Eligible [single-reference edits](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-dit-submission) use two-block submission, with a higher DiT memory peak. Text-only 1K requests on the verified M5 Max path [queue FC1 earlier](docs/NATIVE_TUNING.md#first-step-read-order).
+- The native runtime can be [packaged with its Metal library](docs/QUICKSTART.md#using-a-runtime-archive). An installer supports [verified preconverted bundles](docs/QUICKSTART.md#install-an-existing-preconverted-bundle) from a trusted provider. Neither change publishes binaries or model weights.
+- [Candidate validation](docs/VALIDATION.md) checks 1K before optional 4K replay. The [community runner](docs/VALIDATION.md#compare-h3-runtimes-on-the-same-mac) checks pinned inputs and records failed runs. Published benchmark tables are verified against the tagged release.
+- Optional profiling reports [VAE tile and PNG timings](docs/NATIVE_TUNING.md#vae-stage-timing) and [DiT weight read phases](docs/NATIVE_TUNING.md#dit-weight-read-diagnostics).
+
 ## 0.5.3
 
 - Native H3 generation accepts `--dit-attention block-sparse` for text-only 4096×4096 with `--priority performance` on M5 Max. The mode groups attention heads, fuses Q/K preparation and skips selected K/V tiles in later sampling steps. Native replay records the effective attention path. [Usage](docs/QUICKSTART.md#try-block-sparse-attention-at-4k) · [4K comparison](docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
