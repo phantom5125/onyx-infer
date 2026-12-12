@@ -29,6 +29,8 @@ The release runner, A/B comparator and `benchmarks/wait_idle.py` share a process
 
 The hosted `CI` workflow checks schema compatibility, Python, the CMake build, Metal probes, Q4 GEMM, and profile evidence. `Native validation` runs via manual dispatch or its weekly schedule on a runner labeled `self-hosted`, `macOS`, `ARM64`, and `onyx-metal`.
 
+Hosted CI exports the locked dependencies (including the reference extra) to a temporary requirements file and installs them from PyPI with `--require-hashes`. This avoids fetching wheels from the mirror recorded in `uv.lock`. The contract suite still runs `uv sync --locked --extra reference` to check the environment and install the project. Local and self-hosted runs keep their existing index configuration.
+
 The reference runner is an Apple Silicon Mac Studio with M5 Max and 36 GB of unified memory, macOS 27, Metal 4, Apple Clang 21, and Metal compiler `32023.921`. Stage and verify model artifacts before running hardware validation. A maintainer reviews contributions before dispatching self-hosted validation at the intended revision.
 
 ## Model preparation

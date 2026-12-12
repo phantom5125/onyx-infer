@@ -18,6 +18,18 @@ def test_ci_runs_contract_and_uploads_reports():
     assert any("upload-artifact@v4" in str(step.get("uses", "")) for step in steps)
 
 
+def test_hosted_ci_verifies_locked_hashes_before_contract():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    steps = workflow["jobs"]["contract-and-metal"]["steps"]
+    runs = [step["run"] for step in steps if "run" in step]
+    install = next(run for run in runs if "uv pip install" in run)
+    contract = next(run for run in runs if "--suite contract" in run)
+    assert runs.index(install) < runs.index(contract)
+    assert "uv export --locked --extra reference --no-emit-project" in install
+    assert '--output-file "$requirements"' in install
+    assert 'uv pip install --require-hashes --default-index https://pypi.org/simple -r "$requirements"' in install
+
+
 def test_profiles_suite_needs_no_gpu_or_model_package():
     """Profile checks must run without a Metal device."""
     source = (ROOT / "tools/native_validate.py").read_text()
