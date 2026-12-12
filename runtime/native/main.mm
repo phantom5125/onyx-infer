@@ -47,6 +47,10 @@ uint64_t optional_bytes(int argc, char** argv, const std::string& name) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 2 && std::string_view(argv[1]) == "--version") {
+    std::puts("onyx-native " ONYX_VERSION);
+    return 0;
+  }
   @autoreleasepool {
     try {
       if (argc < 2) throw std::runtime_error("Expected a native stage: text");
@@ -64,6 +68,12 @@ int main(int argc, char** argv) {
           onyx::StageOptions copy = options;
           copy.cache_bytes = optional_bytes(argc, argv, "--cache-bytes");
           copy.modulation_cache_dir = argument(argc, argv, "--modulation-cache", false);
+          copy.dit_attention_capture_dir = argument(argc, argv, "--capture-attention", false);
+          const std::string attention = argument(argc, argv, "--dit-attention", false);
+          if (!attention.empty() && attention != "dense" && attention != "block-sparse") {
+            throw std::runtime_error("Invalid --dit-attention. Use dense or block-sparse.");
+          }
+          copy.dit_block_sparse = attention == "block-sparse";
           copy.prefetch_weights = weight_prefetch(argc, argv);
           return copy;
         }();
@@ -76,7 +86,14 @@ int main(int argc, char** argv) {
         return 0;
       }
       if (stage == "vae") {
-        onyx::decode_image(argument(argc, argv, "--model"), argument(argc, argv, "--latent"), argument(argc, argv, "--config"), argument(argc, argv, "--output"), options);
+        const std::string precision = flag(argc, argv, "--vae-precision")
+            ? argument(argc, argv, "--vae-precision") : "fp32";
+        if (precision != "fp32" && precision != "bf16-ffn") {
+          throw std::runtime_error("Invalid --vae-precision. Use fp32 or bf16-ffn.");
+        }
+        onyx::decode_image(argument(argc, argv, "--model"), argument(argc, argv, "--latent"),
+                           argument(argc, argv, "--config"), argument(argc, argv, "--output"), options,
+                           precision == "bf16-ffn");
         return 0;
       }
       throw std::runtime_error("Unknown native stage: " + stage);

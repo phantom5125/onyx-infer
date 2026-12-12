@@ -16,3 +16,7 @@ Profiling-on and profiling-off runs produced the same PNG hash at each of 1024²
 ## 0.5.0 profiling validation
 
 The diagnostic was carried forward to the `586e304` tree. The clock starts inside each batch pool so releasing the previous decoder buffers is outside packing and assembly. The profile-on and profile-off PNG hashes matched at 4096² (441 tiles, batch 25) and 640×1024 (batch 1 and batch 25, including a partial batch). The 4096² PNG also matched the archived baseline. All 26 native tests passed, including the real-weight and MLX probes.
+
+## Integration with the v0.5.3 decoder
+
+The original executable and the updated decoder with profiling on and off produced identical PNG bytes within each of three fixed-latent cases. These cover 1024² FP32, 1024² BF16 FFN, and 4096² FP32, all with batch 25. The stage retained the requested numeric path. The 4K diagnostic measured 1.46 ms packing, 66.13 ms assembly, 16.324 s decoder time and 0.900 s PNG time. Packing plus assembly was 0.39% of 17.345 s. Each mode was sampled once for parity. No speedup is claimed. See `integration_053` in the linked measurements.

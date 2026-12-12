@@ -170,5 +170,184 @@
         }
       }
     ]
+  },
+  "integration_053": {
+    "base": "2915000",
+    "hardware": "M5 Max 36 GiB",
+    "fixture": "profile-stage-matrix-v1 fixed latents, seed 42",
+    "scope": "One fixed-latent replay per mode for parity. Memory is VAE process physical footprint from time -l.",
+    "runs": [
+      {
+        "size": 1024,
+        "mode": "base",
+        "precision": "fp32",
+        "peak_physical_bytes": 2468235352,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.228894,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "profile",
+        "precision": "fp32",
+        "peak_physical_bytes": 2468071512,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.217909,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "tile_loop_seconds": {
+          "packing": 5.6e-05,
+          "decoder": 1.108461,
+          "assembly": 0.003572,
+          "png": 0.057507
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "off",
+        "precision": "fp32",
+        "peak_physical_bytes": 2467989544,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.326031,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "base",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524776512,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.894091,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "profile",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524629056,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.898232,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "tile_loop_seconds": {
+          "packing": 5.6e-05,
+          "decoder": 0.780848,
+          "assembly": 0.00349,
+          "png": 0.057564
+        }
+      },
+      {
+        "size": 1024,
+        "mode": "off",
+        "precision": "bf16-ffn",
+        "peak_physical_bytes": 2524661872,
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.897419,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "base",
+        "precision": "fp32",
+        "peak_physical_bytes": 2554267856,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.205388,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "profile",
+        "precision": "fp32",
+        "peak_physical_bytes": 2553809008,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.344519,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "tile_loop_seconds": {
+          "packing": 0.00146,
+          "decoder": 16.323871,
+          "assembly": 0.066126,
+          "png": 0.900387
+        }
+      },
+      {
+        "size": 4096,
+        "mode": "off",
+        "precision": "fp32",
+        "peak_physical_bytes": 2553874568,
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.504086,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        }
+      }
+    ]
   }
 }
