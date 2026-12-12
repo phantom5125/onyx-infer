@@ -15,7 +15,7 @@ struct GateParameters {
 
 id<MTLComputePipelineState> load_gate(id<MTLDevice> device) {
   NSError* error = nil;
-  NSURL* url = [NSURL fileURLWithPath:@ONYX_Q4_METALLIB];
+  NSURL* url = native_metallib_url();
   id<MTLLibrary> library = [device newLibraryWithURL:url error:&error];
   if (!library) {
     throw std::runtime_error(std::string("Could not load OnyxAdaLN metallib: ") +

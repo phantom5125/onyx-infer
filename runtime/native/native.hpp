@@ -24,6 +24,8 @@
 
 namespace onyx {
 
+NSURL* native_metallib_url(const char* override_path = nullptr);
+
 // Each native stage takes --profile and --weights explicitly.
 // Missing or invalid values fail during stage argument parsing.
 struct StageOptions {

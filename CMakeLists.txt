@@ -73,6 +73,13 @@ add_custom_command(
   VERBATIM
 )
 add_custom_target(onyx_metal_library DEPENDS "${Q4_LIBRARY}")
+# Multi-config generators place the executables in a configuration subdirectory.
+if(CMAKE_CONFIGURATION_TYPES)
+  add_custom_command(TARGET onyx_metal_library POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${Q4_LIBRARY}" "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/onyx_q4.metallib"
+    VERBATIM)
+endif()
 
 find_library(FOUNDATION_FRAMEWORK Foundation REQUIRED)
 find_library(METAL_FRAMEWORK Metal REQUIRED)
@@ -95,7 +102,6 @@ add_library(onyx_graph STATIC runtime/native/graph.mm runtime/native/q4_nax.mm r
 add_dependencies(onyx_graph onyx_metal_library)
 target_include_directories(onyx_graph SYSTEM PRIVATE "${MPSCORE_INCLUDE_DIR}")
 target_include_directories(onyx_graph PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_compile_definitions(onyx_graph PRIVATE ONYX_Q4_METALLIB="${Q4_LIBRARY}")
 target_link_libraries(onyx_graph PUBLIC onyx_weight_store "${MPSGRAPH_FRAMEWORK}" "${MPS_FRAMEWORK}")
 if(ONYX_MLX_AVAILABLE)
   target_include_directories(onyx_graph SYSTEM PUBLIC "${MLX_PACKAGE_DIR}/include" "${MLX_PACKAGE_DIR}/include/metal_cpp")
@@ -106,6 +112,18 @@ endif()
 add_executable(onyx-native runtime/native/main.mm runtime/native/text.mm runtime/native/dit.mm runtime/native/vae.mm)
 target_compile_definitions(onyx-native PRIVATE ONYX_VERSION="${PROJECT_VERSION}")
 target_link_libraries(onyx-native PRIVATE onyx_graph "${COREGRAPHICS_FRAMEWORK}" "${IMAGEIO_FRAMEWORK}" "${UNIFORM_TYPEIDENTIFIERS_FRAMEWORK}")
+
+if(NOT ONYX_MLX_AVAILABLE)
+  install(TARGETS onyx-native RUNTIME DESTINATION bin)
+  install(FILES "${Q4_LIBRARY}" DESTINATION bin)
+  install(FILES LICENSE DESTINATION .)
+  install(FILES ops/metal/mlx_root/LICENSE DESTINATION . RENAME LICENSE.mlx)
+
+  set(CPACK_GENERATOR "TGZ")
+  set(CPACK_PACKAGE_FILE_NAME "onyx-infer-${PROJECT_VERSION}-macos-${CMAKE_SYSTEM_PROCESSOR}")
+  set(CPACK_PACKAGE_CHECKSUM "SHA256")
+  include(CPack)
+endif()
 
 add_executable(onyx-metal-bench tools/metal_bench.mm)
 add_dependencies(onyx-metal-bench onyx_metal_library)
@@ -128,6 +146,9 @@ add_executable(onyx-mtl4-counter-probe tools/mtl4_counter_probe.mm)
 target_link_libraries(onyx-mtl4-counter-probe PRIVATE onyx_weight_store)
 
 enable_testing()
+add_test(NAME onyx_relocated_metal
+  COMMAND "${CMAKE_COMMAND}" "-DPROBE=$<TARGET_FILE:onyx-dit-gate-probe>" "-DSHADERS=${Q4_LIBRARY}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/relocated_metal.cmake")
 add_test(NAME onyx_native_version COMMAND onyx-native --version)
 set_tests_properties(onyx_native_version PROPERTIES PASS_REGULAR_EXPRESSION "onyx-native ${PROJECT_VERSION}")
 add_test(NAME onyx_dit_modulation_single COMMAND onyx-dit-modulation-probe 1 --verify-only)

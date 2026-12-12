@@ -21,7 +21,7 @@ id<MTLLibrary> nax_library(id<MTLDevice> device) {
   static dispatch_once_t once;
   dispatch_once(&once, ^{
     NSError* error = nil;
-    NSURL* url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:ONYX_Q4_METALLIB]];
+    NSURL* url = native_metallib_url();
     library = [device newLibraryWithURL:url error:&error];
     if (!library) throw std::runtime_error(std::string("Could not load the q4 kernel library: ") + error.localizedDescription.UTF8String);
   });
