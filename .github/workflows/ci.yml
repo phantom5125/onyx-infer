@@ -22,6 +22,12 @@ jobs:
           enable-cache: true
       - name: Check release benchmark tables
         run: python tools/build_release_benchmarks.py --check --published
+      - name: Install locked dependencies from PyPI
+        run: |
+          requirements="$RUNNER_TEMP/onyx-requirements.txt"
+          uv export --locked --extra reference --no-emit-project --format requirements.txt --output-file "$requirements" > /dev/null
+          uv venv --python 3.13
+          uv pip install --require-hashes --default-index https://pypi.org/simple -r "$requirements"
       - name: Contract validation
         run: python tools/native_validate.py --suite contract --label contract-${{ github.sha }}
       - name: Metal probes and Q4 GEMM
