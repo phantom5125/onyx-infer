@@ -240,3 +240,16 @@ The [static plans](../benchmarks/results/h3-dit-weight-budget-v1.json) charge sc
 | W3 FFN estimate | 10 GiB | 50 | 0 | 9,900,768,320 |
 
 The W3 estimate assumes tightly packed three-bit values for the 50 blocks' FC1 and FC2 matrices with unchanged group size and F32 scales. The token refiner stays W4. There is no W3 runtime in this comparison. These estimates exclude allocator overhead, other files, modulation tables, activations and GPU workspace. Measure those costs at each resolution before judging device fit. Read bytes alone cannot establish latency, swap or image quality.
+
+## VAE output precision and DiT buffer reuse
+
+Two M5 Max 36 GiB experiments at `0059ecb` left both execution paths unchanged. Each comparison used three paired blocks after warmup. The numbers below are medians of the three block medians.
+
+| Experiment | Control | Candidate | Decision |
+| --- | ---: | ---: | --- |
+| 4K fixed-latent VAE with BF16 FFN input | 15.569 s | 15.375 s | Keep the original output projection |
+| 1K teapot, warm dense DiT | 7.625 s | 7.566 s | Keep allocation per read |
+
+The [VAE probe](../kernel-agent/contract-vae-w2.md) reduced cumulative output projection time from 3.648 to 1.620 s including packing. Overall VAE improvement was smaller than the candidate's spread. Physical peak grew by 0.236 GiB, PNG hashes changed and the 1K timing series failed the stability check. The existing `bf16-ffn` profile still uses its regular output projection. [Timing and quality measurements](../benchmarks/results/m5-max-36gb-vae-w2-v1.json)
+
+The [buffer probe](../kernel-agent/contract-dit-buffer-pool.md) reused 1,188 of 1,200 block projection buffers at a constant read volume of 59,514,797,120 bytes. Whole-request time moved from 11.651 to 11.500 s, but DiT time increased in two blocks and exposed prefetch waits grew. The 578,027,520-byte pool excluded scales and other tensors. [Timings, wait counters and output hashes](../benchmarks/results/m5-max-36gb-dit-buffer-pool-v1.json)

@@ -1,0 +1,2615 @@
+{
+  "base": "0059ecb",
+  "machine": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "patch_sha256": "ccc705b12eaca281b8040f194040ec4e614ac2df82611435ee8215a6e6892fe1",
+  "shader_source_sha256": "98e0ed9281975b30a2c4e9828ee0a56344f2f786e81a0cf74b1f051f50e20ce3",
+  "arms": {
+    "F": "FP32",
+    "A": "bf16-ffn",
+    "B": "bf16-ffn plus BF16 operands for W2 with FP32 accumulation"
+  },
+  "quality": "8-bit RGB. AB uses A as the reference. FA and FB use F. Each block-zero sample is excluded from timing summaries.",
+  "fixed_4096": {
+    "base": "0059ecb",
+    "binary": "fbd30683b76fb6b9e1c7973913e04fbfb8811ec218d85ea9ce12a0d11e91c780",
+    "metal": "a4b9a1cf2acbf1502a45791796e7c003c92a65e84b9623c965d0511988184e38",
+    "samples": [
+      {
+        "size": 4096,
+        "arm": "F",
+        "block": 0,
+        "position": 0,
+        "wall": 17.160782541846856,
+        "peak": 2553972896,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "6510c2f15646e151a4f39748d085b240c3830e97ed6dc9554cd64b2094d6615a",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 17.126207,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 185738585,
+          "later_batches_ns": 2377488552
+        },
+        "tile": {
+          "packing": 0.001528,
+          "decoder": 16.097067,
+          "assembly": 0.063041,
+          "png": 0.897251
+        },
+        "w2_seconds": 2.563227137
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 0,
+        "position": 1,
+        "wall": 15.050396374892443,
+        "peak": 2757314696,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.016448,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 192352919,
+          "later_batches_ns": 3288886556
+        },
+        "tile": {
+          "packing": 0.00197,
+          "decoder": 13.954676,
+          "assembly": 0.095971,
+          "png": 0.908516
+        },
+        "w2_seconds": 3.481239475
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 0,
+        "position": 2,
+        "wall": 15.280553125077859,
+        "peak": 2993391824,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.240632,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 113088588,
+          "later_batches_ns": 1502912389
+        },
+        "tile": {
+          "packing": 0.002187,
+          "decoder": 14.159959,
+          "assembly": 0.103529,
+          "png": 0.902975
+        },
+        "w2_seconds": 1.616000977
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 1,
+        "position": 0,
+        "wall": 15.350881250109524,
+        "peak": 2740259048,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.314482,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 187797375,
+          "later_batches_ns": 3364629257
+        },
+        "tile": {
+          "packing": 0.002217,
+          "decoder": 14.242708,
+          "assembly": 0.098329,
+          "png": 0.91026
+        },
+        "w2_seconds": 3.552426632
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 1,
+        "position": 1,
+        "wall": 15.36241454188712,
+        "peak": 2993162376,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.32035,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 112759249,
+          "later_batches_ns": 1514283377
+        },
+        "tile": {
+          "packing": 0.001952,
+          "decoder": 14.254414,
+          "assembly": 0.088437,
+          "png": 0.905559
+        },
+        "w2_seconds": 1.627042626
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 1,
+        "position": 2,
+        "wall": 15.476436958881095,
+        "peak": 2993227984,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.43045,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 109298163,
+          "later_batches_ns": 1504245748
+        },
+        "tile": {
+          "packing": 0.001986,
+          "decoder": 14.366207,
+          "assembly": 0.095025,
+          "png": 0.905453
+        },
+        "w2_seconds": 1.613543911
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 1,
+        "position": 3,
+        "wall": 15.859062457922846,
+        "peak": 2740308248,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.824461,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 197479918,
+          "later_batches_ns": 3526121833
+        },
+        "tile": {
+          "packing": 0.002045,
+          "decoder": 14.75366,
+          "assembly": 0.100573,
+          "png": 0.902584
+        },
+        "w2_seconds": 3.723601751
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 2,
+        "position": 0,
+        "wall": 15.34622645820491,
+        "peak": 2993293520,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.308198,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 111949754,
+          "later_batches_ns": 1503270298
+        },
+        "tile": {
+          "packing": 0.00195,
+          "decoder": 14.242849,
+          "assembly": 0.094944,
+          "png": 0.905565
+        },
+        "w2_seconds": 1.615220052
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 2,
+        "position": 1,
+        "wall": 15.765069542219862,
+        "peak": 2739996784,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.729656,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 184695378,
+          "later_batches_ns": 3501186579
+        },
+        "tile": {
+          "packing": 0.002222,
+          "decoder": 14.653857,
+          "assembly": 0.101043,
+          "png": 0.907788
+        },
+        "w2_seconds": 3.685881957
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 2,
+        "position": 2,
+        "wall": 15.552337458124384,
+        "peak": 2757183696,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.517024,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 195090959,
+          "later_batches_ns": 3445937882
+        },
+        "tile": {
+          "packing": 0.001944,
+          "decoder": 14.444454,
+          "assembly": 0.096314,
+          "png": 0.911505
+        },
+        "w2_seconds": 3.641028841
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 2,
+        "position": 3,
+        "wall": 15.55944325006567,
+        "peak": 2993342696,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.520951,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 112893290,
+          "later_batches_ns": 1526336258
+        },
+        "tile": {
+          "packing": 0.002017,
+          "decoder": 14.440938,
+          "assembly": 0.099155,
+          "png": 0.906908
+        },
+        "w2_seconds": 1.639229548
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 3,
+        "position": 0,
+        "wall": 15.887451332993805,
+        "peak": 2740177176,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.850696,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 201073040,
+          "later_batches_ns": 3520475875
+        },
+        "tile": {
+          "packing": 0.002316,
+          "decoder": 14.774747,
+          "assembly": 0.107008,
+          "png": 0.904681
+        },
+        "w2_seconds": 3.721548915
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 3,
+        "position": 1,
+        "wall": 15.183866292005405,
+        "peak": 2993293496,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.145857,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 113529415,
+          "later_batches_ns": 1484963753
+        },
+        "tile": {
+          "packing": 0.002232,
+          "decoder": 14.078271,
+          "assembly": 0.100095,
+          "png": 0.904489
+        },
+        "w2_seconds": 1.598493168
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 3,
+        "position": 2,
+        "wall": 14.80990841682069,
+        "peak": 2993359008,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "debacbe772c17f0f8348eb3c8e3264eb62c9dee0e13529cb091bdd3a0c306078",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 14.771049,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 109619125,
+          "later_batches_ns": 1457918289
+        },
+        "tile": {
+          "packing": 0.001746,
+          "decoder": 13.707731,
+          "assembly": 0.083184,
+          "png": 0.915759
+        },
+        "w2_seconds": 1.567537414
+      },
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 3,
+        "position": 3,
+        "wall": 15.183170542120934,
+        "peak": 2740226208,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "23cc643a2b803c7db3e95f23c326283ae3959d9cfcefcd0641d1eefe57697a18",
+        "latent_sha256": "f7844686624c3eb88246a29e9b4ef7f766b77072f634f44ba60aff403f2dbc8d",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 15.143571,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 191316584,
+          "later_batches_ns": 3382171370
+        },
+        "tile": {
+          "packing": 0.00194,
+          "decoder": 14.084328,
+          "assembly": 0.092204,
+          "png": 0.897393
+        },
+        "w2_seconds": 3.573487954
+      }
+    ],
+    "quality": {
+      "FA": {
+        "max": 2,
+        "psnr": 61.16766667087424,
+        "mae": 0.04969233274459839,
+        "p99": 1,
+        "dark_mae": 0.03505393884933527,
+        "edge_mae": 0.06731704707779435,
+        "overlap_mae": 0.04671141071084105
+      },
+      "FB": {
+        "max": 4,
+        "psnr": 59.69887802043117,
+        "mae": 0.06966410080591838,
+        "p99": 1,
+        "dark_mae": 0.04874339300937766,
+        "edge_mae": 0.09415987745071322,
+        "overlap_mae": 0.06565231511622299
+      },
+      "AB": {
+        "max": 4,
+        "psnr": 60.11240573162301,
+        "mae": 0.06334793567657471,
+        "p99": 1,
+        "dark_mae": 0.04376632323691528,
+        "edge_mae": 0.08570081851175002,
+        "overlap_mae": 0.05838543927228009
+      }
+    },
+    "summary": {
+      "A": {
+        "wall": {
+          "blocks": [
+            15.604971854016185,
+            15.658703500172123,
+            15.53531093755737
+          ],
+          "median": 15.604971854016185,
+          "spread": 0.007907259543245945
+        },
+        "vae": {
+          "blocks": [
+            15.569471499999999,
+            15.623339999999999,
+            15.4971335
+          ],
+          "median": 15.569471499999999,
+          "spread": 0.008106023380433855
+        },
+        "decoder": {
+          "blocks": [
+            14.498184,
+            14.549155500000001,
+            14.429537499999999
+          ],
+          "median": 14.498184,
+          "spread": 0.00825055055171066
+        },
+        "w2": {
+          "blocks": [
+            3.6380141915,
+            3.663455399,
+            3.6475184345000002
+          ],
+          "median": 3.6475184345000002,
+          "spread": 0.006974935961766451
+        },
+        "first": {
+          "blocks": [
+            0.1926386465,
+            0.1898931685,
+            0.196194812
+          ],
+          "median": 0.1926386465,
+          "spread": 0.032712249667929474
+        },
+        "peak_gib": {
+          "blocks": [
+            2.5520880222320557,
+            2.559824138879776,
+            2.5520116947591305
+          ],
+          "median": 2.5520880222320557,
+          "spread": 0.003061196969927691
+        }
+      },
+      "B": {
+        "wall": {
+          "blocks": [
+            15.419425750384107,
+            15.45283485413529,
+            14.996887354413047
+          ],
+          "median": 15.419425750384107,
+          "spread": 0.029569680940347887
+        },
+        "vae": {
+          "blocks": [
+            15.375399999999999,
+            15.4145745,
+            14.958452999999999
+          ],
+          "median": 15.375399999999999,
+          "spread": 0.02966566723467369
+        },
+        "decoder": {
+          "blocks": [
+            14.3103105,
+            14.3418935,
+            13.893001000000002
+          ],
+          "median": 14.3103105,
+          "spread": 0.031368466812791915
+        },
+        "w2": {
+          "blocks": [
+            1.6202932685,
+            1.6272248,
+            1.5830152910000002
+          ],
+          "median": 1.6202932685,
+          "spread": 0.027284880990048912
+        },
+        "first": {
+          "blocks": [
+            0.111028706,
+            0.112421522,
+            0.11157427
+          ],
+          "median": 0.11157427,
+          "spread": 0.01248330820358485
+        },
+        "peak_gib": {
+          "blocks": [
+            2.7876302413642406,
+            2.787744726985693,
+            2.7877523116767406
+          ],
+          "median": 2.787744726985693,
+          "spread": 4.378819599884637e-05
+        }
+      }
+    }
+  },
+  "fixed_1024": {
+    "base": "0059ecb",
+    "binary": "fbd30683b76fb6b9e1c7973913e04fbfb8811ec218d85ea9ce12a0d11e91c780",
+    "metal": "a4b9a1cf2acbf1502a45791796e7c003c92a65e84b9623c965d0511988184e38",
+    "samples": [
+      {
+        "size": 1024,
+        "arm": "F",
+        "block": 0,
+        "position": 0,
+        "wall": 1.4936875000130385,
+        "peak": 2468137000,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "69240ef74e6347f5ddbe00e86499536c716b4ea61a76129425ae92557795cacc",
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.283779,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 186107127,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 7.1e-05,
+          "decoder": 1.145907,
+          "assembly": 0.003358,
+          "png": 0.057462
+        },
+        "w2_seconds": 0.186107127
+      },
+      {
+        "size": 1024,
+        "arm": "A",
+        "block": 0,
+        "position": 1,
+        "wall": 1.0285672908648849,
+        "peak": 2524809376,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.001013,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 198943539,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 5.6e-05,
+          "decoder": 0.869567,
+          "assembly": 0.003265,
+          "png": 0.057296
+        },
+        "w2_seconds": 0.198943539
+      },
+      {
+        "size": 1024,
+        "arm": "B",
+        "block": 0,
+        "position": 2,
+        "wall": 1.0335521248634905,
+        "peak": 2778794120,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.004735,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 209373791,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 6.9e-05,
+          "decoder": 0.893339,
+          "assembly": 0.003254,
+          "png": 0.058136
+        },
+        "w2_seconds": 0.209373791
+      },
+      {
+        "size": 1024,
+        "arm": "B",
+        "block": 0,
+        "position": 3,
+        "wall": 0.9162901660893112,
+        "peak": 2778630232,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+        "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.885982,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 110257456,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 6e-05,
+          "decoder": 0.765997,
+          "assembly": 0.003574,
+          "png": 0.058703
+        },
+        "w2_seconds": 0.110257456
+      }
+    ],
+    "quality": {
+      "FA": {
+        "max": 2,
+        "psnr": 61.140175911294875,
+        "mae": 0.05000940958658854,
+        "p99": 1,
+        "dark_mae": 0.03555584796420918,
+        "edge_mae": 0.06715074696147251,
+        "overlap_mae": 0.04595801943824405
+      },
+      "FB": {
+        "max": 2,
+        "psnr": 59.66094947600497,
+        "mae": 0.07026926676432292,
+        "p99": 1,
+        "dark_mae": 0.05020552151083374,
+        "edge_mae": 0.09437007985903885,
+        "overlap_mae": 0.06478809175037202
+      },
+      "AB": {
+        "max": 2,
+        "psnr": 60.05983680220754,
+        "mae": 0.06409835815429688,
+        "p99": 1,
+        "dark_mae": 0.04523677473734345,
+        "edge_mae": 0.08645060412224591,
+        "overlap_mae": 0.05750892275855655
+      }
+    }
+  },
+  "moka_1024": {
+    "samples": [
+      {
+        "size": 1024,
+        "arm": "F",
+        "block": 0,
+        "position": 0,
+        "wall": 1.2691425830125809,
+        "peak": 2468038696,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "6f6fc7faf79704c300610b82d04a90246bb4cfe5185f39ec5752db67b708a1ae",
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.240483,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.fp32.v1"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 186070083,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 5.9e-05,
+          "decoder": 1.147691,
+          "assembly": 0.003324,
+          "png": 0.03464
+        },
+        "w2_seconds": 0.186070083
+      },
+      {
+        "size": 1024,
+        "arm": "A",
+        "block": 0,
+        "position": 1,
+        "wall": 1.0236642088275403,
+        "peak": 2524645440,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "9d567e5d8795573f2427ff459ca6dc2b203f78d0f10c7eaff1a9c851ce382589",
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 0.994342,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 207913750,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 5.8e-05,
+          "decoder": 0.893807,
+          "assembly": 0.003874,
+          "png": 0.036011
+        },
+        "w2_seconds": 0.20791375
+      },
+      {
+        "size": 1024,
+        "arm": "B",
+        "block": 0,
+        "position": 2,
+        "wall": 1.1186341249849647,
+        "peak": 2778531976,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "458d26488984dc84099718761fe9d943e37ffea7c643967274528fa6bb729592",
+        "latent_sha256": "4b087644fbbe897ecc0f3fe2f4eae416a574c6dc9e765cf6ecad9d04e362f60f",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 1.089565,
+          "tiles": 25,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 24,
+          "first_batch_ns": 131926206,
+          "later_batches_ns": 0
+        },
+        "tile": {
+          "packing": 6.1e-05,
+          "decoder": 0.996035,
+          "assembly": 0.003555,
+          "png": 0.034073
+        },
+        "w2_seconds": 0.131926206
+      }
+    ],
+    "quality": {
+      "FA": {
+        "max": 4,
+        "psnr": 63.85283170689767,
+        "mae": 0.02664629618326823,
+        "p99": 1,
+        "dark_mae": 0.07396275666832111,
+        "edge_mae": 0.11868000258949958,
+        "overlap_mae": 0.02942693801153274
+      },
+      "FB": {
+        "max": 3,
+        "psnr": 62.50534420050045,
+        "mae": 0.03611119588216146,
+        "p99": 1,
+        "dark_mae": 0.1042022831302046,
+        "edge_mae": 0.1583640836408364,
+        "overlap_mae": 0.03955005464099702
+      },
+      "AB": {
+        "max": 3,
+        "psnr": 62.93977035199709,
+        "mae": 0.03276824951171875,
+        "p99": 1,
+        "dark_mae": 0.09564506198366095,
+        "edge_mae": 0.14313873103760907,
+        "overlap_mae": 0.035092308407738096
+      }
+    }
+  },
+  "teapot_4096": {
+    "samples": [
+      {
+        "size": 4096,
+        "arm": "A",
+        "block": 0,
+        "position": 0,
+        "wall": 14.524180750129744,
+        "peak": 2800339104,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "33d66641e08184ac0c6a0a4ad41b1d371d27c71f575a9393a99feca1ae4221de",
+        "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 14.479591,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 219652500,
+          "later_batches_ns": 2870434615
+        },
+        "tile": {
+          "packing": 0.00159,
+          "decoder": 13.725656,
+          "assembly": 0.07862,
+          "png": 0.587678
+        },
+        "w2_seconds": 3.090087115
+      },
+      {
+        "size": 4096,
+        "arm": "B",
+        "block": 0,
+        "position": 1,
+        "wall": 13.326068750116974,
+        "peak": 3061532856,
+        "swap_delta": 0,
+        "overlap": [],
+        "png_sha256": "a72e3ce8261ee93945d83cf362af5da860352c9338c51a73e40e90b3131224ae",
+        "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+        "stage": {
+          "stage": "vae",
+          "profile": "performance",
+          "weights": "resident",
+          "seconds": 13.287805,
+          "tiles": 441,
+          "decode_batch": 25,
+          "numeric_path": "probe.bf16-w1-w2.f32acc"
+        },
+        "projection": {
+          "w2_calls": 432,
+          "first_batch_ns": 287283082,
+          "later_batches_ns": 1649466743
+        },
+        "tile": {
+          "packing": 0.002118,
+          "decoder": 12.525091,
+          "assembly": 0.081913,
+          "png": 0.584435
+        },
+        "w2_seconds": 1.936749825
+      }
+    ],
+    "quality": {
+      "FA": {
+        "max": 1,
+        "psnr": 68.110337107131,
+        "mae": 0.010047237078348795,
+        "p99": 1,
+        "dark_mae": 0.008997258747529494,
+        "edge_mae": 0.03870233352305066,
+        "overlap_mae": 0.009121402693383488
+      },
+      "FB": {
+        "max": 1,
+        "psnr": 66.97509527219867,
+        "mae": 0.013048807779947916,
+        "p99": 1,
+        "dark_mae": 0.012224782702581524,
+        "edge_mae": 0.05121251687926166,
+        "overlap_mae": 0.012038204993730709
+      },
+      "AB": {
+        "max": 1,
+        "psnr": 67.83540677322596,
+        "mae": 0.010703841845194498,
+        "p99": 1,
+        "dark_mae": 0.010531746895203432,
+        "edge_mae": 0.044430314793744284,
+        "overlap_mae": 0.009833140432098765
+      }
+    },
+    "reference_png": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+    "scope": "Quality only. A concurrent custom Onyx executable was observed outside the standard process-name filter. Discard these wall times, peaks and swap for performance comparisons."
+  },
+  "excluded_1024_series": [
+    {
+      "reason": "VAE block spread above 5%",
+      "samples": [
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 0,
+          "wall": 1.0946610828395933,
+          "peak": 2524923968,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.062403,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 219722290,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.5e-05,
+            "decoder": 0.940154,
+            "assembly": 0.003464,
+            "png": 0.060445
+          },
+          "w2_seconds": 0.21972229
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 1,
+          "wall": 1.0134197908919305,
+          "peak": 2778613824,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.984566,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 120592877,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.6e-05,
+            "decoder": 0.865315,
+            "assembly": 0.003871,
+            "png": 0.061211
+          },
+          "w2_seconds": 0.120592877
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 2,
+          "wall": 0.9694649998564273,
+          "peak": 2778679432,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.941202,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 116540002,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.1e-05,
+            "decoder": 0.82122,
+            "assembly": 0.003687,
+            "png": 0.058639
+          },
+          "w2_seconds": 0.116540002
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 3,
+          "wall": 1.1748306669760495,
+          "peak": 2524809352,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.147615,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 249749707,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.7e-05,
+            "decoder": 1.022849,
+            "assembly": 0.003824,
+            "png": 0.059504
+          },
+          "w2_seconds": 0.249749707
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 0,
+          "wall": 1.0720274581108242,
+          "peak": 2778761400,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.042529,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 126518210,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.4e-05,
+            "decoder": 0.914662,
+            "assembly": 0.003452,
+            "png": 0.059679
+          },
+          "w2_seconds": 0.12651821
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 1,
+          "wall": 1.2712930000852793,
+          "peak": 2524727336,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.2453,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 275635750,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6e-05,
+            "decoder": 1.108986,
+            "assembly": 0.003711,
+            "png": 0.058497
+          },
+          "w2_seconds": 0.27563575
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 2,
+          "wall": 1.3184194159694016,
+          "peak": 2524809280,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.286532,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 287159046,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.5e-05,
+            "decoder": 1.144395,
+            "assembly": 0.00414,
+            "png": 0.07926
+          },
+          "w2_seconds": 0.287159046
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 3,
+          "wall": 1.157748500118032,
+          "peak": 2778679336,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.128507,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 132761583,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6e-05,
+            "decoder": 1.013907,
+            "assembly": 0.003299,
+            "png": 0.057906
+          },
+          "w2_seconds": 0.132761583
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 0,
+          "wall": 1.24422112503089,
+          "peak": 2524727384,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.213317,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 274642082,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.9e-05,
+            "decoder": 1.095403,
+            "assembly": 0.003898,
+            "png": 0.06071
+          },
+          "w2_seconds": 0.274642082
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 1,
+          "wall": 1.0129969171248376,
+          "peak": 2778679384,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.984712,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 120017541,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6e-05,
+            "decoder": 0.86276,
+            "assembly": 0.003538,
+            "png": 0.059894
+          },
+          "w2_seconds": 0.120017541
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 2,
+          "wall": 1.0942269589286298,
+          "peak": 2778630184,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.064961,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 127277668,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.7e-05,
+            "decoder": 0.951851,
+            "assembly": 0.003674,
+            "png": 0.058007
+          },
+          "w2_seconds": 0.127277668
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 3,
+          "wall": 1.340653750114143,
+          "peak": 2524776512,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.310573,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 305518877,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.4e-05,
+            "decoder": 1.192122,
+            "assembly": 0.003744,
+            "png": 0.060223
+          },
+          "w2_seconds": 0.305518877
+        }
+      ],
+      "summary": {
+        "A": {
+          "wall": {
+            "blocks": [
+              1.1347458749078214,
+              1.2948562080273405,
+              1.2924374375725165
+            ],
+            "median": 1.2924374375725165,
+            "spread": 0.12388246306160992
+          },
+          "vae": {
+            "blocks": [
+              1.105009,
+              1.265916,
+              1.2619449999999999
+            ],
+            "median": 1.2619449999999999,
+            "spread": 0.12750714175340458
+          },
+          "decoder": {
+            "blocks": [
+              0.9815015,
+              1.1266905,
+              1.1437624999999998
+            ],
+            "median": 1.1266905,
+            "spread": 0.14401559256956525
+          },
+          "w2": {
+            "blocks": [
+              0.2347359985,
+              0.28139739799999997,
+              0.29008047950000004
+            ],
+            "median": 0.28139739799999997,
+            "spread": 0.19667730189886143
+          },
+          "first": {
+            "blocks": [
+              0.2347359985,
+              0.28139739799999997,
+              0.29008047950000004
+            ],
+            "median": 0.28139739799999997,
+            "spread": 0.19667730189886143
+          },
+          "peak_gib": {
+            "blocks": [
+              2.351465318351984,
+              2.3513737209141254,
+              2.3513584844768047
+            ],
+            "median": 2.3513737209141254,
+            "spread": 4.543466409829476e-05
+          }
+        },
+        "B": {
+          "wall": {
+            "blocks": [
+              0.9914423953741789,
+              1.1148879791144282,
+              1.0536119380267337
+            ],
+            "median": 1.0536119380267337,
+            "spread": 0.11716418472957454
+          },
+          "vae": {
+            "blocks": [
+              0.9628840000000001,
+              1.085518,
+              1.0248365000000002
+            ],
+            "median": 1.0248365000000002,
+            "spread": 0.11966201437985463
+          },
+          "decoder": {
+            "blocks": [
+              0.8432675,
+              0.9642845,
+              0.9073055
+            ],
+            "median": 0.9073055,
+            "spread": 0.13338065293332846
+          },
+          "w2": {
+            "blocks": [
+              0.11856643950000001,
+              0.1296398965,
+              0.12364760450000001
+            ],
+            "median": 0.12364760450000001,
+            "spread": 0.08955658336268035
+          },
+          "first": {
+            "blocks": [
+              0.11856643950000001,
+              0.1296398965,
+              0.12364760450000001
+            ],
+            "median": 0.12364760450000001,
+            "spread": 0.08955658336268035
+          },
+          "peak_gib": {
+            "blocks": [
+              2.5878163315355778,
+              2.58788500726223,
+              2.5878239274024963
+            ],
+            "median": 2.5878239274024963,
+            "spread": 2.6538021356452172e-05
+          }
+        }
+      }
+    },
+    {
+      "reason": "VAE block spread above 5%",
+      "samples": [
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 0,
+          "wall": 1.0750232499558479,
+          "peak": 2524727312,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.036193,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 212805539,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.8e-05,
+            "decoder": 0.91921,
+            "assembly": 0.003239,
+            "png": 0.057975
+          },
+          "w2_seconds": 0.212805539
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 1,
+          "wall": 0.9087544169742614,
+          "peak": 2778843248,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.880719,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 109352668,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.1e-05,
+            "decoder": 0.772023,
+            "assembly": 0.003258,
+            "png": 0.058298
+          },
+          "w2_seconds": 0.109352668
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 2,
+          "wall": 0.9291032499168068,
+          "peak": 2778810480,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.900556,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 111849497,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.7e-05,
+            "decoder": 0.786803,
+            "assembly": 0.003557,
+            "png": 0.06046
+          },
+          "w2_seconds": 0.111849497
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 3,
+          "wall": 0.985055334167555,
+          "peak": 2524842072,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.957214,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 188872579,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.6e-05,
+            "decoder": 0.840745,
+            "assembly": 0.00324,
+            "png": 0.057353
+          },
+          "w2_seconds": 0.188872579
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 0,
+          "wall": 0.8999929160345346,
+          "peak": 2778646640,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.871714,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 109806000,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6e-05,
+            "decoder": 0.760893,
+            "assembly": 0.003647,
+            "png": 0.058919
+          },
+          "w2_seconds": 0.109806
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 1,
+          "wall": 0.9978092079982162,
+          "peak": 2524743816,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.97019,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 199155956,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.5e-05,
+            "decoder": 0.862758,
+            "assembly": 0.003239,
+            "png": 0.057676
+          },
+          "w2_seconds": 0.199155956
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 2,
+          "wall": 1.0013389580417424,
+          "peak": 2524956784,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.974092,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 196389958,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.5e-05,
+            "decoder": 0.857733,
+            "assembly": 0.003393,
+            "png": 0.058764
+          },
+          "w2_seconds": 0.196389958
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 3,
+          "wall": 0.8856511660851538,
+          "peak": 2778646616,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.857757,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 107773249,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.3e-05,
+            "decoder": 0.746832,
+            "assembly": 0.003237,
+            "png": 0.057618
+          },
+          "w2_seconds": 0.107773249
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 0,
+          "wall": 1.012373291188851,
+          "peak": 2524776488,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.985262,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 202933336,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.3e-05,
+            "decoder": 0.871808,
+            "assembly": 0.003347,
+            "png": 0.05757
+          },
+          "w2_seconds": 0.202933336
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 1,
+          "wall": 0.922160292044282,
+          "peak": 2778613824,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.894282,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 111836210,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.2e-05,
+            "decoder": 0.78435,
+            "assembly": 0.003746,
+            "png": 0.059806
+          },
+          "w2_seconds": 0.11183621
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 2,
+          "wall": 1.0480373750906438,
+          "peak": 2778728536,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.019404,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 126287331,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.8e-05,
+            "decoder": 0.906569,
+            "assembly": 0.003959,
+            "png": 0.061299
+          },
+          "w2_seconds": 0.126287331
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 3,
+          "wall": 1.206415208056569,
+          "peak": 2524743744,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.179423,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 275628252,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.4e-05,
+            "decoder": 1.068804,
+            "assembly": 0.003854,
+            "png": 0.058466
+          },
+          "w2_seconds": 0.275628252
+        }
+      ],
+      "summary": {
+        "A": {
+          "wall": {
+            "blocks": [
+              1.0300392920617014,
+              0.9995740830199793,
+              1.10939424962271
+            ],
+            "median": 1.0300392920617014,
+            "spread": 0.10661745377005706
+          },
+          "vae": {
+            "blocks": [
+              0.9967035,
+              0.9721409999999999,
+              1.0823425
+            ],
+            "median": 0.9967035,
+            "spread": 0.11056598075556077
+          },
+          "decoder": {
+            "blocks": [
+              0.8799775,
+              0.8602455,
+              0.9703060000000001
+            ],
+            "median": 0.8799775,
+            "spread": 0.12507194786230344
+          },
+          "w2": {
+            "blocks": [
+              0.200839059,
+              0.197772957,
+              0.23928079400000002
+            ],
+            "median": 0.200839059,
+            "spread": 0.20667213442779586
+          },
+          "first": {
+            "blocks": [
+              0.200839059,
+              0.197772957,
+              0.23928079400000002
+            ],
+            "median": 0.200839059,
+            "spread": 0.20667213442779586
+          },
+          "peak_gib": {
+            "blocks": [
+              2.351388979703188,
+              2.3514500819146633,
+              2.351366091519594
+            ],
+            "median": 2.351388979703188,
+            "spread": 3.571948146143148e-05
+          }
+        },
+        "B": {
+          "wall": {
+            "blocks": [
+              0.9189288334455341,
+              0.8928220410598442,
+              0.9850988335674629
+            ],
+            "median": 0.9189288334455341,
+            "spread": 0.10041777899342409
+          },
+          "vae": {
+            "blocks": [
+              0.8906375,
+              0.8647355,
+              0.956843
+            ],
+            "median": 0.8906375,
+            "spread": 0.10341749589479447
+          },
+          "decoder": {
+            "blocks": [
+              0.779413,
+              0.7538625000000001,
+              0.8454595
+            ],
+            "median": 0.779413,
+            "spread": 0.11752049298638838
+          },
+          "w2": {
+            "blocks": [
+              0.1106010825,
+              0.1087896245,
+              0.1190617705
+            ],
+            "median": 0.1106010825,
+            "spread": 0.09287563708971831
+          },
+          "first": {
+            "blocks": [
+              0.1106010825,
+              0.1087896245,
+              0.1190617705
+            ],
+            "median": 0.1106010825,
+            "spread": 0.09287563708971831
+          },
+          "peak_gib": {
+            "blocks": [
+              2.587984189391136,
+              2.5878163315355778,
+              2.5878391973674297
+            ],
+            "median": 2.5878391973674297,
+            "spread": 6.486409809742224e-05
+          }
+        }
+      }
+    },
+    {
+      "reason": "VAE block spread above 5%",
+      "samples": [
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 0,
+          "wall": 1.246695915935561,
+          "peak": 2524858480,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.213563,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 268557084,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.9e-05,
+            "decoder": 1.080213,
+            "assembly": 0.004344,
+            "png": 0.060899
+          },
+          "w2_seconds": 0.268557084
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 1,
+          "wall": 1.1514704588335007,
+          "peak": 2778728560,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.124769,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 136334998,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 9.9e-05,
+            "decoder": 0.996399,
+            "assembly": 0.004057,
+            "png": 0.059462
+          },
+          "w2_seconds": 0.136334998
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 1,
+          "position": 2,
+          "wall": 1.0680829999037087,
+          "peak": 2778515496,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.032745,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 125788792,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 7e-05,
+            "decoder": 0.901061,
+            "assembly": 0.003764,
+            "png": 0.061199
+          },
+          "w2_seconds": 0.125788792
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 1,
+          "position": 3,
+          "wall": 1.2356798751279712,
+          "peak": 2524629032,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.209124,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 267551459,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.5e-05,
+            "decoder": 1.082844,
+            "assembly": 0.004021,
+            "png": 0.063413
+          },
+          "w2_seconds": 0.267551459
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 0,
+          "wall": 0.9990480421110988,
+          "peak": 2778581056,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.972743,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 117217041,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.5e-05,
+            "decoder": 0.845933,
+            "assembly": 0.003779,
+            "png": 0.062648
+          },
+          "w2_seconds": 0.117217041
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 1,
+          "wall": 1.018308333819732,
+          "peak": 2524727360,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.991592,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 200486873,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5e-05,
+            "decoder": 0.873806,
+            "assembly": 0.003264,
+            "png": 0.059733
+          },
+          "w2_seconds": 0.200486873
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 2,
+          "position": 2,
+          "wall": 1.0128885000012815,
+          "peak": 2524645464,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.987946,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 198188210,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.5e-05,
+            "decoder": 0.864335,
+            "assembly": 0.003452,
+            "png": 0.057535
+          },
+          "w2_seconds": 0.19818821
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 2,
+          "position": 3,
+          "wall": 1.1217302919831127,
+          "peak": 2778548336,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.094776,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 132928376,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6e-05,
+            "decoder": 0.977569,
+            "assembly": 0.003393,
+            "png": 0.058151
+          },
+          "w2_seconds": 0.132928376
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 0,
+          "wall": 1.0093249999918044,
+          "peak": 2524596240,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.981778,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 196542462,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.4e-05,
+            "decoder": 0.854384,
+            "assembly": 0.003433,
+            "png": 0.059549
+          },
+          "w2_seconds": 0.196542462
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 1,
+          "wall": 0.9252287920098752,
+          "peak": 2778548288,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 0.899309,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 110826916,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 5.6e-05,
+            "decoder": 0.776437,
+            "assembly": 0.003669,
+            "png": 0.059402
+          },
+          "w2_seconds": 0.110826916
+        },
+        {
+          "size": 1024,
+          "arm": "B",
+          "block": 3,
+          "position": 2,
+          "wall": 1.0865951250307262,
+          "peak": 2778777688,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "6e1837cb0fcb0fa1d1c6c95cf3087d260e4c54fe22bc0beddded0e82d950ca69",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.056554,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "probe.bf16-w1-w2.f32acc"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 126665790,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 7.7e-05,
+            "decoder": 0.93447,
+            "assembly": 0.003331,
+            "png": 0.06387
+          },
+          "w2_seconds": 0.12666579
+        },
+        {
+          "size": 1024,
+          "arm": "A",
+          "block": 3,
+          "position": 3,
+          "wall": 1.2651370828971267,
+          "peak": 2524711000,
+          "swap_delta": 0,
+          "overlap": [],
+          "png_sha256": "2857a7951d41f78dc25f015710e03269f17eb98465d5842bb30071952b1ced9b",
+          "latent_sha256": "e29f217472f4ff529a1f28a37f6a3d9852fa3fe7b71b66c9b7742e2d90c069e8",
+          "stage": {
+            "stage": "vae",
+            "profile": "performance",
+            "weights": "resident",
+            "seconds": 1.236487,
+            "tiles": 25,
+            "decode_batch": 25,
+            "numeric_path": "vae.ffn-input.bf16-matmul-gate.v2"
+          },
+          "projection": {
+            "w2_calls": 24,
+            "first_batch_ns": 277189668,
+            "later_batches_ns": 0
+          },
+          "tile": {
+            "packing": 6.6e-05,
+            "decoder": 1.10935,
+            "assembly": 0.004004,
+            "png": 0.06152
+          },
+          "w2_seconds": 0.277189668
+        }
+      ],
+      "summary": {
+        "A": {
+          "wall": {
+            "blocks": [
+              1.2411878955317661,
+              1.0155984169105068,
+              1.1372310414444655
+            ],
+            "median": 1.1372310414444655,
+            "spread": 0.1983673241408576
+          },
+          "vae": {
+            "blocks": [
+              1.2113435,
+              0.989769,
+              1.1091324999999999
+            ],
+            "median": 1.1091324999999999,
+            "spread": 0.19977279540541812
+          },
+          "decoder": {
+            "blocks": [
+              1.0815285000000001,
+              0.8690705,
+              0.981867
+            ],
+            "median": 0.981867,
+            "spread": 0.21638164843099944
+          },
+          "w2": {
+            "blocks": [
+              0.2680542715,
+              0.1993375415,
+              0.23686606500000001
+            ],
+            "median": 0.23686606500000001,
+            "spread": 0.29010795615657314
+          },
+          "first": {
+            "blocks": [
+              0.2680542715,
+              0.1993375415,
+              0.23686606500000001
+            ],
+            "median": 0.23686606500000001,
+            "spread": 0.29010795615657314
+          },
+          "peak_gib": {
+            "blocks": [
+              2.3513508550822735,
+              2.3512974493205547,
+              2.351266909390688
+            ],
+            "median": 2.3512974493205547,
+            "spread": 3.570185967317671e-05
+          }
+        },
+        "B": {
+          "wall": {
+            "blocks": [
+              1.1097767293686047,
+              1.0603891670471057,
+              1.0059119585203007
+            ],
+            "median": 1.0603891670471057,
+            "spread": 0.09794967175828385
+          },
+          "vae": {
+            "blocks": [
+              1.078757,
+              1.0337595,
+              0.9779315
+            ],
+            "median": 1.0337595,
+            "spread": 0.09753284008514555
+          },
+          "decoder": {
+            "blocks": [
+              0.9487300000000001,
+              0.911751,
+              0.8554535000000001
+            ],
+            "median": 0.911751,
+            "spread": 0.10230479593660988
+          },
+          "w2": {
+            "blocks": [
+              0.131061895,
+              0.1250727085,
+              0.118746353
+            ],
+            "median": 0.1250727085,
+            "spread": 0.09846706086164284
+          },
+          "first": {
+            "blocks": [
+              0.131061895,
+              0.1250727085,
+              0.118746353
+            ],
+            "median": 0.1250727085,
+            "spread": 0.09846706086164284
+          },
+          "peak_gib": {
+            "blocks": [
+              2.5877934210002422,
+              2.5877400264143944,
+              2.5878315679728985
+            ],
+            "median": 2.5877934210002422,
+            "spread": 3.5374368665301605e-05
+          }
+        }
+      }
+    }
+  ]
+}
