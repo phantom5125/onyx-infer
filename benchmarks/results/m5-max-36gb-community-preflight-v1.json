@@ -1,0 +1,51 @@
+{
+  "machine": {
+    "target_id": "mac17-14-m5-max-36gb",
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "cpu_cores": 18,
+    "gpu_cores": 32,
+    "physical_memory_bytes": 38654705664,
+    "recommended_gpu_working_set_bytes": 30150672384,
+    "max_metal_buffer_bytes": 22613000192,
+    "unified_memory": true,
+    "metal": "Metal 4",
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "clang_version": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "metal_compiler_version": "32023.921 (metalfe-32023.921.6)",
+    "metal_target": "air64-apple-darwin27.0.0"
+  },
+  "implementation_revision": "eccdf321cf009e7c636253f7a3a477f076b8314c",
+  "weight_revision": "b8ebf14be96f02e5c58960620a101de71b0bd9f3",
+  "samples": {
+    "1024": {
+      "return_code": 2,
+      "missing": "5 files (49,296,196,495 bytes)",
+      "wall_seconds": [
+        0.05952899996191263,
+        0.05603224993683398,
+        0.05621995800174773
+      ]
+    },
+    "4096": {
+      "return_code": 2,
+      "missing": "5 files (49,296,196,495 bytes)",
+      "wall_seconds": [
+        0.05398429185152054,
+        0.0524534999858588,
+        0.05277662491425872
+      ]
+    }
+  },
+  "scope": "Missing model preflight and failure logging only. No model generation or W8A8 latency claim.",
+  "failure_test": {
+    "return_code": 1,
+    "seconds": 0.130335583,
+    "peak_rss_bytes": 22315008,
+    "peak_physical_footprint_bytes": null,
+    "swap_delta_bytes": 0,
+    "output_sha256": null,
+    "scope": "Direct 4096 replay helper with a deliberately empty model directory. RunRecord and process.log retained. No rendering."
+  }
+}

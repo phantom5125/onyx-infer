@@ -71,3 +71,27 @@ Reports under `artifacts/ci/` include the source revision, dirty state, target, 
 Attach the JSON and Markdown files to pull requests or use the workflow artifacts. Include the measured shapes, hardware, output hashes, and any cases still to be verified.
 
 For every precision-sensitive change, also upload the original baseline and candidate PNGs directly to the pull request so reviewers can inspect them without running the model. Keep the request, model, seed, resolution, sampling steps, and execution profile fixed; record both revisions and output hashes beside the images. A hash proves identity, not visual quality, so it does not replace the image evidence. See [Generated-image evidence](../CONTRIBUTING.md#generated-image-evidence).
+
+## Compare H3 runtimes on the same Mac
+
+Use the native build and W4 package from the [quickstart](QUICKSTART.md). Prepare a clean [h3-image-mlx checkout](https://github.com/Anionex/h3-image-mlx/tree/eccdf321cf009e7c636253f7a3a477f076b8314c) at that exact commit under `external/h3-image-mlx`, with its executable in `.venv/bin` inside the checkout and its pinned INT8 weights in `artifacts/models/community-int8`. The community runner checks the pin and file sizes, verifies the weights with the external CLI and validates the hardware against the target. For another Mac, supply its own target file.
+
+```bash
+set -e
+for size in 1024 4096; do
+  case_file="benchmarks/requests/teapot-${size}.json"
+  output="artifacts/benchmarks/community-h3-${size}"
+  uv run --frozen python benchmarks/run_community.py \
+    --case "$case_file" --dit-mode stream --target config/targets/m5-max-36gb.json \
+    --warmups 1 --runs 3 --output "$output"
+  for phase in first measured; do
+    runs=3
+    if [ "$phase" = first ]; then runs=1; fi
+    uv run --frozen python benchmarks/run_native.py --case "$case_file" \
+      --priority performance --target "$output/target.json" \
+      --label "native-${size}-${phase}" --runs "$runs"
+  done
+done
+```
+
+Use the external summary in each output directory and the labeled native summaries under `artifacts/benchmarks/onyx-native-h3`. Compare the three measured fresh CLI runs separately from the first run. Verification reads files before generation, and these commands leave OS and modulation caches in place. The first run does not certify a cold cache. Keep all RunRecords, PNGs and failure logs. Report process-tree physical footprint and RSS separately and identify system-wide swap changes. A failed or missing run supplies no latency sample. Diagnose failures from the logs before attributing them to memory pressure. Native W4 and external ConvRot W8A8 have different numerical paths. Validate repeats within each path and inspect image quality across paths.
