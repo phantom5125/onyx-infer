@@ -3,9 +3,10 @@
     uv run python benchmarks/wait_idle.py -- <command...>
 
 The GPU is shared with other sessions on the same machine, and a sample or a probe
-that overlaps another native stage is not comparable. The command runs when no
-process named onyx-native is executing a text, dit, or vae stage, after an
-optional extra settle delay.
+that overlaps another native stage is not comparable. The check covers known
+probes, onyx-native stages, and renamed text, dit or vae binaries with the
+standard --model, --output, --profile and --weights arguments. A quiet
+interval precedes the command.
 """
 
 import argparse
