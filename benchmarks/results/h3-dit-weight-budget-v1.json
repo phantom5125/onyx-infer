@@ -1,0 +1,52 @@
+{
+  "header_sha256": "93ecbeacffebdcc1695651b03b3effa19ba0b923684910140e7344d61382fea3",
+  "pack_bytes": 37474155919,
+  "skipped_payload_bytes": 26144144256,
+  "resident_scale_bytes": 1252392960,
+  "once_data_bytes": 440467520,
+  "other_data_bytes_per_step": 3197440,
+  "steps": 6,
+  "blocks": 50,
+  "w4": {
+    "projection_bytes_per_block": 192675840,
+    "unique_warm_payload_bytes": 11329849920,
+    "zero_cache_read_bytes": 59514797120,
+    "plans": [
+      {
+        "budget_bytes": 4294967296,
+        "resident_blocks": 10,
+        "stream_slots": 3,
+        "payload_bound_bytes": 4216831040,
+        "read_bytes": 49881005120
+      },
+      {
+        "budget_bytes": 10737418240,
+        "resident_blocks": 43,
+        "stream_slots": 3,
+        "payload_bound_bytes": 10575133760,
+        "read_bytes": 18089491520
+      }
+    ]
+  },
+  "estimated_w3_ffn": {
+    "projection_bytes_per_block": 163774464,
+    "unique_warm_payload_bytes": 9884781120,
+    "zero_cache_read_bytes": 50844384320,
+    "plans": [
+      {
+        "budget_bytes": 4294967296,
+        "resident_blocks": 12,
+        "stream_slots": 3,
+        "payload_bound_bytes": 4168662080,
+        "read_bytes": 41017916480
+      },
+      {
+        "budget_bytes": 10737418240,
+        "resident_blocks": 50,
+        "stream_slots": 0,
+        "payload_bound_bytes": 9900768320,
+        "read_bytes": 9900768320
+      }
+    ]
+  }
+}

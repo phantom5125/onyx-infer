@@ -219,3 +219,24 @@ These are medians of three paired block medians after warming both arms. Wall ti
 ## Q/K normalization read order
 
 Keep FC1 directly after QKV in the first 1K scan. Moving the two normalization reads before FC1 lowered the median wall time from 11.865 to 11.842 s but lost two of the three paired blocks. A separate profiled pair showed more wait at the output projection. The ordering experiment changed no output hashes. [Decision and paired measurements](../kernel-agent/contract-dit-norm-prefetch.md)
+
+## Warm DiT weight budget
+
+Use the [header-only planner](../benchmarks/dit_weight_budget.py) for the text-only H3 transformer with a modulation cache hit and six sampling steps. Run it from the project environment.
+
+```bash
+.venv/bin/python benchmarks/dit_weight_budget.py artifacts/models/h3-w4/transformer.onxpack --budget-mib 4096 10240
+```
+
+The 37,474,155,919-byte pack contains 26,144,144,256 bytes skipped on this path. The cached modulation tables bypass the time embedder and AdaLN projections. The PDD heads come from a separate file. The remaining unique payload is 11,329,849,920 bytes including 1,252,392,960 bytes of F32 scales. Zero-cache prefetch reads 59,514,797,120 bytes because block weights, the patch projection and final norm recur at each step. Both totals match the [native read counters](../benchmarks/results/m5-max-36gb-dit-weight-residency-v1.json) for the historical 10 GiB LRU and zero-cache runs respectively. The LRU limit excludes scales.
+
+The [static plans](../benchmarks/results/h3-dit-weight-budget-v1.json) charge scales once and conservatively reserve every non-block-projection data read, including all six copies of repeated norms and patch weights. Each pinned block holds four projections across six steps. Streaming reserves three additional blocks for the previous GPU submission, current encoding and next prefetch. A null block count means the budget cannot cover this reservation. The runtime still requires a zero cache budget for prefetch.
+
+| Projection recipe | Weight budget | Pinned blocks | Stream slots | Estimated six-step read bytes |
+| --- | ---: | ---: | ---: | ---: |
+| W4 | 4 GiB | 10 | 3 | 49,881,005,120 |
+| W4 | 10 GiB | 43 | 3 | 18,089,491,520 |
+| W3 FFN estimate | 4 GiB | 12 | 3 | 41,017,916,480 |
+| W3 FFN estimate | 10 GiB | 50 | 0 | 9,900,768,320 |
+
+The W3 estimate assumes tightly packed three-bit values for the 50 blocks' FC1 and FC2 matrices with unchanged group size and F32 scales. The token refiner stays W4. There is no W3 runtime in this comparison. These estimates exclude allocator overhead, other files, modulation tables, activations and GPU workspace. Measure those costs at each resolution before judging device fit. Read bytes alone cannot establish latency, swap or image quality.
