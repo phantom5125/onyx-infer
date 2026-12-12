@@ -30,6 +30,8 @@ Run the least expensive checks first. A failed gate ends evaluation before expen
 
 A bitwise result is scoped to its build, device, and plan. Numerical equivalence uses predefined operation- and dtype-specific tolerances. Quantization and larger numerical changes require an image set and quality review. Every candidate that could affect numerical accuracy or visual output must attach viewable baseline and candidate generation PNGs to its pull request, even when replay hashes match. The fixed-request controls and review record follow the [generated-image evidence rules](../CONTRIBUTING.md#generated-image-evidence).
 
+For H3 candidate search, use `tools/native_validate.py --suite candidate` to run an operator screen followed by fixed-request 1024 replay. Add `--acceptance-case teapot-4096` only when the case requires 16 MP time, memory, or output evidence. Each failed gate stops the remaining checks. See [validation commands](VALIDATION.md#examples).
+
 ## 4. Measurement
 
 - Record OS, toolchain, metallib, power and thermal state, and other workloads. Keep downloads, builds, and other GPU work outside the run.

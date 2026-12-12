@@ -21,7 +21,7 @@ def test_ci_runs_contract_and_uploads_reports():
 def test_profiles_suite_needs_no_gpu_or_model_package():
     """Profile checks must run without a Metal device."""
     source = (ROOT / "tools/native_validate.py").read_text()
-    assert 'choices=("contract", "metal", "kernel", "h3", "h3-e2e", "profiles", "all")' in source
+    assert 'choices=("contract", "metal", "kernel", "h3", "h3-e2e", "candidate", "profiles", "all")' in source
     assert 'glob("profile-*-matrix*.json")' in source
 
 
