@@ -14,6 +14,7 @@
 #include <functional>
 #include <list>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -53,6 +54,8 @@ struct Tensor {
   void* data() const;
 };
 
+struct WeightReadProfile;
+
 class WeightStore {
  public:
   // Resident mode retains all tensors. Otherwise, a positive cache budget enables weight LRU.
@@ -76,7 +79,8 @@ class WeightStore {
   void finish_prefetch();
   uint64_t prefetch_wait_ns() const { return prefetch_wait_ns_; }
   double prefetch_wait_seconds() const { return prefetch_wait_ns() / 1e9; }
-  void enable_foreground_read_profiling() { profile_foreground_reads_ = true; }
+  // Enable before reading. Live payload includes background buffers and retained scales.
+  void enable_foreground_read_profiling();
   std::string foreground_read_profile_json(const std::vector<uint64_t>& step_waits = {}) const;
   uint64_t bytes_read() const { return bytes_read_; }
   uint64_t read_calls() const { return read_calls_; }
@@ -121,7 +125,7 @@ class WeightStore {
     uint64_t blocked_calls = 0;
     uint64_t blocked_ns = 0;
   };
-  bool profile_foreground_reads_ = false;
+  std::shared_ptr<WeightReadProfile> read_profile_;
   uint64_t prefetch_drain_ns_ = 0;
   std::map<std::string, ForegroundRead> foreground_reads_;
   // Reader pipeline. The reader threads share only the queue, the in-flight count, the

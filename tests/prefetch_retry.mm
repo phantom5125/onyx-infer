@@ -2,9 +2,24 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <unistd.h>
+
+namespace {
+
+void check_payload(const onyx::WeightStore& store, uint64_t live, std::optional<uint64_t> peak) {
+  const auto json = store.foreground_read_profile_json();
+  NSData* data = [NSData dataWithBytes:json.data() length:json.size()];
+  NSDictionary* profile = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+  if (![profile[@"live_payload_bytes"] isEqual:@(live)] ||
+      (peak && ![profile[@"peak_payload_bytes"] isEqual:@(*peak)])) {
+    throw std::runtime_error("Unexpected payload counts: " + json);
+  }
+}
+
+}  // namespace
 
 int main() {
   @autoreleasepool {
@@ -25,6 +40,8 @@ int main() {
         throw std::runtime_error("Could not write truncated fixture");
       }
       onyx::WeightStore store(path, false, 0);
+      store.enable_foreground_read_profiling();
+      check_payload(store, 0, 0);
       store.prefetch("", {"first", "last"});
       try {
         store.finish_prefetch();
@@ -33,14 +50,35 @@ int main() {
         if (std::string(error.what()) != "Unexpected end of model file: last") throw;
       }
 
+      // The failed read has released its allocation. The first result is still queued.
+      check_payload(store, 4, std::nullopt);
       if (write(fd, &last, sizeof(last)) != sizeof(last)) throw std::runtime_error("Could not repair fixture");
       store.prefetch("", {"first", "last"});
       store.finish_prefetch();
+      check_payload(store, 8, 8);
       if (store.read_calls() != 2) throw std::runtime_error("Expected exactly one successful retry");
-      if (*static_cast<const float*>(store.tensor("first").data()) != first ||
-          *static_cast<const float*>(store.tensor("last").data()) != last || store.read_calls() != 2) {
-        throw std::runtime_error("Missing or incorrect prefetched result after retry");
+      @autoreleasepool {
+        if (*static_cast<const float*>(store.tensor("first").data()) != first ||
+            *static_cast<const float*>(store.tensor("last").data()) != last || store.read_calls() != 2) {
+          throw std::runtime_error("Missing or incorrect prefetched result after retry");
+        }
       }
+      check_payload(store, 0, 8);
+
+      // Eviction removes the cache entry, but a caller can hold the same Metal
+      // buffer until after the store has been destroyed.
+      onyx::Tensor retained{};
+      {
+        onyx::WeightStore lru(path, false, sizeof(first));
+        lru.enable_foreground_read_profiling();
+        retained = lru.tensor("first");
+        lru.tensor("first");
+        check_payload(lru, 4, 4);
+        lru.tensor("last");
+        check_payload(lru, 8, 8);
+      }
+      if (*static_cast<const float*>(retained.data()) != first)
+        throw std::runtime_error("Evicted tensor lost its data");
     } catch (const std::exception& error) {
       std::fprintf(stderr, "%s\n", error.what());
       status = 1;
