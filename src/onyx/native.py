@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Regenerable tables belong in the user cache. Each native build creates distinct entries.
 # Text-to-image uses about 55.5 MiB per entry, and editing adds one conditioning timestep.
 DEFAULT_MODULATION_CACHE = Path.home() / "Library" / "Caches" / "onyx-infer" / "modulation"
+DEFAULT_REFERENCE_VISION_CACHE = DEFAULT_MODULATION_CACHE.with_name("reference-vision")
 MODULATION_CACHE_KEEP = 2
 VAE_NUMERIC_PATHS = {
     "fp32": "vae.fp32.v1",
@@ -175,9 +176,11 @@ def main(argv=None):
         reference_arguments = {}
         token_count = len(ids)
         if args.reference:
+            vision_cache = DEFAULT_REFERENCE_VISION_CACHE if args.priority == "performance" else None
             (work / "reference-request.json").write_text(json.dumps({
                 "models": str(models), "prompt_ids": ids, "seed": args.seed,
                 "paths": [str(path.resolve()) for path in args.reference],
+                "vision_cache": str(vision_cache) if vision_cache is not None else None,
             }))
             start = time.monotonic()
             subprocess.run([sys.executable, "-m", "onyx.reference.conditioning", str(work)], check=True)

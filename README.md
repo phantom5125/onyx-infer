@@ -100,6 +100,8 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
+For repeated edits on the development branch, add `--priority performance` to reuse local vision features. The reference VAE still runs for each request.
+
 The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
 ## Documentation

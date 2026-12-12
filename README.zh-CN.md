@@ -91,6 +91,8 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
+使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。每次请求仍会重新运行参考图 VAE。
+
 [参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 
 ## 文档
