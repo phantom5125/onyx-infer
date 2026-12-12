@@ -432,11 +432,17 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const int64_t sequence_count = target_start + image_count;
   const size_t reference_images = references.grids.size();
   const bool managed = options.profile == "performance" || options.profile == "low-memory";
-  // The integrated path was verified for text-only 1K and 4K on the 36 GiB M5 Max.
-  const bool fast_dit = options.profile == "performance" && reference_images == 0 &&
-      width == height && (width == 1024 || width == 4096) &&
+  const bool performance_m5 = options.profile == "performance" &&
       [device.name isEqualToString:@"Apple M5 Max"] && [device supportsFamily:MTLGPUFamilyApple10] &&
       NSProcessInfo.processInfo.physicalMemory >= (36ULL << 30) && GraphSession::uses_mpsgraph_linears();
+  const bool fast_dit = performance_m5 && reference_images == 0 && width == height &&
+      (width == 1024 || width == 4096);
+  // Only pipeline reference edits within the measured single-grid memory budget.
+  // Keep gathered modulation, MPSGraph Q4, and the original read order.
+  constexpr int64_t kMaxPipelinedConditioningTokens = 1185;
+  const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
+      reference_images == 1 && references.grids.front() == ReferenceConditioning::Grid{32, 32} &&
+      text_count <= kMaxPipelinedConditioningTokens;
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
   std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
   double mask_build_ms = 0;
@@ -463,7 +469,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const char* metal_gate_env = managed ? nullptr : std::getenv("ONYX_DIT_METAL_GATE");
   const bool metal_gate = fast_dit || (metal_gate_env && std::string_view(metal_gate_env) == "1");
   const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
-  const std::string_view graph_batch_setting = managed ? (fast_dit ? "2" : "0") : (graph_batch_env ? graph_batch_env : "0");
+  const std::string_view graph_batch_setting = managed
+      ? (fast_dit || pipeline_reference ? "2" : "0")
+      : (graph_batch_env ? graph_batch_env : "0");
   const bool graph_pipeline = graph_batch_setting == "2";
   const bool graph_split = graph_batch_setting == "split";
   const bool graph_batch = graph_batch_setting == "1" || graph_pipeline || graph_split;

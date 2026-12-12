@@ -204,3 +204,14 @@ Diagnostic environment variables include `ONYX_SIMD_SKIP_ODD=1` for mixed-path m
 On the development branch, the M5 Max 36 GiB text-only 1024² `performance` path queues the first MLP projection immediately after QKV in each block during the first denoising step. The prefetch window stays at one block. Later steps, reference edits, other priorities and 4K retain consumer order. The change only reorders reads.
 
 On the same experimental build, three paired blocks of the warm seed-42 teapot request measured 11.025 → 10.934 s for the launcher and 7.252 → 7.171 s for DiT. All measured latents and PNGs matched. The published 0.5.3 results remain tied to that release. [Method and gates](../kernel-agent/contract-dit-first-step.md) · [Raw samples](../benchmarks/results/m5-max-36gb-first-step-queue-v1.json)
+
+## Single-reference DiT submission
+
+On M5 Max 36 GiB, the H3 W4 1024² teapot edit with one gallery teapot reference used dense MPSGraph attention, gathered modulation and six PDD evaluations. The performance priority now queues two blocks within the [tested limits](PROFILES.md#user-priorities).
+
+| Submission | Wall | DiT | DiT peak physical | Process tree peak physical |
+| --- | ---: | ---: | ---: | ---: |
+| Synchronous | 35.491 s | 29.555 s | 7.30 GiB | 10.84 GiB |
+| Depth two | 29.421 s | 23.489 s | 10.15 GiB | 10.84 GiB |
+
+These are medians of three paired block medians after warming both arms. Wall time fell 17.10% and DiT time fell 20.52%. Wall spreads were 0.16% and 0.25%. The higher DiT peak limits the scope of this change. All samples matched the original tensor and image hashes. Larger and multi-image cases have no speed claim. [Contract](../kernel-agent/contract-reference-graph.md) · [Measurements and holdouts](../benchmarks/results/m5-max-36gb-reference-graph-v1.json)
