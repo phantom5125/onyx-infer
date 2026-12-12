@@ -81,3 +81,13 @@ Set `ONYX_PROFILE=1` on a development build to include `tile_loop_seconds` in th
 ## First-step read order
 
 For text-only 1024² generation with `--priority performance` on the supported M5 Max path, the first weight scan queues FC1 just after QKV. All six scans use one-block lookahead. The five later scans follow consumer order. The launcher reports aggregate `dit_execution.prefetch_wait_ns` for the host, which may overlap GPU execution. [Measurement and scope](OPTIMIZATION_CAMPAIGN.md#first-step-1k-weight-order)
+
+## DiT weight read diagnostics
+
+Set `ONYX_DIT_WEIGHT_PROFILE=1` before native generation to add a `foreground_weight_reads` JSON line in the DiT stage log. The A/B runner retains this line. The default leaves extra timers and per-tensor attribution disabled.
+
+- `groups` uses the tensor name and a `/scale` suffix for scales. Group by the `blocks.N.` prefix to compare layers. Direct calls include foreground reads. Blocked calls count only requests whose prefetch had yet to finish when the consumer acquired the queue lock.
+- `synchronous` and `prefetch` separate counts, bytes, allocation time and pread time. Reader threads overlap with each other and GPU execution. Adding these times cannot predict wall time.
+- `step_prefetch_wait_ns` measures each sampling step. The final queue drain is separate in `prefetch_drain_ns`. These intervals can include ready checks, so they need not equal the sum of blocked calls.
+
+After the FC1 reorder, the [three profiled 1K replays](../benchmarks/results/m5-max-36gb-dit-read-diagnostics-v1.json) measured 51.5 ms of median cumulative allocation and 8.558 s of cumulative pread. The first step still accounted for 96.7% of observed prefetch wait. The [measurement contract](../kernel-agent/contract-dit-read-diagnostics.md) describes parity and accounting checks.

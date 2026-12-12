@@ -397,6 +397,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   GraphSession session(device);
   if (std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
   WeightStore store(model, false, options.cache_bytes);
+  const char* weight_profile_env = std::getenv("ONYX_DIT_WEIGHT_PROFILE");
+  const bool profile_weight_reads = weight_profile_env && std::string_view(weight_profile_env) == "1";
+  if (profile_weight_reads) store.enable_foreground_read_profiling();
   WeightStore pdd(pdd_path);
   const auto sigmas = read_sigmas(model);
   std::vector<float> modulation_sigmas(sigmas.begin(), sigmas.begin() + kSamplingSteps);
@@ -504,11 +507,13 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     if (layer == 0) store.prefetch("video_patch_proj", kLinearSuffixes);
     store.prefetch("blocks." + std::to_string(layer) + ".", tensors);
   };
+  std::vector<uint64_t> step_waits;
   queue_block(0, first_scan);
   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
     @autoreleasepool {
     const DiTAttentionMask* attention_mask = sparse_attention && kBlockSparseRadii[step] > 0
         ? &attention_masks[step] : nullptr;
+    const auto wait_start = store.prefetch_wait_ns();
     const auto step_began = std::chrono::steady_clock::now();
     Tensor image = session.linear(store, "video_patch_proj", patches);
     image = session.cast(image, MPSDataTypeBFloat16);
@@ -617,6 +622,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     velocity = session.add(velocity, bias);
     Tensor delta = scalar(sigmas[step] - sigmas[step + 1], MPSDataTypeFloat32);
     patches = session.add(patches, session.multiply(velocity, delta));
+    if (profile_weight_reads) step_waits.push_back(store.prefetch_wait_ns() - wait_start);
     const double step_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - step_began).count();
     std::fprintf(stderr, "native DiT step %u/6, %.3f s, Metal allocated %.2f GiB\n", step + 1, step_seconds,
                  device.currentAllocatedSize / 1073741824.0);
@@ -672,6 +678,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
               static_cast<unsigned long long>(store.cache_hits()),
               static_cast<unsigned long long>(store.read_calls()),
               static_cast<unsigned long long>(store.bytes_read()), execution_json.UTF8String);
+  if (profile_weight_reads) {
+    std::printf("{\"foreground_weight_reads\":%s}\n", store.foreground_read_profile_json(step_waits).c_str());
+  }
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
                 session.profile_json().c_str(), store.bytes_read(), store.read_calls(), store.read_seconds());
