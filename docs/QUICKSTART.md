@@ -2,7 +2,7 @@
 
 You need an Apple Silicon Mac with macOS 26.2 or later, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12 or later. The 1024×1024 workflow has been tested on 24 GB and 36 GB Macs. The minimum unified memory requirement is unverified.
 
-Allow about 200 GB of disk space for the 135 GB source checkpoint and converted files together, plus space for build tools. The W4 inference files total about 62 GB including the VAE, PDD heads, and tokenizer. The conversion symlinks several files from the source checkpoint, so keep the linked files in place.
+For local conversion, allow about 200 GB of disk space for the 135 GB source checkpoint and converted files together, plus space for build tools. The W4 inference files total about 62 GB including the VAE, PDD heads, and tokenizer. The conversion symlinks several files from the source checkpoint, so keep the linked files in place.
 
 Review the [MiniMax-H3-Image license at the pinned ModelScope revision](https://modelscope.cn/models/MiniMax/MiniMax-H3-Image/resolve/df334556f585a596a710cf4f7ce3a567c0738ee5/LICENSE) before obtaining the model. It defines geographic and use restrictions. The Onyx Infer release provides source code and does not bundle model weights.
 
@@ -29,9 +29,11 @@ On the development branch, a Release build with `ONYX_ENABLE_MLX=OFF` can packag
 
 Verify the checksum against the producer's trusted digest. Extract the archive anywhere on the target Mac. Keep `bin/onyx-native` and `bin/onyx_q4.metallib` together. Pass `--native-bin "/path/to/extracted/bin/onyx-native"` to the matching checkout's `onyx native-generate` command. The target does not compile shaders. The archive command creates a local build and does not publish or notarize it.
 
+The [local relocation check](../benchmarks/results/m5-max-36gb-runtime-relocation-v1.json) ran on the build host with macOS 27.2.1. A clean machine without Xcode and the 26.2 deployment floor still need separate testing.
+
 ## Prepare the model
 
-Run these commands from the repository root. The download script resumes interrupted transfers and verifies the SHA-256 values in the checked-in source lock. The two W4 conversions can take considerable time.
+If you have a trusted preconverted bundle, skip local conversion and [install the bundle](#install-an-existing-preconverted-bundle). Otherwise, run these commands from the repository root. The download script resumes interrupted transfers and verifies the SHA-256 values in the checked-in source lock. The two W4 conversions can take considerable time.
 
 ```bash
 source_dir=artifacts/models/h3-image-source
@@ -52,6 +54,28 @@ uv run --frozen --no-dev onyx quantize --source "$source_dir" \
 uv run --frozen --no-dev onyx package-w4 --source "$source_dir" \
   --original-manifest "$meta_dir/manifest.pb" --output "$model_dir"
 ```
+
+### Install an existing preconverted bundle
+
+This repository does not host a model bundle. Use an independently trusted lock and an authorized HTTPS source with byte-range support. The example address is a placeholder. The provider must serve the actual file contents, including the targets of any local symlinks.
+
+```bash
+uv run --frozen --no-dev python -m tools.preconverted_w4 install \
+  --lock /path/to/h3-w4.lock.json \
+  --base-url https://example.invalid/h3-w4/version \
+  --directory artifacts/models/h3-w4
+```
+
+The installer resumes partial transfers in a staging directory and activates the model only after validating every size and SHA-256 and matching the ONXPACK recipe and source identity. It checks the converter identity, compares both manifests and recomputes the semantic digest. It verifies an existing destination in place. Use a new directory for a different bundle. Reserve space for the files and a range of up to 256 MiB. To prepare and check a lock locally, run the following commands from the repository root.
+
+```bash
+uv run --frozen --no-dev python -m tools.preconverted_w4 create-lock \
+  --directory artifacts/models/h3-w4 > h3-w4.lock.json
+uv run --frozen --no-dev python -m tools.preconverted_w4 verify \
+  --directory artifacts/models/h3-w4 --lock h3-w4.lock.json
+```
+
+In a [local loopback test](../benchmarks/results/m5-max-36gb-preconverted-install-v1.json), the installer resumed the 10-file bundle after an interruption. It transferred 61.69 GB of payload and peaked at 61.90 GB of allocated file space in the staging and destination directory. The source files and filesystem overhead are outside this figure.
 
 ## Generate a 1024×1024 image
 
@@ -98,4 +122,3 @@ On the development branch, `--priority performance` reuses vision features for u
 To try the experimental DiT memory optimization, omit `--priority` and prefix the generation command with `ONYX_DIT_INDEXED_MODULATION=1`. It uses a compact modulation table for reference edits. The reported memory figures come from the verified 16-reference case.
 
 For a replay case, record the inputs in `request.references` in order, with each file's byte size, SHA-256 and local path. A relative path is resolved from the case file's directory. Include a standalone `{references}` argument in the generator command to pass the verified files to `onyx native-generate`.
-The [local relocation check](../benchmarks/results/m5-max-36gb-runtime-relocation-v1.json) ran on the build host with macOS 27.2.1. A clean machine without Xcode and the 26.2 deployment floor still need separate testing.
