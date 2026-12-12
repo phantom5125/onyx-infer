@@ -36,3 +36,23 @@ def test_native_stage_discovery_survives_a_macos_exit_race(monkeypatch):
     monkeypatch.setattr(ab_compare.psutil, "process_iter", lambda: iter([exiting, owned, foreign]))
 
     assert ab_compare.native_stage_pids(root=7) == [9]
+
+
+def test_custom_stage_detection_requires_the_native_cli(monkeypatch):
+    flags = ["--model", "pack", "--profile", "performance", "--output", "result", "--weights", "stream"]
+
+    def worker(pid, stage, args, parent=1):
+        return SimpleNamespace(pid=pid, cmdline=lambda: ["/tmp/custom-build", stage, *args],
+                               parents=lambda: [SimpleNamespace(pid=parent)])
+
+    processes = [
+        worker(10, "dit", flags + ["--prefetch-weights"]),
+        worker(11, "text", flags),
+        worker(12, "vae", flags),
+        worker(13, "dit", flags, parent=7),
+        worker(14, "text", flags[:-2]),
+        worker(15, "convert", flags),
+        worker(16, "vae", flags),
+    ]
+    monkeypatch.setattr(ab_compare.psutil, "process_iter", lambda: iter(processes))
+    assert ab_compare.native_stage_pids(root=7, exclude=(16,)) == [10, 11, 12]

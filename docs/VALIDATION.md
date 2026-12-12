@@ -21,6 +21,10 @@ Use `--skip-build` to reuse the current build. Use `-DONYX_ENABLE_MLX=OFF` to va
 
 Candidate validation checks the dimensions inside both request files before launching the screen. The initial request must be 1024×1024 and optional acceptance must be 4096×4096. Supply `--expect-replay-sha256` with a trusted lowercase PNG digest for a bitwise 1K gate. A mismatch stops the run before 4K. Without this option, repeated runs check determinism only. One run alone cannot establish equivalence. The first result is the first completed check, including a build when required.
 
+## Avoid overlapping native runs
+
+The release runner, A/B comparator and `benchmarks/wait_idle.py` share a process check. It recognizes known probes and `onyx-native` text, DiT and VAE workers. For renamed binaries it checks the stage subcommand and the four common flags `--model`, `--output`, `--profile` and `--weights`. Sampling excludes the measured launcher’s own process tree. The check cannot rule out unrelated GPU workloads or custom interfaces. Exclude samples with overlap or positive swap growth from timing comparisons.
+
 ## Hosted and self-hosted workflows
 
 The hosted `CI` workflow checks schema compatibility, Python, the CMake build, Metal probes, Q4 GEMM, and profile evidence. `Native validation` runs via manual dispatch or its weekly schedule on a runner labeled `self-hosted`, `macOS`, `ARM64`, and `onyx-metal`.

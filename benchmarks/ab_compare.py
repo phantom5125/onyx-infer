@@ -104,7 +104,12 @@ def native_stage_pids(exclude=(), root=None):
             if not command:
                 continue
             executable = Path(command[0]).name
-            native_stage = executable == "onyx-native" and command[1:2] and command[1] in ("dit", "text", "vae")
+            # --native-bin can point to a renamed build. Match the shared stage
+            # arguments so unrelated programs with a "text" command stay out.
+            native_stage = len(command) > 1 and command[1] in ("dit", "text", "vae") and (
+                executable == "onyx-native"
+                or {"--model", "--output", "--profile", "--weights"}.issubset(command[2:])
+            )
             if native_stage or executable in benchmark_executables:
                 if root is None or root not in {parent.pid for parent in process.parents()}:
                     found.append(process.pid)
