@@ -11,3 +11,7 @@
 ## E1. Vision reuse under the performance priority, 2026-12-01
 
 Promoted as a local candidate. On the `586e304` tree, warm reference preparation improved from 2.717 to 2.157 seconds (20.6%) with block drift of 0.26% and 0.33%. All twelve measured preparations produced identical tokens, vision features and reference latents after changing the prompt and reversing the images. The same two-reference 1024² request through `--priority performance` went from zero to two cache hits and preserved the native DiT latent and PNG hashes. The full-image pair establishes correctness. [Samples](../benchmarks/results/m5-max-36gb-h3-reference-vision-cache-v2.json)
+
+## Integration with the v0.5.3 runtime
+
+Three rotated blocks on M5 Max measured 2.752 s without reuse and 2.192 s with two cache hits. Median spreads were 0.71% and 1.18%. All twelve measured requests produced identical conditioning files. The separate 1024² Moka pot replay on the 2915000 runtime produced identical latent and PNG hashes with the original launcher and the cache-enabled launcher. The full-image pair checks correctness only. [Raw integration samples](../benchmarks/results/m5-max-36gb-reference-cache-053.json)

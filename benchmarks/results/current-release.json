@@ -1,0 +1,2055 @@
+{
+  "release": "v0.5.3",
+  "commit": "1ebf09c45e066f22ee4c1e4c2070e554482a0309",
+  "source_sha256": "1b7de06941b86f78794b4bed1f2fee3346a9133542cd1507fcf290ea387f901d",
+  "device": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "model": "MiniMax-H3-Image W4",
+  "model_manifest_digest": "022bcc74ac63f481b951e958626eaa1bf4b14e6d709712f1e0155112ccdd67bf",
+  "native_sha256": "93816b7af1efa0ff5f8e9d99d1cc9a05b8e273f3ebfae4c4b8fb6631a33aa2dd",
+  "metallib_sha256": "c945e3f9796d2a6ae9149f7e064762c1bac0ca53aa7578e702767307431df164",
+  "sampling_plan": {
+    "1024": 3,
+    "4096": 3,
+    "compare_vae": false,
+    "compare_attention": true
+  },
+  "requests": {
+    "1024": {
+      "case": "benchmarks/requests/teapot-1024.json",
+      "samples": {
+        "performance": [
+          {
+            "seconds": 11.008501457981765,
+            "peak_physical_bytes": 5148741064,
+            "peak_dit_physical_bytes": 5395204784,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.224068959010765,
+              "dit": 7.223878582939506,
+              "vae": 1.3894094170536846
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1550109019,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 10.992377999937162,
+            "peak_physical_bytes": 5176397280,
+            "peak_dit_physical_bytes": 5238475392,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2224012499209493,
+              "dit": 7.21663354197517,
+              "vae": 1.3830372910015285
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1556961729,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.040470334002748,
+            "peak_physical_bytes": 5247176208,
+            "peak_dit_physical_bytes": 5356112488,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2401940000709146,
+              "dit": 7.2332441250327975,
+              "vae": 1.3943854998797178
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1543088194,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        "low-memory": [
+          {
+            "seconds": 26.12047241604887,
+            "peak_physical_bytes": 6857690232,
+            "peak_dit_physical_bytes": 6796642512,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 3.8269074999261647,
+              "dit": 20.739841500064358,
+              "vae": 1.381888666190207
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 26.11667879205197,
+            "peak_physical_bytes": 6861573216,
+            "peak_dit_physical_bytes": 6796626128,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 3.7223391248844564,
+              "dit": 20.850629624910653,
+              "vae": 1.3722261250950396
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 26.32329195807688,
+            "peak_physical_bytes": 6861392920,
+            "peak_dit_physical_bytes": 6839617648,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 3.777716499986127,
+              "dit": 21.002169125014916,
+              "vae": 1.3716444161254913
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ]
+      },
+      "attention_abba": [
+        [
+          {
+            "seconds": 11.008501457981765,
+            "peak_physical_bytes": 5148741064,
+            "peak_dit_physical_bytes": 5395204784,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.224068959010765,
+              "dit": 7.223878582939506,
+              "vae": 1.3894094170536846
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1550109019,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.028342875186354,
+            "peak_physical_bytes": 5317168704,
+            "peak_dit_physical_bytes": 5340842648,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2245815831702203,
+              "dit": 7.255666124867275,
+              "vae": 1.378933792002499
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1541650730,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 10.998674582922831,
+            "peak_physical_bytes": 5254745664,
+            "peak_dit_physical_bytes": 5340449456,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.22712150006555,
+              "dit": 7.226626249961555,
+              "vae": 1.3735342908184975
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1512301677,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 10.999830666929483,
+            "peak_physical_bytes": 5271752232,
+            "peak_dit_physical_bytes": 5301832320,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2312244581989944,
+              "dit": 7.213943415787071,
+              "vae": 1.3837463341187686
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1492676387,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        [
+          {
+            "seconds": 10.991558250039816,
+            "peak_physical_bytes": 5147037056,
+            "peak_dit_physical_bytes": 5166189088,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2213007090613246,
+              "dit": 7.2206149159464985,
+              "vae": 1.3756964590866119
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1554506028,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 10.992377999937162,
+            "peak_physical_bytes": 5176397280,
+            "peak_dit_physical_bytes": 5238475392,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2224012499209493,
+              "dit": 7.21663354197517,
+              "vae": 1.3830372910015285
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1556961729,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.021298749838024,
+            "peak_physical_bytes": 5146430896,
+            "peak_dit_physical_bytes": 5395204712,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2261018748395145,
+              "dit": 7.234514374984428,
+              "vae": 1.383691709022969
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1501586650,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.02311541698873,
+            "peak_physical_bytes": 5175692840,
+            "peak_dit_physical_bytes": 5277665944,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2493661250919104,
+              "dit": 7.230248042149469,
+              "vae": 1.3707890000659972
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1585234803,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        [
+          {
+            "seconds": 11.040470334002748,
+            "peak_physical_bytes": 5247176208,
+            "peak_dit_physical_bytes": 5356112488,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.2401940000709146,
+              "dit": 7.2332441250327975,
+              "vae": 1.3943854998797178
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1543088194,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 10.989798458991572,
+            "peak_physical_bytes": 5179756000,
+            "peak_dit_physical_bytes": 5395286656,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.22033300017938,
+              "dit": 7.22165041603148,
+              "vae": 1.3800694169476628
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1544758961,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.005846791900694,
+            "peak_physical_bytes": 5174693368,
+            "peak_dit_physical_bytes": 5188733496,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.226857041940093,
+              "dit": 7.222546333214268,
+              "vae": 1.3829709580168128
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1552194044,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 11.003456333186477,
+            "peak_physical_bytes": 5162290656,
+            "peak_dit_physical_bytes": 5126130256,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+            "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+            "stage_seconds": {
+              "text": 2.220597208943218,
+              "dit": 7.218750250060111,
+              "vae": 1.3876357921399176
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 1537380570,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ]
+      ]
+    },
+    "4096": {
+      "case": "benchmarks/requests/teapot-4096.json",
+      "samples": {
+        "performance": [
+          {
+            "seconds": 167.79672179184854,
+            "peak_physical_bytes": 14207094264,
+            "peak_dit_physical_bytes": 14204619368,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.217540333047509,
+              "dit": 147.09344429080375,
+              "vae": 18.28698300011456
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 422358995,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 168.17730499990284,
+            "peak_physical_bytes": 14042058256,
+            "peak_dit_physical_bytes": 14029048472,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.2232520000543445,
+              "dit": 149.44493091711774,
+              "vae": 16.309208292048424
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 304367950,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 168.1720236670226,
+            "peak_physical_bytes": 14149537056,
+            "peak_dit_physical_bytes": 14129400400,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.2487188330851495,
+              "dit": 149.3287726251874,
+              "vae": 16.432277582818642
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 263071979,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        "low-memory": [
+          {
+            "seconds": 229.26772358408198,
+            "peak_physical_bytes": 13056986160,
+            "peak_dit_physical_bytes": 13016205472,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 3.794213167158887,
+              "dit": 202.10146583314054,
+              "vae": 23.169529541162774
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 222.6644648341462,
+            "peak_physical_bytes": 13011897368,
+            "peak_dit_physical_bytes": 13003475056,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 3.6465853748377413,
+              "dit": 199.76016775006428,
+              "vae": 19.09093258297071
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 220.04447175003588,
+            "peak_physical_bytes": 13042437120,
+            "peak_dit_physical_bytes": 13001312368,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 3.6739505829755217,
+              "dit": 197.16554179089144,
+              "vae": 19.00510883401148
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "gathered",
+              "q4_dispatches": {
+                "q4.mpsgraph.f32": 1208
+              },
+              "weight_policy": "stream",
+              "graph_instances": 32,
+              "graph_batch_depth": 0,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "low-memory",
+              "prefetch_wait_ns": 0,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 3364,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "gathered",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ]
+      },
+      "attention_abba": [
+        [
+          {
+            "seconds": 167.79672179184854,
+            "peak_physical_bytes": 14207094264,
+            "peak_dit_physical_bytes": 14204619368,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.217540333047509,
+              "dit": 147.09344429080375,
+              "vae": 18.28698300011456
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 422358995,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 156.92714054090902,
+            "peak_physical_bytes": 14870613448,
+            "peak_dit_physical_bytes": 14837549552,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.2309785841498524,
+              "dit": 136.66099654091522,
+              "vae": 17.833583291852847
+            },
+            "dit": {
+              "attention_mask_ms": 0.701583,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 433691957,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 156.9236159999855,
+            "peak_physical_bytes": 14830128536,
+            "peak_dit_physical_bytes": 14794262976,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.217730749864131,
+              "dit": 136.67115541710518,
+              "vae": 17.834483500104398
+            },
+            "dit": {
+              "attention_mask_ms": 0.966083,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 442039579,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 167.17649874999188,
+            "peak_physical_bytes": 14228114864,
+            "peak_dit_physical_bytes": 14193887728,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.2159706668462604,
+              "dit": 147.15426212502643,
+              "vae": 17.608164583100006
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 414490942,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        [
+          {
+            "seconds": 157.3757784999907,
+            "peak_physical_bytes": 14718881296,
+            "peak_dit_physical_bytes": 14673037928,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.2157430828083307,
+              "dit": 138.29750054213218,
+              "vae": 16.66266733291559
+            },
+            "dit": {
+              "attention_mask_ms": 0.680875,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 366175244,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 168.17730499990284,
+            "peak_physical_bytes": 14042058256,
+            "peak_dit_physical_bytes": 14029048472,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.2232520000543445,
+              "dit": 149.44493091711774,
+              "vae": 16.309208292048424
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 304367950,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 168.25090741715394,
+            "peak_physical_bytes": 14075399624,
+            "peak_dit_physical_bytes": 14031276648,
+            "swap_delta_bytes": -8388608,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.23471733299084,
+              "dit": 149.41156079201028,
+              "vae": 16.39741999981925
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 268939374,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 157.3893492501229,
+            "peak_physical_bytes": 14722174480,
+            "peak_dit_physical_bytes": 14658849384,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.225372541928664,
+              "dit": 138.4799680421129,
+              "vae": 16.482765124877915
+            },
+            "dit": {
+              "attention_mask_ms": 1.045167,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 268361444,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ],
+        [
+          {
+            "seconds": 168.1720236670226,
+            "peak_physical_bytes": 14149537056,
+            "peak_dit_physical_bytes": 14129400400,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.2487188330851495,
+              "dit": 149.3287726251874,
+              "vae": 16.432277582818642
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 263071979,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 157.19543279102072,
+            "peak_physical_bytes": 14723173880,
+            "peak_dit_physical_bytes": 14659029608,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.2283522919751704,
+              "dit": 138.34158970811404,
+              "vae": 16.427054665982723
+            },
+            "dit": {
+              "attention_mask_ms": 0.954708,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 253209986,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 157.14119470887817,
+            "peak_physical_bytes": 14719307352,
+            "peak_dit_physical_bytes": 14656129736,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+            "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+            "stage_seconds": {
+              "text": 2.217543624807149,
+              "dit": 138.3540307499934,
+              "vae": 16.369710665894672
+            },
+            "dit": {
+              "attention_mask_ms": 0.884708,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 100,
+              "priority": "performance",
+              "prefetch_wait_ns": 287508716,
+              "attention_grouped_calls": 100,
+              "graph_cache_hits": 1169,
+              "modulation_cache_status": "hit",
+              "attention_density": 0.565981786708813,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+            },
+            "dit_attention_requested": "block-sparse",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          },
+          {
+            "seconds": 168.1850573339034,
+            "peak_physical_bytes": 14055820816,
+            "peak_dit_physical_bytes": 14038141496,
+            "swap_delta_bytes": 0,
+            "overlapping_native_pids": [],
+            "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+            "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+            "stage_seconds": {
+              "text": 2.234496665885672,
+              "dit": 149.36083183297887,
+              "vae": 16.381695250049233
+            },
+            "dit": {
+              "attention_mask_ms": 0,
+              "weight_cache_budget_bytes": 0,
+              "norm_mode": "indexed",
+              "q4_dispatches": {
+                "q4.nax.fp32-scale": 1200,
+                "q4.mpsgraph.f32": 8
+              },
+              "weight_policy": "prefetch",
+              "graph_instances": 27,
+              "graph_batch_depth": 2,
+              "weight_read_bytes": 59514797120,
+              "attention_sparse_calls": 0,
+              "priority": "performance",
+              "prefetch_wait_ns": 266832022,
+              "attention_grouped_calls": 0,
+              "graph_cache_hits": 1269,
+              "modulation_cache_status": "hit",
+              "attention_density": 1,
+              "gate_mode": "metal",
+              "lazy_modulation": false,
+              "attention_numeric_path": "dit.attention.mpsgraph.v1"
+            },
+            "dit_attention_requested": "dense",
+            "vae_numeric_path": "vae.fp32.v1",
+            "vae_decode_batch": 25
+          }
+        ]
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "seconds": 157.2817897500936,
+      "peak_physical_bytes": 14733331936,
+      "peak_dit_physical_bytes": 14710606368,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+      "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+      "stage_seconds": {
+        "text": 2.2322586667723954,
+        "dit": 137.90124300005846,
+        "vae": 16.955613124882802
+      },
+      "dit": {
+        "attention_mask_ms": 1.216042,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 100,
+        "priority": "performance",
+        "prefetch_wait_ns": 344750418,
+        "attention_grouped_calls": 100,
+        "graph_cache_hits": 1169,
+        "modulation_cache_status": "hit",
+        "attention_density": 0.565981786708813,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "dit_attention_requested": "block-sparse",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire second block repeated after one positive system swap delta"
+    },
+    {
+      "seconds": 169.16264012502506,
+      "peak_physical_bytes": 14072335744,
+      "peak_dit_physical_bytes": 14108199504,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 2.2133947499096394,
+        "dit": 149.25628441688605,
+        "vae": 17.507421291898936
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 347999766,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire second block repeated after one positive system swap delta"
+    },
+    {
+      "seconds": 169.12559191696346,
+      "peak_physical_bytes": 14146506088,
+      "peak_dit_physical_bytes": 14094944728,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 2.2328095838893205,
+        "dit": 149.3388526670169,
+        "vae": 17.35231433296576
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 365816696,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire second block repeated after one positive system swap delta"
+    },
+    {
+      "seconds": 157.7151595421601,
+      "peak_physical_bytes": 14721912168,
+      "peak_dit_physical_bytes": 14676494832,
+      "swap_delta_bytes": 2490368,
+      "overlapping_native_pids": [],
+      "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+      "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+      "stage_seconds": {
+        "text": 2.2199697501491755,
+        "dit": 138.2557075000368,
+        "vae": 17.034439124865457
+      },
+      "dit": {
+        "attention_mask_ms": 1.169542,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 100,
+        "priority": "performance",
+        "prefetch_wait_ns": 384864567,
+        "attention_grouped_calls": 100,
+        "graph_cache_hits": 1169,
+        "modulation_cache_status": "hit",
+        "attention_density": 0.565981786708813,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "dit_attention_requested": "block-sparse",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire second block repeated after one positive system swap delta"
+    },
+    {
+      "seconds": 232.1342169160489,
+      "peak_physical_bytes": 12993465320,
+      "peak_dit_physical_bytes": 13007095872,
+      "swap_delta_bytes": -8388608,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 4.2361147499177605,
+        "dit": 208.2406602918636,
+        "vae": 19.461802375037223
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "gathered",
+        "q4_dispatches": {
+          "q4.mpsgraph.f32": 1208
+        },
+        "weight_policy": "stream",
+        "graph_instances": 32,
+        "graph_batch_depth": 0,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "low-memory",
+        "prefetch_wait_ns": 0,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 3364,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "gathered",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "low-memory",
+      "reason": "Entire second block repeated after one positive system swap delta"
+    },
+    {
+      "seconds": 168.2905417920556,
+      "peak_physical_bytes": 14104907208,
+      "peak_dit_physical_bytes": 14079560176,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 2.225465166149661,
+        "dit": 149.5303605000954,
+        "vae": 16.334774875082076
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 254515569,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire third block repeated after a positive system swap delta in a dense sample"
+    },
+    {
+      "seconds": 156.97702262504026,
+      "peak_physical_bytes": 14722010640,
+      "peak_dit_physical_bytes": 14658751128,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+      "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+      "stage_seconds": {
+        "text": 2.2240092498250306,
+        "dit": 138.20366454101168,
+        "vae": 16.34947062493302
+      },
+      "dit": {
+        "attention_mask_ms": 1.139167,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 100,
+        "priority": "performance",
+        "prefetch_wait_ns": 302568474,
+        "attention_grouped_calls": 100,
+        "graph_cache_hits": 1169,
+        "modulation_cache_status": "hit",
+        "attention_density": 0.565981786708813,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "dit_attention_requested": "block-sparse",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire third block repeated after a positive system swap delta in a dense sample"
+    },
+    {
+      "seconds": 157.07573233381845,
+      "peak_physical_bytes": 14722764208,
+      "peak_dit_physical_bytes": 14658636296,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+      "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+      "stage_seconds": {
+        "text": 2.220529624959454,
+        "dit": 138.2818172078114,
+        "vae": 16.371527707902715
+      },
+      "dit": {
+        "attention_mask_ms": 0.674959,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 100,
+        "priority": "performance",
+        "prefetch_wait_ns": 281868930,
+        "attention_grouped_calls": 100,
+        "graph_cache_hits": 1169,
+        "modulation_cache_status": "hit",
+        "attention_density": 0.565981786708813,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "dit_attention_requested": "block-sparse",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire third block repeated after a positive system swap delta in a dense sample"
+    },
+    {
+      "seconds": 168.47734045912512,
+      "peak_physical_bytes": 14124125784,
+      "peak_dit_physical_bytes": 14073989856,
+      "swap_delta_bytes": 2293760,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 2.2229815418832004,
+        "dit": 149.5231603749562,
+        "vae": 16.530224958900362
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "performance",
+        "prefetch_wait_ns": 264555849,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 1269,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Entire third block repeated after a positive system swap delta in a dense sample"
+    },
+    {
+      "seconds": 233.79094195901416,
+      "peak_physical_bytes": 13030673504,
+      "peak_dit_physical_bytes": 13038897336,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+      "latent_sha256": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+      "stage_seconds": {
+        "text": 3.6171578329522163,
+        "dit": 204.8865259590093,
+        "vae": 25.069164542015642
+      },
+      "dit": {
+        "attention_mask_ms": 0,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "gathered",
+        "q4_dispatches": {
+          "q4.mpsgraph.f32": 1208
+        },
+        "weight_policy": "stream",
+        "graph_instances": 32,
+        "graph_batch_depth": 0,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 0,
+        "priority": "low-memory",
+        "prefetch_wait_ns": 0,
+        "attention_grouped_calls": 0,
+        "graph_cache_hits": 3364,
+        "modulation_cache_status": "hit",
+        "attention_density": 1,
+        "gate_mode": "gathered",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.mpsgraph.v1"
+      },
+      "dit_attention_requested": "dense",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "low-memory",
+      "reason": "Incomplete block interrupted after sustained desktop graphics activity"
+    },
+    {
+      "seconds": 167.51872845902108,
+      "peak_physical_bytes": 14835699264,
+      "peak_dit_physical_bytes": 14808533680,
+      "swap_delta_bytes": 0,
+      "overlapping_native_pids": [],
+      "png_sha256": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1",
+      "latent_sha256": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0",
+      "stage_seconds": {
+        "text": 2.2180194999091327,
+        "dit": 143.4194408748299,
+        "vae": 21.67295320890844
+      },
+      "dit": {
+        "attention_mask_ms": 1.026625,
+        "weight_cache_budget_bytes": 0,
+        "norm_mode": "indexed",
+        "q4_dispatches": {
+          "q4.nax.fp32-scale": 1200,
+          "q4.mpsgraph.f32": 8
+        },
+        "weight_policy": "prefetch",
+        "graph_instances": 27,
+        "graph_batch_depth": 2,
+        "weight_read_bytes": 59514797120,
+        "attention_sparse_calls": 100,
+        "priority": "performance",
+        "prefetch_wait_ns": 328351335,
+        "attention_grouped_calls": 100,
+        "graph_cache_hits": 1169,
+        "modulation_cache_status": "hit",
+        "attention_density": 0.565981786708813,
+        "gate_mode": "metal",
+        "lazy_modulation": false,
+        "attention_numeric_path": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "dit_attention_requested": "block-sparse",
+      "vae_numeric_path": "vae.fp32.v1",
+      "vae_decode_batch": 25,
+      "size": 4096,
+      "priority": "performance",
+      "reason": "Incomplete block interrupted after sustained desktop graphics activity"
+    }
+  ],
+  "method": "Warm both priorities at 1024² and rotate priority order. Measure launcher process wall time and sample the sum of macOS physical footprints of the launcher and descendants every 20 ms. Report medians. Warm dense and block-sparse attention at performance priority for each size, then rotate ABBA/BAAB blocks. Use the first dense sample of each block in the release-priority comparison. Report 1024² block-sparse requests as dense fallback coverage.",
+  "dense_replay_baseline": {
+    "release": "v0.5.2",
+    "checked": [
+      "png_sha256",
+      "latent_sha256"
+    ]
+  },
+  "native_build": {
+    "cmake_build_type": "Release",
+    "mlx_enabled": true,
+    "macos_deployment_target": "26.2"
+  },
+  "campaign_resume": {
+    "interrupted": "2026-12-07T21:10:00-08:00",
+    "resumed": "2026-12-10T07:22:00-08:00",
+    "note": "The runner resumed from the last complete block after the benchmark host became idle. The tool verified the same source, build, model, hardware and power settings."
+  },
+  "attention_quality": {
+    "teapot": {
+      "size": [
+        4096,
+        4096
+      ],
+      "png_sha256": {
+        "dense": "c68d8fbe635ade8748f2be69477bc5d26f5493a5322d9052428e07d3e59d0c43",
+        "block-sparse": "cf55230a1fbec450b151ffaf2410194972a2948a33e4d8afc2e93188303eccc1"
+      },
+      "luminance_ssim": 0.9974344728083906,
+      "case": "benchmarks/requests/teapot-4096.json",
+      "numeric_paths": {
+        "dense": "dit.attention.mpsgraph.v1",
+        "block-sparse": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "latent_sha256": {
+        "dense": "2a9b84fd0a9e20767fb30a5f17e0efa41ebb0671aea7391391025189ca1838fd",
+        "block-sparse": "f9682565b14332e02897e23f327f7b39be082762f55c75c766637687ea18eee0"
+      },
+      "visual_review": "pass",
+      "visual_observation": "The teapot and cup placement, enamel reflections and the tabletop grain remained consistent. Minor color and texture differences are visible in the crop."
+    },
+    "lettering": {
+      "case": "benchmarks/requests/attention-lettering-4096.json",
+      "numeric_paths": {
+        "dense": "dit.attention.mpsgraph.v1",
+        "block-sparse": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "size": [
+        4096,
+        4096
+      ],
+      "png_sha256": {
+        "dense": "9b65d26c492a4e5e149ec085c9679ae3e1131379faefa5cb55935bb6aeba0ac5",
+        "block-sparse": "5a80634cf02e8102a2838f237f8009278d94a3862feaf252c618d6d6aa52df08"
+      },
+      "luminance_ssim": 0.9866782091604817,
+      "latent_sha256": {
+        "block-sparse": "6a333a65b319180da8c3d529b13f88154c36c388b0dbb54b85d16805b73eca74",
+        "dense": "5072c96c1c88b2e68fc130f50fb0a9af33a3cc5086d09787b9fc09126b76826b"
+      },
+      "visual_review": "pass",
+      "visual_observation": "The requested MOKA POT title, cross-section and leader-line placement matched. Some generated annotation strokes and surface grain varied slightly."
+    },
+    "detail": {
+      "case": "benchmarks/requests/attention-detail-4096.json",
+      "numeric_paths": {
+        "dense": "dit.attention.mpsgraph.v1",
+        "block-sparse": "dit.attention.block-list.0-0-0-0-48-32.grouped.v1"
+      },
+      "size": [
+        4096,
+        4096
+      ],
+      "png_sha256": {
+        "dense": "18571e142ba9927b2ebf99e9b63657557672aa86c006bd2f78538a7c96f1c289",
+        "block-sparse": "6d6829b147816329db0c65ad9f9eae11b895086819b83dcc5b8be0597074264b"
+      },
+      "luminance_ssim": 0.9985134060519845,
+      "latent_sha256": {
+        "dense": "3ab633a8bee45c7e3a2b2308dc5be2961614601a5059090a01199fc6475438c7",
+        "block-sparse": "a6b90a26e6850b89190e71f181d03c74b5f14af52a2f8406509942d4ea9c3b0e"
+      },
+      "visual_review": "pass",
+      "visual_observation": "The three mushroom silhouettes, gill folds, foreground fern and moss texture remained visible. Fine texture varied slightly."
+    }
+  }
+}

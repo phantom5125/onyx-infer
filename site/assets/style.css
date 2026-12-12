@@ -105,6 +105,8 @@ section { padding: 88px 0; }
 .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn-ghost { border-color: var(--border); color: var(--text); background: rgba(18, 21, 29, 0.5); }
 .btn-ghost:hover { border-color: var(--accent); background: var(--panel); }
+.hero-version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 18px 0 0; font-size: 14px; }
+.hero-version a { display: inline-flex; align-items: center; gap: 6px; }
 .hero-proof { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; color: var(--faint); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .hero-proof span { display: inline-flex; align-items: center; gap: 8px; }
 .hero-proof span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); }
@@ -133,15 +135,6 @@ section { padding: 88px 0; }
 .hero-fig figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding: 0 2px; font-family: var(--mono); font-size: 9px; color: var(--faint); }
 .hero-fig figcaption span { color: var(--accent-soft); letter-spacing: 0.06em; }
 .hero-fig figcaption strong { color: var(--muted); font-weight: 500; text-align: right; }
-
-/* ---------- stats strip ---------- */
-.stats { border-block: 1px solid var(--border-soft); background: var(--bg-2); padding: 30px 0; }
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.stat { padding-left: 20px; border-left: 1px solid var(--border); }
-.stat:first-child { padding-left: 0; border-left: 0; }
-.stat .num { font-family: var(--mono); font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.04em; color: var(--text); }
-.stat .num em { color: var(--accent-soft); font-style: normal; }
-.stat .lbl { color: var(--faint); font-size: 12.5px; line-height: 1.45; margin-top: 7px; max-width: 210px; }
 
 /* ---------- features ---------- */
 .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
@@ -187,10 +180,8 @@ td .hash { font-family: var(--mono); font-size: 12px; color: var(--ok); }
 .output-meta { flex-shrink: 0; color: var(--accent-soft); font-family: var(--mono); font-size: 10px; line-height: 1.5; text-align: right; }
 
 /* ---------- code / quick start ---------- */
-.quickstart-performance { margin-top: 30px; }
-.quickstart-performance h3 { margin: 0 0 8px; }
 .quickstart-prep { margin: 24px 0 0; color: var(--muted); }
-#quickstart .tbl-card a, .quickstart-prep a { color: var(--accent-soft); }
+.quickstart-prep a { color: var(--accent-soft); }
 
 .codeblock { background: #0d1017; border: 1px solid var(--border-soft); border-radius: 14px; overflow: hidden; margin-top: 24px; }
 .codeblock header {
@@ -264,8 +255,6 @@ footer.site { border-top: 1px solid var(--border-soft); background: var(--bg-2);
   .hero-copy { max-width: 720px; }
   .hero-fig { width: min(100%, 680px); margin-inline: auto; }
   .feat-grid { grid-template-columns: 1fr 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-  .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
 }
 @media (max-width: 760px) {
   .wrap, .nav-inner { padding-inline: 20px; }
@@ -284,6 +273,10 @@ footer.site { border-top: 1px solid var(--border-soft); background: var(--bg-2);
   .hero-fig::before { inset: 10px -8px -10px 10px; }
   .hero-fig figcaption { align-items: flex-start; flex-direction: column; gap: 3px; }
   .hero-fig figcaption strong { text-align: left; }
+  #benchmarks table { table-layout: fixed; min-width: 330px; }
+  #benchmarks th, #benchmarks td { padding: 9px 6px; font-size: 12px; letter-spacing: 0; }
+  #benchmarks thead th { font-size: 10px; }
+  #benchmarks td code { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -39,6 +39,12 @@
       <a class="btn btn-primary" href="#gallery">Explore the output <span aria-hidden="true">&darr;</span></a>
       <a class="btn btn-ghost" href="#quickstart">Generate your first image</a>
     </div>
+    <p class="hero-version">
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/CHANGELOG.md">Source version 0.5.3</a>
+      <a href="https://github.com/phantom5125/onyx-infer/releases/latest">Latest release
+        <img src="https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=" alt="Version" height="20">
+      </a>
+    </p>
     <div class="hero-proof" aria-label="Runtime properties">
       <span>100% local inference</span><span>Group-wise W4</span><span>6 sampling steps</span>
     </div>
@@ -73,13 +79,30 @@
   </figure>
 </div></header>
 
-<!-- ================= STATS ================= -->
-<div class="stats"><div class="wrap stats-grid">
-  <div class="stat"><div class="num">33.1<em>B</em></div><div class="lbl">DiT parameters, group-wise W4, streamed</div></div>
-  <div class="stat"><div class="num">16<em> MP</em></div><div class="lbl">4096×4096 direct generation, no upscaler</div></div>
-  <div class="stat"><div class="num">10.86<em> s</em></div><div class="lbl">Warm 1024² teapot, opt-in M5 Max path, six runs</div></div>
-  <div class="stat"><div class="num">5.00<em> GiB</em></div><div class="lbl">Median peak DiT physical footprint in those runs</div></div>
-</div></div>
+<!-- ================= BENCHMARKS ================= -->
+<section id="benchmarks"><div class="wrap">
+<!-- release-benchmark:start -->
+
+  <div class="section-head">
+    <h2>Performance in <a href="https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3">v0.5.3</a></h2>
+    <p class="lede">M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.</p>
+  </div>
+  <div class="tbl-card">
+    <table>
+      <thead><tr><th scope="col">Resolution</th><th scope="col">Fastest end to end</th><th scope="col">Lowest peak physical memory</th><th scope="col">Runs per priority</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1024×1024</th><td><strong>11.0 s</strong><br><code>performance</code></td><td><strong>4.82 GiB</strong><br><code>performance</code></td><td>3</td></tr>
+        <tr><th scope="row">4096×4096</th><td><strong>168.2 s</strong><br><code>performance</code></td><td><strong>12.15 GiB</strong><br><code>low-memory</code></td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Results are the best medians across the two <code>--priority</code> settings with dense DiT attention and FP32 VAE decoding. Peak physical memory is sampled across the generation process tree.
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/benchmarks/results/current-release.json">Raw measurements</a> ·
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Reproduce</a></p>
+  <p>The experimental <code>--dit-attention block-sparse</code> option reduced median 4096×4096 DiT time from <strong>149.3 to 138.3 s</strong> and median end-to-end time from <strong>168.2 to 157.2 s</strong>. Both arms used <code>performance</code> and FP32 VAE on the same build, with 6 interleaved runs per attention path. <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Quality validation and reproduction</a></p>
+
+<!-- release-benchmark:end -->
+</div></section>
 
 <!-- ================= OUTPUT ================= -->
 <section id="gallery"><div class="wrap">
@@ -181,59 +204,6 @@
   </div>
 </div></section>
 
-<!-- ================= BENCHMARKS ================= -->
-<section id="benchmarks"><div class="wrap">
-  <div class="section-head">
-    <div class="eyebrow">Benchmarks</div>
-    <h2>Numbers you can check in</h2>
-    <p class="lede">Every figure below is produced by a committed measurement file in
-    <a href="https://github.com/phantom5125/onyx-infer/tree/main/benchmarks/results">benchmarks/results/</a> —
-    including the gaps we haven't closed yet.</p>
-  </div>
-
-  <p>On M5 Max (36 GB), the warm 1024² teapot took 16.88 s with stock settings and 10.86 s on the opt-in path
-    (launcher medians, six runs per arm). Peak DiT physical footprint fell from 6.46 to 5.00 GiB.
-    <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json">Measured runs</a></p>
-  <p>The 0.5.0 stock-path release check measured complete process time at 17.13 s on main and 17.20 s with execution recording.
-    <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m5-max-36gb-release-050-main-parity.json">Release validation</a></p>
-  <p>For a single image, select <code>--priority performance</code> or <code>--priority low-memory</code>.
-    The RunRecord records the requested priority and effective DiT path.
-    <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/PROFILES.md#user-priorities">Execution priorities</a></p>
-  <h3>November 18 historical experiment</h3>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/optimization-progress.svg">
-    <img src="assets/optimization-progress.gif" width="960" height="540" style="max-width:100%;height:auto"
-      alt="Four optimization rounds for one 1024² teapot. Time fell from 42.30 to 34.65 seconds."></picture>
-  <div class="tbl-card">
-    <table>
-      <thead><tr><th>Configuration</th><th class="mono">Commit</th><th class="mono">1024×1024 median</th><th>Output vs. baseline</th></tr></thead>
-      <tbody>
-        <tr><td>Native streaming baseline</td><td class="mono">b5bf491</td><td class="mono">42.30 s</td><td><span class="hash">d3e32281…</span></td></tr>
-        <tr><td>Grouped Q4 zero-point cache</td><td class="mono">4bd6893</td><td class="mono">42.63 s</td><td><span class="hash">identical</span></td></tr>
-        <tr><td>Direct reads into Metal buffers</td><td class="mono">e3d1b87</td><td class="mono">38.74 s</td><td><span class="hash">identical</span></td></tr>
-        <tr><td>Shared-memory BF16 modulation packing</td><td class="mono">fb4c0aa</td><td class="mono">37.50 s</td><td><span class="hash">identical</span></td></tr>
-        <tr><td>Fused DiT attention and tensor views</td><td class="mono">40420aa</td><td class="mono"><b>34.65 s</b></td><td><span class="hash">identical</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="feat-grid">
-    <div class="card"><h3>Q4 GEMM kernel vs MLX</h3>
-      <p>In the November 18 experiment, the streaming prototype took
-      28.12 ms median on 1024×5376×5376 (group 64), compared with 1.71 ms for MLX
-      <code>quantized_matmul</code>.
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/BENCHMARKS.md#q4-operators-onyx-mpsgraph-streaming-prototype-and-mlx">Operator results</a></p></div>
-    <div class="card"><h3>Community W8A8 comparison</h3>
-      <p>In the November 18 experiment, the community MLX pipeline
-      took 23.61 s and the Onyx build with direct weight reads took 38.74 s for the same 1024²
-      teapot request. The pipelines used different quantization and execution settings.
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/BENCHMARKS.md#community-comparison">Comparison results</a></p></div>
-    <div class="card"><h3>Output fidelity</h3>
-      <p>Text tower correlation 0.9999987 vs FP32 reference,
-      VAE pixel correlation 0.999993, and all four optimization rounds reproduce the same
-      output SHA-256 byte-for-byte.</p></div>
-  </div>
-</div></section>
-
 <!-- ================= QUICK START ================= -->
 <section id="quickstart" class="section-alt"><div class="wrap">
   <div class="section-head">
@@ -248,29 +218,15 @@
       <p><strong>About 62 GB</strong> for the W4 inference files, including the VAE, PDD heads, and tokenizer.
       For local conversion, allow about 200 GB for the original checkpoint and converted model, plus space for build tools.</p></div>
     <div class="card"><h3>Memory</h3>
-      <p>Tested at 1024×1024 on Macs with 24 GB and 36 GB of unified memory.
-      Sampled peak process-tree RSS was below <strong>2 GiB</strong> in the earlier 1024×1024 runs below.
-      The minimum supported unified memory is unverified.</p></div>
-  </div>
-  <div class="section-head quickstart-performance">
-    <h3>Earlier native benchmarks</h3>
-    <p class="lede">Six-step W4 teapot benchmarks with seed 42 and the <code>max-quality</code> profile.
-    The M5 Max runs used a warm DiT modulation cache. Resident set size (RSS) is sampled across the inference process tree.</p>
-  </div>
-  <div class="tbl-card">
-    <table>
-      <thead><tr><th scope="col">Tested Mac</th><th scope="col">Resolution</th><th scope="col">End to end</th><th scope="col">Sampled peak RSS</th></tr></thead>
-      <tbody>
-        <tr><td><a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/campaign-20261123/against-main-1024.json">Mac Studio M5 Max · 36 GB</a></td><td>1024×1024</td><td>19.58 s median (3 runs)</td><td>1.71 GiB</td></tr>
-        <tr><td><a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/campaign-20261123/against-main-4096.json">Mac Studio M5 Max · 36 GB</a></td><td>4096×4096</td><td>227.93 s (1 run)</td><td>1.91 GiB</td></tr>
-        <tr><td><a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m4-air-24gb-dit-prefetch-v1.json">MacBook Air M4 · 24 GB · battery</a></td><td>1024×1024</td><td>174.98 s median (3 runs)</td><td>1.79 GiB</td></tr>
-      </tbody>
-    </table>
+      <p>See <a href="#benchmarks">the current release benchmarks</a> for measured peak physical memory by resolution.</p></div>
   </div>
   <p class="quickstart-prep">
     Build the runtime, download the pinned checkpoint, convert it to W4, and run the 1024×1024 sample.
   </p>
-  <a class="btn btn-primary" href="https://github.com/phantom5125/onyx-infer/blob/main/docs/QUICKSTART.md">Generate your first image</a>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://github.com/phantom5125/onyx-infer/blob/main/docs/QUICKSTART.md">Generate your first image</a>
+    <a class="btn btn-ghost" href="https://github.com/phantom5125/onyx-infer/blob/main/docs/QUICKSTART.md#edit-with-reference-images">Edit with reference images</a>
+  </div>
 </div></section>
 
 <!-- ================= BLOG ================= -->

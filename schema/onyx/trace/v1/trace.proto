@@ -60,6 +60,7 @@ message StageTiming {
   uint64 wall_time_ns = 4;
   uint64 peak_memory_bytes = 5;
   DiTExecution dit_execution = 6;
+  optional string numeric_path = 7;
 }
 
 message RunRecord {

@@ -19,11 +19,30 @@
 
 # onyx-infer
 
-Generate **4096×4096 images directly on Apple Silicon** with MiniMax-H3-Image. Onyx Infer runs the text encoder, 33.1B DiT, and VAE locally in C++20 and Metal 4. The 4K path has been verified on a Mac Studio with an M5 Max and 36 GB of unified memory.
+[Source version 0.5.3](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
-[Generate your first image](docs/QUICKSTART.md) · [Measured performance](#benchmarks) · [Onyx Studio](plugin/onyx-studio/README.md)
+Generate **4096×4096 images directly on Apple Silicon** with MiniMax-H3-Image. Onyx Infer runs the text encoder, 33.1B DiT, and VAE locally in C++20 and Metal 4.
+
+[Generate your first image](docs/QUICKSTART.md) · [Edit with reference images](#edit-with-reference-images) · [Measured performance](#benchmarks) · [Onyx Studio](plugin/onyx-studio/README.md)
 
 PyTorch and Diffusers support offline import and reference validation. Native generation uses MPSGraph and Metal kernels.
+
+## Benchmarks
+
+<!-- release-benchmark:start -->
+
+[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.
+
+| Resolution | Fastest end to end | Lowest peak physical memory | Runs per priority |
+| --- | ---: | ---: | ---: |
+| 1024×1024 | **11.0 s** (`performance`) | **4.82 GiB** (`performance`) | 3 |
+| 4096×4096 | **168.2 s** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+
+Results are the best medians across the two `--priority` settings with dense DiT attention and FP32 VAE decoding. Peak physical memory is sampled across the generation process tree. [Raw measurements](benchmarks/results/current-release.json) · [Reproduce](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+
+The experimental `--dit-attention block-sparse` option reduced median 4096×4096 DiT time from **149.3 to 138.3 s** and median end-to-end time from **168.2 to 157.2 s**. Both arms used `performance` and FP32 VAE on the same build, with 6 interleaved runs per attention path. [Quality validation and reproduction](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+
+<!-- release-benchmark:end -->
 
 ## Generated on Apple Silicon
 
@@ -50,56 +69,40 @@ chunked attention to run H3 within that budget.
 
 - **Native inference** on Apple Silicon with MPSGraph, Metal kernels, and streamed group-wise W4 weights.
 - **Direct 16 MP generation** at 4096×4096 with tiled VAE decoding.
+- **Reference-image editing** with up to 16 images per H3 W4 request. [Example](#edit-with-reference-images)
 - **Replayable runs** with versioned Protobuf contracts, a RunRecord, and SHA-256 output verification.
 - **Versioned model packages** with pinned source revisions, resumable downloads, and per-file SHA-256 checks.
-
-## Benchmarks
-
-### Opt-in DiT performance on M5 Max
-
-These results come from the graph batching and FP32-scale NAX build merged in [#20](https://github.com/phantom5125/onyx-infer/pull/20) on November 29. Both arms used an M5 Max with 36 GiB of unified memory, H3 W4, `max-quality`, seed 42, six sampling steps, and a warm DiT modulation cache.
-
-| Request | Compared settings | Median end-to-end time | Speedup | Median peak DiT physical footprint | Samples per arm |
-| --- | --- | ---: | ---: | ---: | ---: |
-| [1024×1024 teapot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json) | Default settings → opt-in settings | 16.88 s → **10.86 s** | **1.55×** | 6.46 → 5.00 GiB | 6 / 6 |
-| [1024×1024 moka pot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-prompt-v1.json) | Default settings → opt-in settings | 17.26 s → **11.29 s** | **1.53×** | 6.47 → 4.88 GiB | 2 / 2 |
-| [4096×4096 teapot](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json) | Opt-in DiT depth 1 → depth 2 | 172.39 s → **167.35 s** | **1.03×** | 10.05 → 13.21 GiB | 3 / 4 |
-
-Each pair of settings produced byte-identical latents and PNGs, with zero swap growth in the included runs. Depth 1 uses less memory at 4K. These settings are opt-in and still await M4 Air validation. [Enable and reproduce the measured settings](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
-
-The 0.5.0 release check measured the stock path at 17.13 s on main and 17.20 s with execution recording (whole process, six samples per arm). [Release validation](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [Changelog](CHANGELOG.md#050)
-
-### Earlier native benchmarks
-
-H3 W4 teapot request, seed 42, six sampling steps, and the `max-quality` profile. Peak memory is sampled process-tree RSS.
-
-| Hardware | Resolution | Wall time | Peak RSS | Record |
-| --- | --- | ---: | ---: | --- |
-| M5 Max, 36 GB | 1024×1024 | 19.58 s median (3 runs) | 1.71 GiB | [1024×1024 run data](benchmarks/results/campaign-20261123/against-main-1024.json) |
-| M5 Max, 36 GB | 4096×4096 | 227.93 s (1 run) | 1.91 GiB | [4096×4096 run data](benchmarks/results/campaign-20261123/against-main-4096.json) |
-| MacBook Air M4, 24 GB | 1024×1024 | 174.98 s median (3 runs) | 1.79 GiB | [v0.3.1, battery power](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
-
-The M5 Max runs used a warm DiT modulation cache. The first request computes the tables. [Benchmark methodology and results](docs/OPTIMIZATION_CAMPAIGN.md)
-
-<details><summary>November 18 historical experiment, four rounds, 1024² teapot</summary>
-
-![November 18 historical experiment, four rounds, 1024² teapot](site/assets/optimization-progress.gif)
-
-</details>
 
 ## Quick start
 
 The [first-image guide](docs/QUICKSTART.md) covers the native build, verified checkpoint download, W4 conversion, and a 1024×1024 run.
+Use `uv run onyx --version` to check your local CLI.
 
 - **System** — Apple Silicon, macOS 26.2 or later, the Xcode Metal 4 toolchain, and `uv` with Python 3.12 or later.
 - **Disk** — About **62 GB** of inference files, including the VAE, PDD heads, and tokenizer. Allow about **200 GB** for the original checkpoint and converted files, plus space for build tools.
-- **Tested hardware** — 1024×1024 generation on M4 Air (24 GB) and M5 Max (36 GB). The minimum supported unified memory is unverified.
+- **Measured hardware** — See [current release benchmarks](#benchmarks) for time and peak physical memory by resolution.
 
-Choose `--priority performance` for image latency or `--priority low-memory` to stream VAE weights and minimize residency. The runtime selects the DiT implementation for the device and request. Without a priority, existing commands keep the `max-quality` default. [Execution priorities](docs/PROFILES.md)
+Use `--priority performance` for the verified device-specific fast path, or `--priority low-memory` to stream VAE weights and read weights serially. [Execution priorities](docs/PROFILES.md)
 
 Native generation caches DiT modulation tables by default in `~/Library/Caches/onyx-infer/modulation`. Use `--modulation-cache <directory>` to choose a location or `--no-modulation-cache` to disable it. [Native tuning guide](docs/NATIVE_TUNING.md)
 
 [Onyx Studio](plugin/onyx-studio/README.md) adds local image generation, engine inspection, and an illustrated book reader to DeepSeek Harness. For lettering and annotations, see the [image text guide](docs/IMAGE_TEXT.md).
+
+## Edit with reference images
+
+On Apple Silicon, the CLI accepts up to 16 ordered reference images with the H3 W4 model. Build from the current source and install the optional `reference` extra. Use one `--reference` flag per image, and refer to them as `<Picture 1>`, `<Picture 2>`, and so on.
+
+```bash
+uv run --frozen --no-dev --extra reference onyx native-generate \
+  --models artifacts/models/h3-w4 \
+  --reference room.png --reference chair.png \
+  --prompt "Add the chair from <Picture 2> to the room in <Picture 1>." \
+  --output artifacts/edit.png
+```
+
+For repeated edits on the development branch, add `--priority performance` to reuse local vision features. The reference VAE still runs for each request.
+
+The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
 ## Documentation
 
@@ -118,20 +121,6 @@ Native generation caches DiT modulation tables by default in `~/Library/Caches/o
 
 Project site & engineering blog: **https://phantom5125.github.io/onyx-infer/**
 (sources in [`site/`](site/), blog built by [`tools/build_blog.py`](tools/build_blog.py)).
-
-## Edit with reference images
-
-On Apple Silicon, the CLI accepts up to 16 ordered reference images with the H3 W4 model. Build from the current source and install the optional `reference` extra. Use one `--reference` flag per image, and refer to them as `<Picture 1>`, `<Picture 2>`, and so on.
-
-```bash
-uv run --frozen --no-dev --extra reference onyx native-generate \
-  --models artifacts/models/h3-w4 \
-  --reference room.png --reference chair.png \
-  --prompt "Add the chair from <Picture 2> to the room in <Picture 1>." \
-  --output artifacts/edit.png
-```
-
-The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
 ## Guides
 

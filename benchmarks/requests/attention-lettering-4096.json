@@ -1,0 +1,33 @@
+{
+  "protocol": "onyx.loop.v1",
+  "case_id": "h3-attention-lettering-4096-seed777-v1",
+  "request": {
+    "protocol": "onyx.job.v1",
+    "request_id": "781cb284-a406-5d3d-967a-96bb2fc138f9",
+    "model": {
+      "model_id": "minimax-h3-image",
+      "source_revision": "df334556f585a596a710cf4f7ce3a567c0738ee5",
+      "recipe_id": "h3.pdd6.v1"
+    },
+    "prompt": "Turn the octagonal moka pot into a classic engineering blueprint poster. Use a dark-blue background with a light grid, and render all graphics as white line drawings with a slightly weathered grain. Center the uppercase title “MOKA POT” at the top. Arrange an exploded view of the components vertically on the left: lid with small Bakelite knob, upper chamber with handle, stainless-steel filter screen, rubber gasket, funnel filter basket, and lower chamber with safety pressure-release valve. Place a larger cross-section at the upper right showing the internal water path and coffee chamber, and smaller top and side views at the lower right. Include dimension lines, leader lines, and letter labels throughout. Use a square technical-drawing layout.",
+    "size": {
+      "width": 4096,
+      "height": 4096
+    },
+    "seed": "777",
+    "image_count": 1,
+    "output": {
+      "format": "PNG",
+      "color_space": "srgb"
+    }
+  },
+  "target_id": "mac17-14-m5-max-36gb",
+  "primary_metric": "complete_generation_wall_time_ns",
+  "correctness_suite_id": "h3-teapot-stages-v1",
+  "warmups": 0,
+  "measured_runs": 1,
+  "cold_cache_runs": 1,
+  "interleave_candidates": false,
+  "max_experiments": 1,
+  "max_wall_time_ns": "7200000000000"
+}

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Four rounds, one byte-identical teapot — Onyx Infer</title>
 <meta name="description" content="42.30 s → 34.65 s across four optimization rounds on the same 1024 px teapot request — with every accepted change proving byte-identical output. Round 1 made things slower, and we published that too.">
+<meta property="og:image" content="https://phantom5125.github.io/onyx-infer/assets/optimization-progress.svg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../assets/onyx-mark.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
@@ -24,12 +26,13 @@
     <div class="kicker">Optimization</div>
     <h1>Four rounds, one byte-identical teapot</h1>
     <div class="meta">2026-11-18 &middot; Onyx Infer engineering notes</div>
-    
+    <figure class="hero-img"><img src="../assets/optimization-progress.svg" alt="Time and peak memory across four optimization rounds."><figcaption class="small">Time and peak memory across four optimization rounds.</figcaption></figure>
   </header>
   <div class="prose">
 <h2>The rule</h2>
 <p>No performance conclusion without evidence. Every optimization candidate must bring three things: a committed measurement JSON, passing correctness gates, and — for the native pipeline — the output hash of a fixed reference request (the teapot, seed 42). If a candidate is accepted, the diff proves the pixels did not move.</p>
 <h2>The trajectory</h2>
+<p><a href="https://phantom5125.github.io/onyx-infer/assets/optimization-progress.gif">Play the benchmark animation</a>.</p>
 <p>Same machine, same request, four rounds:</p>
 <table><thead><tr><th>Round</th><th>Commit</th><th>Change</th><th>1024 median</th><th>Output</th></tr></thead><tbody><tr><td>Baseline</td><td><code>b5bf491</code></td><td>Full C++/Metal pipeline</td><td>42.30 s</td><td><code>d3e32281…</code></td></tr><tr><td>1</td><td><code>4bd6893</code></td><td>Q4 grouped zero-point caching</td><td>42.63 s</td><td>identical — and slower</td></tr><tr><td>2</td><td><code>e3d1b87</code></td><td>Weights <code>pread</code> directly into <code>MTLBuffer</code></td><td>38.74 s</td><td>identical, peak memory −46.7%</td></tr><tr><td>3</td><td><code>fb4c0aa</code></td><td>Per-token BF16 modulation packed in shared CPU memory</td><td>37.50 s</td><td>identical</td></tr><tr><td>4</td><td><code>40420aa</code></td><td>Fused QKV transforms + Q/K RMSNorm + RoPE + SDPA; native offset views kill tensor copies</td><td><strong>34.65 s</strong></td><td>identical</td></tr></tbody></table>
 <p>Cumulative: <strong>1.22×</strong> over the v1 baseline. The stage split at round 4 is text 3.83 s / DiT 26.02 s / VAE 4.41 s, with peak GPU allocation around 2.0 GB for a 1024×1024 render.</p>

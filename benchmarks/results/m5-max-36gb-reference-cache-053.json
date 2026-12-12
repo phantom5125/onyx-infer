@@ -1,0 +1,202 @@
+{
+  "source": "2915000 + PR 36 reference cache",
+  "request": "text-baseline-moka-pot.json",
+  "inputs": [
+    "site/assets/gallery/teapot-1024.jpg",
+    "site/assets/gallery/moka-pot-w4.jpg"
+  ],
+  "priority": "performance",
+  "seed": 42,
+  "hardware": "M5 Max 36 GiB",
+  "method": "Warm B with original order [1234], warm A and measure reversed order [2345,3456]. A disables the cache, B uses it. Block 0 is warmup. Full-image pair uses original order and checks output identity only.",
+  "conditioning": [
+    {
+      "block": 0,
+      "arm": "B",
+      "seconds": 3.088996334001422,
+      "hashes": {
+        "references.safetensors": "0bd8c5275dc1d6268f0c5640b8848ecc522a7995013f0c63d2a1f425e01d746b",
+        "tokens.json": "972bbb21d25c4ddf987794f1e2bef8279a83ec4aa0110a49406d50c2724fca42",
+        "vision.safetensors": "e9dee6c5fdfd2c6a1fd5d444b75398c078d0b76851fe503cb93a0b63d3d136d1"
+      },
+      "status": "Reference vision cache: 0/2 hits"
+    },
+    {
+      "block": 0,
+      "arm": "A",
+      "seconds": 2.771161000011489,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 1,
+      "arm": "A",
+      "seconds": 2.7503204168751836,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 1,
+      "arm": "B",
+      "seconds": 2.231661207973957,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 1,
+      "arm": "B",
+      "seconds": 2.1928280000574887,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 1,
+      "arm": "A",
+      "seconds": 2.7606281670741737,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 2,
+      "arm": "B",
+      "seconds": 2.1781567079015076,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 2,
+      "arm": "A",
+      "seconds": 2.752718208823353,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 2,
+      "arm": "A",
+      "seconds": 2.7512271672021598,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 2,
+      "arm": "B",
+      "seconds": 2.194498083088547,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 3,
+      "arm": "A",
+      "seconds": 2.7382950831670314,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    },
+    {
+      "block": 3,
+      "arm": "B",
+      "seconds": 2.1977459581103176,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 3,
+      "arm": "B",
+      "seconds": 2.18633991596289,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Reference vision cache: 2/2 hits"
+    },
+    {
+      "block": 3,
+      "arm": "A",
+      "seconds": 2.7335261669941247,
+      "hashes": {
+        "references.safetensors": "eb6eeab6ed40a641052913dc6cf5c23de766cb3b052051a24700464318ba25ea",
+        "tokens.json": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision.safetensors": "bfe4b5b7f6774ad38228e1a0ac2787cf9d9870e4f6ffa29bce67ca025f13cf53"
+      },
+      "status": "Encoded reference 2/2"
+    }
+  ],
+  "full_image": {
+    "ref-base": {
+      "stage_seconds": {
+        "references": 7.1471737921237946,
+        "text": 5.196502832928672,
+        "dit": 57.90765520790592,
+        "vae": 1.3937936250586063
+      },
+      "total_seconds": 71.65676179202273,
+      "dit_measurements": {
+        "peak_footprint_bytes": 8865777944,
+        "peak_rss_bytes": 1409630208,
+        "latent_sha256": "6ca03ab8432ab0335f799144a728fb60ea0b4f6345119e7e4f69dc110083b410"
+      },
+      "png_sha256": "29a012f00764bde44b7aab9b0ec8d2a18e123a5f6897868aa6ac808725bf1178",
+      "native_binary_sha256": "125cb2706607cdb940bf38f7de34e5d1bf74db11a6204f8de08c19728c890d2d"
+    },
+    "ref-hit": {
+      "stage_seconds": {
+        "references": 2.2103807921521366,
+        "text": 4.958030166802928,
+        "dit": 53.16061916714534,
+        "vae": 1.3926705000922084
+      },
+      "total_seconds": 61.73391804192215,
+      "dit_measurements": {
+        "peak_footprint_bytes": 8790460696,
+        "peak_rss_bytes": 1614495744,
+        "latent_sha256": "6ca03ab8432ab0335f799144a728fb60ea0b4f6345119e7e4f69dc110083b410"
+      },
+      "png_sha256": "29a012f00764bde44b7aab9b0ec8d2a18e123a5f6897868aa6ac808725bf1178",
+      "native_binary_sha256": "125cb2706607cdb940bf38f7de34e5d1bf74db11a6204f8de08c19728c890d2d"
+    }
+  }
+}

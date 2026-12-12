@@ -87,7 +87,7 @@ class PeakSampler:
 
 def load_snapshot():
     """Return the one-minute load average and the busiest processes, to expose contended samples."""
-    processes = sorted(psutil.process_iter(["pid", "name", "cmdline", "cpu_percent"]), key=lambda p: p.info["cpu_percent"] or 0.0)
+    processes = sorted(psutil.process_iter(["pid", "name", "cpu_percent"]), key=lambda p: p.info["cpu_percent"] or 0.0)
     busiest = [{"pid": p.info["pid"], "name": p.info["name"], "cpu_percent": round(p.info["cpu_percent"] or 0.0, 1)} for p in processes[-3:]]
     return {"loadavg_1m": round(os.getloadavg()[0], 2), "busiest": busiest}
 
@@ -95,19 +95,21 @@ def load_snapshot():
 def native_stage_pids(exclude=(), root=None):
     """List native stage and benchmark processes whose GPU work would contend with a sample."""
     found = []
-    benchmark_executables = {"onyx-dit-block-profile", "onyx-metal-bench", "onyx-q4-path-compare"}
-    for process in psutil.process_iter(["pid", "cmdline"]):
-        if process.info["pid"] in exclude or not process.info["cmdline"]:
+    benchmark_executables = {"onyx-dit-attention-probe", "onyx-dit-block-profile", "onyx-metal-bench", "onyx-q4-path-compare"}
+    for process in psutil.process_iter():
+        if process.pid in exclude:
             continue
         try:
-            if root is not None and root in {parent.pid for parent in process.parents()}:
+            command = process.cmdline()
+            if not command:
                 continue
-            command = process.info["cmdline"]
             executable = Path(command[0]).name
             native_stage = executable == "onyx-native" and command[1:2] and command[1] in ("dit", "text", "vae")
             if native_stage or executable in benchmark_executables:
-                found.append(process.info["pid"])
-        except psutil.Error:
+                if root is None or root not in {parent.pid for parent in process.parents()}:
+                    found.append(process.pid)
+        except (psutil.Error, SystemError):
+            # macOS can surface a SystemError when a process exits during the cmdline syscall.
             continue
     return found
 

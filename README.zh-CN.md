@@ -11,11 +11,30 @@
 
 # onyx-infer
 
-在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。4K 出图已在配备 M5 Max 和 36 GB 统一内存的 Mac Studio 上验证。
+[源码版本 0.5.3](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
-[生成第一张图](docs/QUICKSTART.md) · [性能实测](#性能实测) · [Onyx Studio](plugin/onyx-studio/README.zh-CN.md)
+在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。
+
+[生成第一张图](docs/QUICKSTART.md) · [用参考图编辑](#用参考图编辑) · [性能实测](#性能实测) · [Onyx Studio](plugin/onyx-studio/README.zh-CN.md)
 
 PyTorch 和 Diffusers 用于离线导入和参考验证。原生推理由 MPSGraph 和 Metal 内核执行。
+
+## 性能实测
+
+<!-- release-benchmark:start -->
+
+[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
+
+| 分辨率 | 最快端到端 | 最低峰值物理内存 | 每档运行次数 |
+| --- | ---: | ---: | ---: |
+| 1024×1024 | **11.0 秒** (`performance`) | **4.82 GiB** (`performance`) | 3 |
+| 4096×4096 | **168.2 秒** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+
+两种 `--priority` 均使用稠密 DiT attention 和 FP32 VAE，表中比较测量中位数。内存为生成进程树的物理内存采样峰值。[原始数据](benchmarks/results/current-release.json) · [复现方法](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+
+在同一构建上，4096×4096 的实验选项 `--dit-attention block-sparse` 将 DiT 中位耗时从 **149.3 秒降到 138.3 秒**，整图从 **168.2 秒降到 157.2 秒**。使用 `performance` 和 FP32 VAE，每种 attention 路径 6 次交替测量。[画质验证与复现](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
+
+<!-- release-benchmark:end -->
 
 ## 在 Apple Silicon 上生成
 
@@ -41,56 +60,40 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 - **原生推理**。在 Apple Silicon 上使用 MPSGraph 和 Metal 内核，流式读取分组 W4 权重。
 - **16 MP 直出**。支持 4096×4096 生成与 VAE 分块解码。
+- **参考图编辑**。H3 W4 每次请求可传入最多 16 张参考图。[命令示例](#用参考图编辑)
 - **可回放的运行记录**。使用版本化的 Protobuf 契约、RunRecord 和 SHA-256 校验。
 - **版本化模型包**。固定上游版本，支持断点续传和逐文件 SHA-256 校验。
-
-## 性能实测
-
-### M5 Max 上可选的 DiT 加速
-
-以下数据来自已合并的 [#20](https://github.com/phantom5125/onyx-infer/pull/20)，涵盖图批处理和 FP32 scale NAX，测于 11 月 29 日。各组均在配备 36 GiB 统一内存的 M5 Max 上使用 H3 W4、`max-quality` 档位、种子 42、六步采样，并命中 DiT 调制缓存。
-
-| 请求 | 对照设置 | 端到端耗时中位数 | 加速比 | DiT 峰值物理内存中位数 | 两组样本数 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| [1024×1024 茶壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-1k-v2.json) | 默认设置 → 显式开启加速 | 16.88 秒 → **10.86 秒** | **1.55×** | 6.46 → 5.00 GiB | 6 / 6 |
-| [1024×1024 摩卡壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-final-prompt-v1.json) | 默认设置 → 显式开启加速 | 17.26 秒 → **11.29 秒** | **1.53×** | 6.47 → 4.88 GiB | 2 / 2 |
-| [4096×4096 茶壶](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/benchmarks/results/m5-max-36gb-dit-graph-depth-4k-v2-summary.json) | DiT 批处理深度 1 → 深度 2 | 172.39 秒 → **167.35 秒** | **1.03×** | 10.05 → 13.21 GiB | 3 / 4 |
-
-每项对照的 latent 和 PNG 均逐字节一致，纳入统计的样本均未增加 swap。4K 下深度 1 更省内存。以上加速设置需显式开启，M4 Air 验证仍待完成。[启用与复现实测配置](https://github.com/phantom5125/onyx-infer/blob/09b9438b2e8bf4d322a403735b083b33d238e438/docs/NATIVE_TUNING.md#m5-max-batched-graph-and-w4-projection-path)
-
-0.5.0 合入验证测得默认路径完整进程耗时中位数为 17.13 秒（main）和 17.20 秒（开启执行记录），每组 6 次。[验证数据](benchmarks/results/m5-max-36gb-release-050-main-parity.json) · [变更记录](CHANGELOG.md#050)
-
-### 早期原生推理实测
-
-使用 H3 W4 茶壶请求、种子 42、六步采样和 `max-quality` 档位。峰值内存为采样所得的进程树 RSS。
-
-| 设备 | 分辨率 | 耗时 | 峰值 RSS | 测量记录 |
-| --- | --- | ---: | ---: | --- |
-| M5 Max，36 GB | 1024×1024 | 19.58 秒（3 次中位数） | 1.71 GiB | [1024×1024 测量记录](benchmarks/results/campaign-20261123/against-main-1024.json) |
-| M5 Max，36 GB | 4096×4096 | 227.93 秒（1 次） | 1.91 GiB | [4096×4096 测量记录](benchmarks/results/campaign-20261123/against-main-4096.json) |
-| MacBook Air M4，24 GB | 1024×1024 | 174.98 秒（3 次中位数） | 1.79 GiB | [v0.3.1，电池供电](benchmarks/results/m4-air-24gb-dit-prefetch-v1.json) |
-
-M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调制表。[基准方法与完整结果](docs/OPTIMIZATION_CAMPAIGN.md)
-
-<details><summary>11 月 18 日历史实验：四轮优化，1024² 茶壶</summary>
-
-![11 月 18 日历史实验：四轮优化，1024² 茶壶](site/assets/optimization-progress.gif)
-
-</details>
 
 ## 快速开始
 
 [从零生成第一张图](docs/QUICKSTART.md)列出了原生构建、锁定版本下载、W4 转换和 1024×1024 出图的完整命令。
+用 `uv run onyx --version` 查看本地 CLI 版本。
 
 - **系统** — Apple Silicon、macOS 26.2 或更新版本、Xcode Metal 4 工具链，以及 `uv` 和 Python 3.12 或更新版本。
 - **磁盘** — W4 推理文件约 **62 GB**，包含 VAE、PDD heads 和 tokenizer。原始权重与转换产物合计预留约 **200 GB**，构建工具另计。
-- **已实测机型** — M4 Air（24 GB）和 M5 Max（36 GB）均完成 1024×1024 出图。统一内存下限尚未验证。
+- **实测硬件** — 各分辨率的耗时与峰值物理内存见[当前版本实测](#性能实测)。
 
-单图生成用 `--priority performance` 选择性能优先，或用 `--priority low-memory` 选择低内存优先。运行时根据设备和请求选择 DiT 实现。省略优先级时沿用 `max-quality` 默认档位。[执行策略](docs/PROFILES.md)
+用 `--priority performance` 选择已验证的设备加速路径，或用 `--priority low-memory` 流式加载 VAE 权重并串行读取权重。[执行策略](docs/PROFILES.md)
 
 原生推理默认将 DiT 调制表缓存在 `~/Library/Caches/onyx-infer/modulation`。可通过 `--modulation-cache <目录>` 指定位置，或使用 `--no-modulation-cache` 关闭缓存。[原生推理调优](docs/NATIVE_TUNING.md)
 
 [Onyx Studio](plugin/onyx-studio/README.zh-CN.md) 为 DeepSeek Harness 提供本地出图、引擎观测和图文阅读器。生成图中文字和标注可参阅[图中文字指南](docs/IMAGE_TEXT.md)。
+
+## 用参考图编辑
+
+Apple Silicon 上的 CLI 可以用 H3 W4 模型编辑图像，每次最多传入 16 张参考图。从当前源码构建引擎并安装可选的 `reference` 依赖。每张图写一个 `--reference`，提示词中的 `<Picture 1>`、`<Picture 2>` 按传入顺序对应图片。
+
+```bash
+uv run --frozen --no-dev --extra reference onyx native-generate \
+  --models artifacts/models/h3-w4 \
+  --reference room.png --reference chair.png \
+  --prompt '把 <Picture 2> 里的椅子放进 <Picture 1> 的房间。' \
+  --output artifacts/edit.png
+```
+
+使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。每次请求仍会重新运行参考图 VAE。
+
+[参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 
 ## 文档
 
@@ -109,20 +112,6 @@ M5 Max 的两组测量均命中 DiT 调制缓存。首次请求需要计算调�
 
 项目主页与工程博客：**https://phantom5125.github.io/onyx-infer/**
 （源码在 [`site/`](site/)，博客由 [`tools/build_blog.py`](tools/build_blog.py) 构建）。
-
-## 用参考图编辑
-
-Apple Silicon 上的 CLI 可以用 H3 W4 模型编辑图像，每次最多传入 16 张参考图。从当前源码构建引擎并安装可选的 `reference` 依赖。每张图写一个 `--reference`，提示词中的 `<Picture 1>`、`<Picture 2>` 按传入顺序对应图片。
-
-```bash
-uv run --frozen --no-dev --extra reference onyx native-generate \
-  --models artifacts/models/h3-w4 \
-  --reference room.png --reference chair.png \
-  --prompt '把 <Picture 2> 里的椅子放进 <Picture 1> 的房间。' \
-  --output artifacts/edit.png
-```
-
-[参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 
 ## 指南
 

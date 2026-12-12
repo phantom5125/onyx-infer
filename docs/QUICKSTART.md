@@ -14,11 +14,12 @@ cd onyx-infer
 uv sync --frozen --no-dev
 
 xcrun --find metal
+xcrun --find metallib
 uvx --from cmake cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release -DONYX_ENABLE_MLX=OFF
 uvx --from cmake cmake --build .build --target onyx-native --parallel 8
 ```
 
-If `xcrun --find metal` fails, select a full Xcode installation and install its Metal toolchain. If you have a standalone Metal toolchain, pass its compiler path as `-DMETAL_COMPILER=/path/to/metal` at configure time.
+If either tool lookup fails, select a full Xcode installation and install its Metal toolchain. If you have a standalone Metal toolchain, pass its compiler path as `-DMETAL_COMPILER=/path/to/metal` at configure time. The matching `metallib` must be in the same directory.
 
 ## Prepare the model
 
@@ -58,7 +59,15 @@ open artifacts/native-output.png
 
 See the [hardware validation guide](VALIDATION.md) for test commands and the [native tuning guide](NATIVE_TUNING.md) for optional caches and larger images.
 
-Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to minimize residency. The same option is accepted by the replay benchmark. [Execution priorities](PROFILES.md#user-priorities)
+Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to stream VAE weights and read weights serially. See the current release measurements for the peak physical memory of each path. [Execution priorities](PROFILES.md#user-priorities) · [Release benchmarks](../README.md#benchmarks)
+
+## Try block-sparse attention at 4K
+
+Use `--width 4096 --height 4096 --priority performance --dit-attention block-sparse` for text-only H3 W4 generation on M5 Max with at least 36 GiB. The experimental option can change the image. Use the same option, build and request for replay. Dense attention is the default and handles other devices and requests. [DiT numerical paths](PROFILES.md#dit-numerical-paths) · [Measured comparison](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
+
+## Try mixed-precision VAE decoding
+
+Append `--vae-precision bf16-ffn` to a generation command to use BF16 for the VAE decoder's FFN input projections. The VAE uses FP32 by default. The experimental option can change a few RGB8 values, so repeat the same option when replaying an image. [Execution profiles](PROFILES.md#vae-numerical-paths) · [Measured comparison](OPTIMIZATION_CAMPAIGN.md#mixed-precision-vae-ffn)
 
 ## Edit with reference images
 
@@ -76,8 +85,8 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
 
 Pass `--reference` once per image, up to 16 times. `<Picture 1>` refers to the first argument. Each image must have sides between 128 and 8192 pixels and an aspect ratio of at most 4:1. Larger reference sets and output sizes increase the number of tokens and the memory required. The 16-reference path was verified with square inputs and 1024×1024 output on an M5 Max with 36 GB of unified memory. Reference edits are exposed through the CLI. [16-reference validation](../benchmarks/results/m5-max-36gb-h3-ref16-adaln-v1.json)
 
-For repeated edits, `--priority performance` reuses vision features for unchanged reference images. It reconstructs image order and token positions for each request. The local cache keeps up to 512 MiB of completed entries under `~/Library/Caches/onyx-infer/reference-vision`.
+On the development branch, `--priority performance` reuses vision features for unchanged reference images. It reconstructs image order and token positions for each request. The local cache keeps up to 512 MiB of completed entries under `~/Library/Caches/onyx-infer/reference-vision`. Entries contain derived tensors. Remove this directory to clear them. Omit the priority or use `low-memory` to bypass this cache. VAE encoding and seeded sampling still run on every edit.
 
-To try the experimental DiT memory optimization, prefix the generation command with `ONYX_DIT_INDEXED_MODULATION=1`. It uses a compact modulation table for reference edits. The reported memory figures come from the verified 16-reference case.
+To try the experimental DiT memory optimization, omit `--priority` and prefix the generation command with `ONYX_DIT_INDEXED_MODULATION=1`. It uses a compact modulation table for reference edits. The reported memory figures come from the verified 16-reference case.
 
 For a replay case, record the inputs in `request.references` in order, with each file's byte size, SHA-256 and local path. A relative path is resolved from the case file's directory. Include a standalone `{references}` argument in the generator command to pass the verified files to `onyx native-generate`.
