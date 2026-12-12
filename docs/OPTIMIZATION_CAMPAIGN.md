@@ -198,3 +198,9 @@ python3 tools/profile_quality_gate.py --candidate speed-focus
 ```
 
 Diagnostic environment variables include `ONYX_SIMD_SKIP_ODD=1` for mixed-path measurements, `ONYX_SIMD_NOWAIT=1` for deferred waits, `ONYX_GPU_COUNTERS=1` for counter probes on eligible devices, `ONYX_PREFETCH_THREADS=<n>` for the number of background readers, `ONYX_PREFETCH_TRACE=1` to list each weight that a stage still reads synchronously, and `ONYX_VAE_BATCH=<n>` for the number of VAE tiles per decoder batch, where 1 decodes one tile at a time.
+
+## First-step 1K weight order
+
+On the development branch, the M5 Max 36 GiB text-only 1024² `performance` path queues the first MLP projection immediately after QKV in each block during the first denoising step. The prefetch window stays at one block. Later steps, reference edits, other priorities and 4K retain consumer order. The change only reorders reads.
+
+On the same experimental build, three paired blocks of the warm seed-42 teapot request measured 11.025 → 10.934 s for the launcher and 7.252 → 7.171 s for DiT. All measured latents and PNGs matched. The published 0.5.3 results remain tied to that release. [Method and gates](../kernel-agent/contract-dit-first-step.md) · [Raw samples](../benchmarks/results/m5-max-36gb-first-step-queue-v1.json)

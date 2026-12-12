@@ -77,3 +77,7 @@ On macOS, `--measure-dit` adds the latent SHA-256, lifetime peak DiT physical fo
 Set `ONYX_PROFILE=1` on a development build to include `tile_loop_seconds` in the VAE profile log. The A/B runner preserves it in `stages.vae.tile_loop_seconds`. The fields `packing`, `decoder`, `assembly` and `png` are elapsed seconds. Assembly includes final row conversion. Initialization and per-batch cleanup fall outside these intervals, so their sum can be lower than the full VAE time. Check the stage's `numeric_path` and `decode_batch` when comparing runs. Unset the variable for unprofiled measurements.
 
 [Fixed-latent checks and measurements](../benchmarks/results/m5-max-36gb-h3-vae-strip-v1.json)
+
+## First-step read order
+
+For text-only 1024² generation with `--priority performance` on the supported M5 Max path, the first weight scan queues FC1 just after QKV. All six scans use one-block lookahead. The five later scans follow consumer order. The launcher reports aggregate `dit_execution.prefetch_wait_ns` for the host, which may overlap GPU execution. [Measurement and scope](OPTIMIZATION_CAMPAIGN.md#first-step-1k-weight-order)
