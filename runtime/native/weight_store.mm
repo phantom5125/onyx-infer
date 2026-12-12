@@ -289,8 +289,11 @@ void WeightStore::finish_prefetch() {
   prefetch_wait_ns_ += wait_ns;
   if (profile_foreground_reads_) prefetch_drain_ns_ += wait_ns;
   if (!prefetch_errors_.empty()) {
-    std::exception_ptr error = prefetch_errors_.begin()->second;
-    prefetch_errors_.erase(prefetch_errors_.begin());
+    const auto failed = prefetch_errors_.begin();
+    std::exception_ptr error = failed->second;
+    // Once this error is consumed no reader can satisfy the old pending key.
+    prefetch_pending_.erase(failed->first);
+    prefetch_errors_.erase(failed);
     std::rethrow_exception(error);
   }
 }

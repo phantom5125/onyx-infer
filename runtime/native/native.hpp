@@ -71,6 +71,8 @@ class WeightStore {
   // quantized tensor read right after it. Streaming only. tensor() and scale() take the
   // results and wait for a read that is still in flight.
   void prefetch(const std::string& prefix, const std::vector<std::string>& suffixes);
+  // Wait for queued reads. Reporting an error retires that key so it can be
+  // requested again. Other completed tensors and errors remain available.
   void finish_prefetch();
   uint64_t prefetch_wait_ns() const { return prefetch_wait_ns_; }
   double prefetch_wait_seconds() const { return prefetch_wait_ns() / 1e9; }
