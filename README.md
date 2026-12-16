@@ -88,6 +88,8 @@ Native generation caches DiT modulation tables by default in `~/Library/Caches/o
 
 [Onyx Studio](plugin/onyx-studio/README.md) adds local image generation, engine inspection, and an illustrated book reader to DeepSeek Harness. For lettering and annotations, see the [image text guide](docs/IMAGE_TEXT.md).
 
+On the development branch, [reuse a text-only prompt across seeds](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) with `--text-cache DIR`. Each request still draws fresh noise. Use a private directory for these prompt-derived embeddings.
+
 ## Edit with reference images
 
 On Apple Silicon, the CLI accepts up to 16 ordered reference images with the H3 W4 model. Build from the current source and install the optional `reference` extra. Use one `--reference` flag per image, and refer to them as `<Picture 1>`, `<Picture 2>`, and so on.
@@ -100,7 +102,7 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
-For repeated edits on the development branch, add `--priority performance` to reuse local vision features. The reference VAE still runs for each request. Eligible single-reference 1K edits also use two-block DiT submission. [Timing and memory](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-dit-submission)
+For repeated edits on the development branch, add `--priority performance` to reuse local vision features. By default the VAE encodes each image on every request. Add [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) to reuse the image’s VAE parameters before sampling. Each reference still gets a fresh draw in input order. Eligible single-reference 1K edits also use two-block DiT submission. [Timing and memory](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-dit-submission)
 
 The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
