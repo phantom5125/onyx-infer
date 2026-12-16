@@ -279,3 +279,7 @@ On M5 Max 36 GiB, the [private W4 experiment](../kernel-agent/contract-dit-joint
 | Fixed LRU | 59.51 | 7.734 | 11.619 | 6.04 |
 
 The 200 retained projection hits saved 9.63 GB per request. DiT slowed in all three blocks and the 31 ms difference in launcher time fell within observed variation. Keep default prefetch. The experimental cache and limit switches are absent from the runtime. [Measurements](../benchmarks/results/m5-max-36gb-dit-joint-budget-v1.json)
+
+## Reuse text conditioning across seeds
+
+On the development branch the [opt-in text cache](QUICKSTART.md#reuse-a-prompt-across-seeds) reduced median complete 1K generation from 11.260 to 8.693 s for repeated teapot prompts on M5 Max 36 GiB. This 22.8% reduction applies to warm hits. A single initial cache miss took 11.242 s. The performance priority used dense attention, FP32 VAE and warmed modulation tables. Across three interleaved blocks, seeds 42, 43 and 44 each produced the same latent and PNG with reuse on and off. Median sampled process tree peak was 4.775 and 4.816 GiB respectively. [Experiment](../kernel-agent/contract-text-conditioning.md) · [Raw observations](../benchmarks/results/m5-max-36gb-text-cache-v1.json)

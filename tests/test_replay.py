@@ -163,3 +163,12 @@ def test_replay_expands_verified_references_in_order(tmp_path):
     result = run_replay(tmp_path / "runs", case=case, generator=generator, arguments=("{references}",))
     record = trace_pb2.RunRecord.FromString(Path(result["run_record"]).read_bytes())
     assert record.replay_request.references == benchmark.request.references
+
+
+def test_replay_distinguishes_cached_text_from_execution(tmp_path):
+    report = {"backend": "onyx-native-cpp-metal", "stage_seconds": {"text_cache": 0.002, "dit": 7.5},
+              "text_cache": "hit"}
+    run = run_replay(tmp_path, generator=GENERATOR + f"print({json.dumps(report)!r})")
+    record = trace_pb2.RunRecord.FromString(Path(run["run_record"]).read_bytes())
+    assert [stage.stage.stage_id for stage in record.stages] == ["text_cache", "dit"]
+    assert any(metric.name == "text_cache_hit" and metric.value == 1 for metric in record.metrics)

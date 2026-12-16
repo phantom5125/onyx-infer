@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_prefetch=None, priority=None,
-             vae_precision="fp32", dit_attention="dense"):
+             vae_precision="fp32", dit_attention="dense", text_cache=None):
     package = json.loads((ROOT / "artifacts/models/h3-w4/package-report.json").read_text())
     numeric_profile = "w4.bf16.fp32-sensitive"
     if vae_precision != "fp32":
@@ -41,6 +41,8 @@ def run_once(output_root, plan_id, case_path, native_bin=None, target=None, dit_
         "--output", "{output}", "--prompt", "{prompt}",
         "--width", "{width}", "--height", "{height}", "--seed", "{seed}",
     ]
+    if text_cache is not None:
+        command.extend(["--text-cache", str(text_cache.resolve())])
     if priority is not None:
         command.extend(["--priority", priority])
     if vae_precision != "fp32":
@@ -79,6 +81,7 @@ def main():
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--target", type=Path, help="Device capabilities JSON recorded in each RunRecord")
     parser.add_argument("--dit-prefetch", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--text-cache", type=Path)
     parser.add_argument("--priority", choices=EXECUTION_PRIORITIES)
     parser.add_argument("--vae-precision", choices=VAE_NUMERIC_PATHS, default="fp32")
     parser.add_argument("--dit-attention", choices=DIT_ATTENTION_MODES, default="dense")
@@ -90,7 +93,7 @@ def main():
     output_root = ROOT / "artifacts/benchmarks/onyx-native-h3"
     runs = [
         run_once(output_root, plan_id, args.case, args.native_bin, args.target, args.dit_prefetch, args.priority,
-                 args.vae_precision, args.dit_attention)
+                 args.vae_precision, args.dit_attention, args.text_cache)
         for _ in range(args.runs)
     ]
     latest = {"run": runs[-1]}

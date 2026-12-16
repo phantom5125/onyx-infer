@@ -17,6 +17,7 @@ from safetensors.numpy import save_file
 from tokenizers import Tokenizer
 
 from onyx.artifacts import sha256_file
+from onyx.conditioning_cache import restore_embedding, save_embedding, text_key
 from onyx.profiles import (
     EXECUTION_PRIORITIES, ProfileError, dit_cache_bytes, image_priority_profile,
     load_registry, registry_digest, resolve_profile, stage_weights,
@@ -100,6 +101,8 @@ def main(argv=None):
     policy.add_argument("--priority", choices=EXECUTION_PRIORITIES,
                         help="Execution objective. H3 single-image generation supports performance and low-memory.")
     policy.add_argument("--profile", help=argparse.SUPPRESS)  # Legacy replay and benchmark profiles.
+    parser.add_argument("--text-cache", type=Path,
+                        metavar="DIR", help="Reuse MPSGraph text embeddings locally for text-only requests (off by default)")
     parser.add_argument("--modulation-cache", type=Path,
                         help="Directory for reusable DiT timestep modulation tables (default: ~/Library/Caches/onyx-infer/modulation)")
     parser.add_argument("--no-modulation-cache", action="store_true",
@@ -210,6 +213,20 @@ def main(argv=None):
                 "--config", str(models / "vae/config.json"), "--output", str(work / "image.png"),
             ]),
         ]
+        text_cache_status = "disabled"
+        embedding = work / "embedding.safetensors"
+        key = None
+        if args.text_cache is not None:
+            text_cache_status = "bypassed"
+        if args.text_cache is not None and not args.reference and profile_knobs["q4_kernel"] == "mpsgraph":
+            started = time.monotonic()
+            key = text_key(models, ids, native_binary_sha256, stage_profile, profile_knobs, environment)
+            if restore_embedding(args.text_cache, key, embedding, token_count):
+                text_cache_status = "hit"
+                timings["text_cache"] = time.monotonic() - started
+                stages = stages[1:]
+            else:
+                text_cache_status = "miss"
         for name, arguments in stages:
             declared_weights = stage_weights(base_profile, profile_knobs, name)
             command = [str(binary), name, *arguments, *reference_arguments.get(name, []),
@@ -235,6 +252,10 @@ def main(argv=None):
                 raise RuntimeError(f"Native {name} failed: {result.stderr.strip()}")
             details = verify_stage_echo(name, result.stdout, stage_profile, declared_weights, declared_cache,
                                         prefetch.get(name, False), name == "dit" and modulation_cache is not None)
+            if name == "text" and key is not None:
+                if (key != text_key(models, ids, sha256_file(binary), stage_profile, profile_knobs, environment)
+                        or not save_embedding(args.text_cache, key, embedding, token_count)):
+                    text_cache_status = "write_failed"
             if args.reference and name == "text" and details.get("vision_rows", 0) <= 0:
                 raise RuntimeError("The native text stage did not consume vision features. Rebuild onyx-native.")
             if name == "dit":
@@ -277,6 +298,7 @@ def main(argv=None):
         "weight_prefetch": prefetch,
         "modulation_cache": {"directory": str(modulation_cache) if modulation_cache is not None else None,
                              "status": modulation_cache_status, "pruned": pruned},
+        "text_cache": text_cache_status,
         "token_count": token_count,
         "reference_count": len(args.reference),
         "stage_seconds": timings,

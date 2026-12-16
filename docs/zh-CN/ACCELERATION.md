@@ -53,7 +53,7 @@ LLM 投机解码（draft model 起草 + 大模型验证，MLX 官方支持 `--dr
 | 重建链路 | W4 包全量重建（已验证 package 步骤）：① `python -m onyx quantize --source artifacts/models/h3-image-source --component transformer --all-linear --output <dir>/transformer.onxpack` ② 同法 text_encoder ③ `python -m onyx package-w4 --source artifacts/models/h3-image-source --original-manifest artifacts/models/h3-w4-meta/manifest.pb --output <dir>`（wrap+link vae/tokenizer/pdd）。子集量化验证用 `--tensor <name>` 替代 --all-linear。 | | |
 | P1 注记 | Apple Silicon 统一内存上 Shared/Private 存储模式无 GPU 计算性能差异（实测同形状一致）。MLX 独立参照与 bench 的 ~3× 差距源于流水线调度差异，非存储模式。优化聚焦内核本体。 |
 | P1 注记 2 | simd（9.6ms）与 steel（5.27ms）同架构、同数据同形状均正确。差距归因：① simd 的 Ws [k][n] 布局 dequant 写为跨行访问（stride LD=40）而 MLX 用 [n][k] 连续写；② simd 的 mma 操作数用标量读 + thread_elements 重解释（MLX 也用此路径）✓ 已对齐；③ MLX 的 BlockLoader 用 8 元素向量结构拷贝、simd 用 AVec8 ✓ 已对齐；④ 两内核 barrier 数量相同（2/tile）。剩余差距需 GPU profiler（Xcode Metal system trace）定位。 | | |
-| P1 | conditioning cache（SGLang 式前缀缓存） | 无（复用 artifact） | 缓存键契约 + replay 语义 + 交错矩阵 |
+| P1 | [纯文本嵌入复用](../QUICKSTART.md#reuse-a-prompt-across-seeds) | 无（复用 BF16 嵌入） | 开发分支用 `--text-cache DIR` 显式启用，参考图请求跳过。回放记录命中状态 |
 | DiT 图批处理 | M5 Max 4K 实测中，深度 2 相对深度 1 将端到端耗时从 172.39 秒降到 167.35 秒，DiT 峰值物理内存从 10.06 GiB 升到 13.21 GiB。 | 实测 latent 和 PNG 逐位一致 | 两种深度均需显式开启。M4 Air 和 Metal System Trace 尚待验证。[完整结果](../OPTIMIZATION_CAMPAIGN.md#bound-dit-graph-submission-depth) |
 | P3 | 跨步特征缓存（DeepCache/TeaCache 类） | **有**——新 numeric profile 身份 | 新量化/数值身份评审 + 多 prompt 质量门；预期收益按 6-NFE 折减后评估，允许 inconclusive |
 | 不采 | draft-verify 投机解码 | 结构上不适用（§1） | — |
