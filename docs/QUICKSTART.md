@@ -93,6 +93,21 @@ See the [hardware validation guide](VALIDATION.md) for test commands and the [na
 
 Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to stream VAE weights and read weights serially. See the current release measurements for the peak physical memory of each path. [Execution priorities](PROFILES.md#user-priorities) · [Release benchmarks](../README.md#benchmarks)
 
+## Reuse a prompt across seeds
+
+On the development branch, pass the same `--text-cache DIR` to each text-only request. The first request encodes the prompt. Later hits copy the verified BF16 embedding and sample fresh noise. For example, run this from the project root on an installed checkout.
+
+```bash
+for seed in 42 43; do
+  uv run --frozen --no-dev onyx native-generate --models artifacts/models/h3-w4 \
+    --priority performance --text-cache "$HOME/Library/Caches/onyx-infer/text" \
+    --prompt "A yellow enamel teapot on a blue wooden table." \
+    --seed "$seed" --output "artifacts/teapot-$seed.png"
+done
+```
+
+Omit the flag to disable reuse. Use a private local directory. Embeddings are derived from your prompts and persist between runs. Remove the `onyx-conditioning-v1` subdirectory to clear them. Reference images and the legacy `m5-fast` and `speed-focus` profiles bypass this cache. See [cache identity and replay](PROFILES.md#text-conditioning).
+
 ## Try block-sparse attention at 4K
 
 Use `--width 4096 --height 4096 --priority performance --dit-attention block-sparse` for text-only H3 W4 generation on M5 Max with at least 36 GiB. The experimental option can change the image. Use the same option, build and request for replay. Dense attention is the default and handles other devices and requests. [DiT numerical paths](PROFILES.md#dit-numerical-paths) · [Measured comparison](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)

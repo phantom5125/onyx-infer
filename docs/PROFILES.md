@@ -15,6 +15,12 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 
+## Text conditioning
+
+The development branch accepts `--text-cache DIR` in native generation and `benchmarks/run_native.py`. Both priorities use MPSGraph for text. Reuse is opt-in and limited to text-only MPSGraph encoding. Keys include effective token IDs, tokenizer digest, local text pack identity (device, inode, size and modification and change timestamps), native binary digest, host, system, profile and execution settings. Seed, dimensions and replay output paths do not enter the key. Only use the cache on a trusted local filesystem. Completed entries under `DIR/onyx-conditioning-v1` share a 256 MiB budget. Writes are atomic and evict older files first.
+
+The launcher reports `text_cache` as `disabled`, `bypassed`, `miss`, `hit` or `write_failed`. A missing or invalid entry runs the encoder. A failed cache write leaves the current embedding usable. Hits report a `text_cache` timing in place of the `text` stage. Replay records a count named `text_cache_<status>` when the option is supplied. Complete wall time includes key generation and storage.
+
 ## DiT numerical paths
 
 `--dit-attention dense` uses the default MPSGraph attention. `--dit-attention block-sparse` skips selected image K/V tiles in later denoising steps while preserving the text prefix and a grid of global tiles. It applies to text-only 4096×4096 H3 W4 with `--priority performance` on M5 Max with at least 36 GiB. Other configurations use dense attention, including 1K generation and reference edits. Replay records the observed DiT `numeric_path`. Match the request, attention option and build to reproduce a render. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
