@@ -8,7 +8,7 @@ Draft-and-verify decoders amortize verification across multiple tokens in an aut
 
 Cross-step feature caching can accelerate diffusion models but changes the numerical path. Published results range widely with schedule length. The Delta-DiT evaluation cited in the original review reports 1.6× at 20 steps and 1.12× at four steps. For H3, any cached approximation needs its own numeric identity and quality evidence across prompts. A distilled schedule likewise requires a new recipe and independent validation. [DeepCache](https://arxiv.org/abs/2312.00858) · [TeaCache](https://arxiv.org/abs/2411.19108) · [Learning to Cache](https://arxiv.org/abs/2406.01733) · [ToCa](https://arxiv.org/abs/2410.05317) · [Delta-DiT](https://arxiv.org/abs/2406.01125)
 
-The development branch can [reuse exact text-only embeddings across seeds](QUICKSTART.md#reuse-a-prompt-across-seeds) with an explicit local cache. Reference edits bypass the text cache. The DiT weight LRU reuses the original packed bytes within the current generation. Size and residency are tracked independently. [Profile settings](PROFILES.md)
+The development branch can [reuse exact text-only embeddings across seeds](QUICKSTART.md#reuse-a-prompt-across-seeds) with an explicit local cache. Reference edits bypass the text cache and can [reuse VAE posterior parameters](PROFILES.md#reference-vae-conditioning) before sampling. The DiT weight LRU reuses the original packed bytes within the current generation. Size and residency are tracked independently. [Profile settings](PROFILES.md)
 
 ## 2. Apple Silicon and operator choices
 

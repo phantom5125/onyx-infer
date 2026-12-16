@@ -172,3 +172,14 @@ def test_replay_distinguishes_cached_text_from_execution(tmp_path):
     record = trace_pb2.RunRecord.FromString(Path(run["run_record"]).read_bytes())
     assert [stage.stage.stage_id for stage in record.stages] == ["text_cache", "dit"]
     assert any(metric.name == "text_cache_hit" and metric.value == 1 for metric in record.metrics)
+
+
+def test_replay_counts_reference_vae_hits_and_misses(tmp_path):
+    report = {"backend": "onyx-native-cpp-metal", "stage_seconds": {"references": 1.2},
+              "reference_vae_cache": ["hit", "miss", "hit"], "text_cache": "bypassed"}
+    run = run_replay(tmp_path, generator=GENERATOR + f"print({json.dumps(report)!r})")
+    record = trace_pb2.RunRecord.FromString(Path(run["run_record"]).read_bytes())
+    metrics = {metric.name: metric.value for metric in record.metrics}
+    assert metrics["reference_vae_cache_hit"] == 2
+    assert metrics["reference_vae_cache_miss"] == 1
+    assert metrics["text_cache_bypassed"] == 1

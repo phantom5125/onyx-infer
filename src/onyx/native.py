@@ -101,6 +101,8 @@ def main(argv=None):
     policy.add_argument("--priority", choices=EXECUTION_PRIORITIES,
                         help="Execution objective. H3 single-image generation supports performance and low-memory.")
     policy.add_argument("--profile", help=argparse.SUPPRESS)  # Legacy replay and benchmark profiles.
+    parser.add_argument("--reference-vae-cache", type=Path, metavar="DIR",
+                        help="Reuse VAE posterior parameters for performance-priority edits (off by default)")
     parser.add_argument("--text-cache", type=Path,
                         metavar="DIR", help="Reuse MPSGraph text embeddings locally for text-only requests (off by default)")
     parser.add_argument("--modulation-cache", type=Path,
@@ -170,6 +172,7 @@ def main(argv=None):
     stage_logs = {}
     dit_measurements = {}
     modulation_cache_status = None
+    reference_vae_status = []
     dit_execution = None
     dit_numeric_path = None
     vae_numeric_path = VAE_NUMERIC_PATHS[args.vae_precision]
@@ -180,14 +183,20 @@ def main(argv=None):
         token_count = len(ids)
         if args.reference:
             vision_cache = DEFAULT_REFERENCE_VISION_CACHE if args.priority == "performance" else None
+            vae_cache = args.reference_vae_cache if args.priority == "performance" else None
             (work / "reference-request.json").write_text(json.dumps({
                 "models": str(models), "prompt_ids": ids, "seed": args.seed,
                 "paths": [str(path.resolve()) for path in args.reference],
+                "vae_cache": str(vae_cache.resolve()) if vae_cache is not None else None,
                 "vision_cache": str(vision_cache) if vision_cache is not None else None,
             }))
             start = time.monotonic()
             subprocess.run([sys.executable, "-m", "onyx.reference.conditioning", str(work)], check=True)
             timings["references"] = time.monotonic() - start
+            if vae_cache is not None:
+                reference_vae_status = json.loads((work / "reference-vae-cache.json").read_text())
+            elif args.reference_vae_cache is not None:
+                reference_vae_status = ["bypassed"] * len(args.reference)
             token_count = json.loads((work / "tokens.json").read_text())["count"]
             reference_arguments = {
                 "text": ["--vision", str(work / "vision.safetensors")],
@@ -299,6 +308,7 @@ def main(argv=None):
         "modulation_cache": {"directory": str(modulation_cache) if modulation_cache is not None else None,
                              "status": modulation_cache_status, "pruned": pruned},
         "text_cache": text_cache_status,
+        "reference_vae_cache": reference_vae_status,
         "token_count": token_count,
         "reference_count": len(args.reference),
         "stage_seconds": timings,

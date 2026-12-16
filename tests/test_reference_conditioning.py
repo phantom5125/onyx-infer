@@ -123,3 +123,51 @@ def test_reference_cache_concurrent_writes_and_eviction(monkeypatch, tmp_path):
     vision_cache.store_vision_cache(second, encoded, (1, 2))
     assert not first.exists()
     assert list(tmp_path.glob("*.npz")) == [second]
+
+
+def test_reference_posterior_cache_reuses_parameters_before_sampling(monkeypatch, tmp_path):
+    pytest.importorskip("mlx.core")
+    from PIL import Image
+    from onyx.reference import conditioning
+    from onyx.reference.vae_encoder import sample_reference
+
+    rgb = Image.new("RGB", (384, 256))
+    path = tmp_path / "weights"
+    path.write_bytes(b"v1")
+    vae = SimpleNamespace(path=path)
+    stats = {"latents_mean": [0.0] * 24, "latents_std": [1.0] * 24}
+    weights_id = conditioning.file_identity(path.stat())
+    identity = conditioning.posterior_identity(weights_id, stats)
+    calls = []
+    moments = np.random.default_rng(777).standard_normal((64, 96, 48), dtype=np.float32)
+
+    def encode(weights, image):
+        calls.append(image)
+        return moments
+
+    monkeypatch.setattr(conditioning, "reference_moments", encode)
+
+    def get(digest=b"one", key=identity, version=weights_id):
+        return conditioning.cached_moments(vae, rgb, tmp_path, key, digest, version)
+
+    first, status = get()
+    assert status == "miss"
+    second, status = get()
+    assert status == "hit" and len(calls) == 1
+    np.testing.assert_array_equal(first, second)
+    a = np.random.default_rng(123)
+    b = np.random.default_rng(123)
+    baseline = [np.asarray(sample_reference(moments, stats, a)) for _ in range(2)]
+    reused = [np.asarray(sample_reference(item, stats, b)) for item in (first, second)]
+    assert not np.array_equal(*reused)
+    np.testing.assert_array_equal(baseline, reused)
+    next(tmp_path.rglob("*.bin")).write_bytes(b"partial")
+    assert get()[1] == "miss"
+    assert get(b"two")[1] == "miss"
+    assert get()[1] == "hit"
+    path.write_bytes(b"replacement")
+    new_id = conditioning.file_identity(path.stat())
+    new_key = conditioning.posterior_identity(new_id, stats)
+    assert new_key != identity
+    assert get(key=new_key, version=new_id)[1] == "miss"
+    assert conditioning.posterior_identity(new_id, {"different": 1}) != new_key

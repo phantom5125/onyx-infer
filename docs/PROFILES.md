@@ -21,6 +21,12 @@ The development branch accepts `--text-cache DIR` in native generation and `benc
 
 The launcher reports `text_cache` as `disabled`, `bypassed`, `miss`, `hit` or `write_failed`. A missing or invalid entry runs the encoder. A failed cache write leaves the current embedding usable. Hits report a `text_cache` timing in place of the `text` stage. Replay records a count named `text_cache_<status>` when the option is supplied. Complete wall time includes key generation and storage.
 
+## Reference VAE conditioning
+
+On the development branch, `--reference-vae-cache DIR` opts into reuse during `--priority performance` reference edits. The key covers image content, the local VAE weight file identity, config, preprocessing, encoder and tiling code, dimensions and MLX execution environment. Each image contributes one FP32 array with 48 channels. On a hit the encoder skips the convolution and tiling work. Sampling, FP16 rounding, normalization and the separate perturbation draw run in input order. Duplicates each consume their own random draws.
+
+The native launcher reports `reference_vae_cache` in reference order with `hit`, `miss`, `write_failed` or `bypassed`. An empty list means no references or no option. Replay counts each status. Profiles without performance priority bypass reuse. If both conditioning flags use the same directory, their completed entries share the 256 MiB budget. The automatic 512 MiB vision cache is independent.
+
 ## DiT numerical paths
 
 `--dit-attention dense` uses the default MPSGraph attention. `--dit-attention block-sparse` skips selected image K/V tiles in later denoising steps while preserving the text prefix and a grid of global tiles. It applies to text-only 4096×4096 H3 W4 with `--priority performance` on M5 Max with at least 36 GiB. Other configurations use dense attention, including 1K generation and reference edits. Replay records the observed DiT `numeric_path`. Match the request, attention option and build to reproduce a render. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)

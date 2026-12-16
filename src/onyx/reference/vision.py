@@ -9,10 +9,14 @@ from PIL import Image
 from onyx.reference.weights import attention, heads, rope
 
 
-def reference_image(image, max_short_edge):
+def reference_size(image, max_short_edge):
     short = min(image.size)
     scale = min(max(short, 1024), max_short_edge) / short
-    size = tuple(round(dimension * scale / 32) * 32 for dimension in image.size)
+    return tuple(round(dimension * scale / 32) * 32 for dimension in image.size)
+
+
+def reference_image(image, max_short_edge):
+    size = reference_size(image, max_short_edge)
     return np.asarray(image.resize(size, Image.Resampling.LANCZOS), dtype=np.float32) / 255
 
 
