@@ -79,6 +79,8 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 [Onyx Studio](plugin/onyx-studio/README.zh-CN.md) 为 DeepSeek Harness 提供本地出图、引擎观测和图文阅读器。生成图中文字和标注可参阅[图中文字指南](docs/IMAGE_TEXT.md)。
 
+在开发分支上，用同一提示词更换种子时，可用 [`--text-cache DIR`](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) 复用纯文本嵌入。每次仍会重新采样噪声。请使用私有目录存放这些由提示词生成的数据。
+
 ## 用参考图编辑
 
 Apple Silicon 上的 CLI 可以用 H3 W4 模型编辑图像，每次最多传入 16 张参考图。从当前源码构建引擎并安装可选的 `reference` 依赖。每张图写一个 `--reference`，提示词中的 `<Picture 1>`、`<Picture 2>` 按传入顺序对应图片。
@@ -91,7 +93,7 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
-使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。每次请求仍会重新运行参考图 VAE。符合条件的单参考图 1K 编辑还会并行提交两个 DiT 块。[耗时与内存实测](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-dit-submission)
+使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。符合条件的单参考图 1K 编辑还会并行提交两个 DiT 块。[耗时与内存实测](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-dit-submission)
 
 [参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 

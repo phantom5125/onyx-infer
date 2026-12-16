@@ -1,0 +1,1720 @@
+{
+  "machine": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "base": "421cf05",
+  "inputs": [
+    "site/assets/gallery/moka-pot-w4.jpg",
+    "site/assets/gallery/teapot-1024.jpg"
+  ],
+  "files": [
+    "fac526bedd11abf17715f3ffb640c429c802feef48353592268c035f72b95dda",
+    "4480b005f78af9092a9dd33bd37115de6ed4d93566a1fb7be60a64e15ca00ea6"
+  ],
+  "samples": [
+    {
+      "block": 1,
+      "arm": "A",
+      "statuses": [],
+      "seed": 42,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.293846916174516,
+      "peak_bytes": 11694147216,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 42,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.2456039171665907,
+      "peak_bytes": 399737840,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 42,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.24330229102633893,
+      "peak_bytes": 399934448,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "arm": "A",
+      "statuses": [],
+      "seed": 42,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.2380006660241634,
+      "peak_bytes": 11692410536,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 43,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.24245541682466865,
+      "peak_bytes": 399918088,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "7ffce1f1928c77531c76d91c1d44d4eecb7d7a1e80b22c31fb7aab7430bac957"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "arm": "A",
+      "statuses": [],
+      "seed": 43,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.2079542079009116,
+      "peak_bytes": 11692246528,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "7ffce1f1928c77531c76d91c1d44d4eecb7d7a1e80b22c31fb7aab7430bac957"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "arm": "A",
+      "statuses": [],
+      "seed": 43,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.1945585829671472,
+      "peak_bytes": 11610523256,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "7ffce1f1928c77531c76d91c1d44d4eecb7d7a1e80b22c31fb7aab7430bac957"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 43,
+      "reverse": false,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.2366259170230478,
+      "peak_bytes": 395936752,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "7ffce1f1928c77531c76d91c1d44d4eecb7d7a1e80b22c31fb7aab7430bac957"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "arm": "A",
+      "statuses": [],
+      "seed": 44,
+      "reverse": true,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.190489166881889,
+      "peak_bytes": 11692394200,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "3697fe7c6b270847318f063dfd86c00190574ff0d74c4cece58a7bcacdbd9048"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "e4b0e0c08ccc6543f8c472c3620f3c6cd03a421bbc097c02bbe472ceefadd717"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "a7905eb909a1d92637f29a125722d42f95f5b24aa15d535c7fe1158dbfd832af"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0ae142e7a2233fbf7bb389eed055f56a8f7958291dcbd600abce530396be24ae"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "c965eac1706827b018d619ab639f40a11852f75cf480374c4df859611800e1f4"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 44,
+      "reverse": true,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.24435616703704,
+      "peak_bytes": 399754248,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "3697fe7c6b270847318f063dfd86c00190574ff0d74c4cece58a7bcacdbd9048"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "e4b0e0c08ccc6543f8c472c3620f3c6cd03a421bbc097c02bbe472ceefadd717"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "a7905eb909a1d92637f29a125722d42f95f5b24aa15d535c7fe1158dbfd832af"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0ae142e7a2233fbf7bb389eed055f56a8f7958291dcbd600abce530396be24ae"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "c965eac1706827b018d619ab639f40a11852f75cf480374c4df859611800e1f4"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "arm": "B",
+      "statuses": [
+        "hit",
+        "hit"
+      ],
+      "seed": 44,
+      "reverse": true,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 0.2287487080320716,
+      "peak_bytes": 335381440,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "3697fe7c6b270847318f063dfd86c00190574ff0d74c4cece58a7bcacdbd9048"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "e4b0e0c08ccc6543f8c472c3620f3c6cd03a421bbc097c02bbe472ceefadd717"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "a7905eb909a1d92637f29a125722d42f95f5b24aa15d535c7fe1158dbfd832af"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0ae142e7a2233fbf7bb389eed055f56a8f7958291dcbd600abce530396be24ae"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "c965eac1706827b018d619ab639f40a11852f75cf480374c4df859611800e1f4"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "arm": "A",
+      "statuses": [],
+      "seed": 44,
+      "reverse": true,
+      "prompt": [
+        2345,
+        3456
+      ],
+      "seconds": 2.205474582966417,
+      "peak_bytes": 11692377696,
+      "swap_delta": 0,
+      "overlap": [],
+      "hashes": {
+        "tokens": "ecfadd5557dda339207672a0f98eb9079e60a4851fc735b555940e3c7b21d09a",
+        "vision/deepstack_0": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "3697fe7c6b270847318f063dfd86c00190574ff0d74c4cece58a7bcacdbd9048"
+        ],
+        "vision/deepstack_1": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "e4b0e0c08ccc6543f8c472c3620f3c6cd03a421bbc097c02bbe472ceefadd717"
+        ],
+        "vision/deepstack_2": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "a7905eb909a1d92637f29a125722d42f95f5b24aa15d535c7fe1158dbfd832af"
+        ],
+        "vision/positions": [
+          "I32",
+          [
+            2064,
+            3
+          ],
+          "157ddb200cfdd6cca8f63d19d43f29d1b25324b73a87a19950d268b60947a0f1"
+        ],
+        "vision/rows": [
+          "I32",
+          [
+            2048
+          ],
+          "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+        ],
+        "vision/vision": [
+          "BF16",
+          [
+            2048,
+            5120
+          ],
+          "0ae142e7a2233fbf7bb389eed055f56a8f7958291dcbd600abce530396be24ae"
+        ],
+        "references/grids": [
+          "I32",
+          [
+            2,
+            2
+          ],
+          "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+        ],
+        "references/patches": [
+          "F32",
+          [
+            2048,
+            96
+          ],
+          "c965eac1706827b018d619ab639f40a11852f75cf480374c4df859611800e1f4"
+        ],
+        "references/text_tags": [
+          "I32",
+          [
+            2064
+          ],
+          "d3f0f3cf2df5e0e3144085b5ef95f3b55e2e03445245b82851a25c7213fee0c3"
+        ]
+      }
+    }
+  ],
+  "excluded": [],
+  "vision_fill": {
+    "block": 0,
+    "arm": "A",
+    "statuses": [],
+    "seed": 42,
+    "reverse": false,
+    "prompt": [
+      1234
+    ],
+    "seconds": 3.3126748339273036,
+    "peak_bytes": 13186173856,
+    "swap_delta": 0,
+    "overlap": [],
+    "hashes": {
+      "tokens": "972bbb21d25c4ddf987794f1e2bef8279a83ec4aa0110a49406d50c2724fca42",
+      "vision/deepstack_0": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+      ],
+      "vision/deepstack_1": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+      ],
+      "vision/deepstack_2": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+      ],
+      "vision/positions": [
+        "I32",
+        [
+          2063,
+          3
+        ],
+        "4472ed43e0f7f8cf6601d82b754b6c59a3b582d12750b40074e295435342f30f"
+      ],
+      "vision/rows": [
+        "I32",
+        [
+          2048
+        ],
+        "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+      ],
+      "vision/vision": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+      ],
+      "references/grids": [
+        "I32",
+        [
+          2,
+          2
+        ],
+        "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+      ],
+      "references/patches": [
+        "F32",
+        [
+          2048,
+          96
+        ],
+        "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+      ],
+      "references/text_tags": [
+        "I32",
+        [
+          2063
+        ],
+        "aa5d108264ca22a059f6b3bafb3e9d4c3bd4deb79dc740245539ecacd70a41a3"
+      ]
+    }
+  },
+  "warmup": {
+    "block": 0,
+    "arm": "warm",
+    "statuses": [
+      "miss",
+      "miss"
+    ],
+    "seed": 42,
+    "reverse": false,
+    "prompt": [
+      1234
+    ],
+    "seconds": 2.2851874160114676,
+    "peak_bytes": 11692410512,
+    "swap_delta": 0,
+    "overlap": [],
+    "hashes": {
+      "tokens": "972bbb21d25c4ddf987794f1e2bef8279a83ec4aa0110a49406d50c2724fca42",
+      "vision/deepstack_0": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "191d486f2c3a70e9376a3af2887c041fba30dc1db25d376323db8baf12c39a2f"
+      ],
+      "vision/deepstack_1": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "97e6c508ac9a1ea133d2aa65d71205fffca84544847152ffb84a4fd9a54d628c"
+      ],
+      "vision/deepstack_2": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "0b7ac40c36ec3319c1a3674b9ef77e9f0a0bc370e347869470619ad1a9044493"
+      ],
+      "vision/positions": [
+        "I32",
+        [
+          2063,
+          3
+        ],
+        "4472ed43e0f7f8cf6601d82b754b6c59a3b582d12750b40074e295435342f30f"
+      ],
+      "vision/rows": [
+        "I32",
+        [
+          2048
+        ],
+        "295970e4c7df0c1072f3b75102213bdcfcee0f4824071b2d4ac12950b7c25098"
+      ],
+      "vision/vision": [
+        "BF16",
+        [
+          2048,
+          5120
+        ],
+        "8cc7c520cee6d73e0420ae30415a710d07cbec2f98903c3027fed1a95ab5cd80"
+      ],
+      "references/grids": [
+        "I32",
+        [
+          2,
+          2
+        ],
+        "0c6d86456b323153436b67db72a906eeb13451b77a96ca974990def1f2b91593"
+      ],
+      "references/patches": [
+        "F32",
+        [
+          2048,
+          96
+        ],
+        "b5b49751f5305c399ee9dc7bffe9f3cf332e769aefd9bfa10500a1f9572580cf"
+      ],
+      "references/text_tags": [
+        "I32",
+        [
+          2063
+        ],
+        "aa5d108264ca22a059f6b3bafb3e9d4c3bd4deb79dc740245539ecacd70a41a3"
+      ]
+    }
+  },
+  "entry_bytes": [
+    786464,
+    786464
+  ],
+  "pre_split_fixture_match": true,
+  "summary": {
+    "seconds": {
+      "A": {
+        "block_medians": [
+          2.2659237910993397,
+          2.2012563954340294,
+          2.197981874924153
+        ],
+        "median": 2.2012563954340294,
+        "spread_percent": 3.0865062478008287
+      },
+      "B": {
+        "block_medians": [
+          0.2444531040964648,
+          0.23954066692385823,
+          0.2365524375345558
+        ],
+        "median": 0.23954066692385823,
+        "spread_percent": 3.298256894483963
+      }
+    },
+    "peak_gib": {
+      "A": {
+        "block_medians": [
+          10.890214588493109,
+          10.851197775453329,
+          10.889382984489202
+        ],
+        "median": 10.889382984489202,
+        "spread_percent": 0.35830141244324926
+      },
+      "B": {
+        "block_medians": [
+          0.3723764270544052,
+          0.37059878930449486,
+          0.34232423081994057
+        ],
+        "median": 0.37059878930449486,
+        "spread_percent": 8.10909185398684
+      }
+    },
+    "wall_reduction_percent": 89.11800245438346
+  },
+  "method": "M5 Max 36 GiB, H3 W4, reference preparation subprocess. A uses existing warm vision features, B also uses the new warm VAE cache. Official gallery images. ABBA, BAAB, ABBA, seeds 42\u201344. Last block reverses image order. Time includes checksums, calls and writes. Extra mixed input and full edits check parity only.",
+  "mixed": {
+    "input": [
+      "moka-pot-w4.jpg",
+      "RGB 384x256 (64,140,92)",
+      "moka-pot-w4.jpg"
+    ],
+    "seed": 109,
+    "samples": [
+      {
+        "block": 0,
+        "arm": "A",
+        "statuses": [],
+        "seed": 109,
+        "reverse": false,
+        "prompt": [
+          987,
+          321
+        ],
+        "seconds": 4.4688629161100835,
+        "peak_bytes": 13563972320,
+        "swap_delta": 0,
+        "overlap": [],
+        "hashes": {
+          "tokens": "e978431075c98823d91b18c587ff3b75b183e6043980cc68b833f8a730f9330c",
+          "vision/deepstack_0": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "dcc1ee0f5a50ffb641dea0443fecf8dad7b096481c201620ebef45cd061f9974"
+          ],
+          "vision/deepstack_1": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "19b564d62b0cb2c0eecdea808758977eb8225ddc0652558ceaf66ce810ed6e2b"
+          ],
+          "vision/deepstack_2": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "ad558c8e28205d8541fa59fae289c472b7d63f656b22e92e77c5ab1cd62213d9"
+          ],
+          "vision/positions": [
+            "I32",
+            [
+              3607,
+              3
+            ],
+            "58dd05796dad1c98451072b6309faca3a94c8e8fef0d4fef3b1ed92292b07108"
+          ],
+          "vision/rows": [
+            "I32",
+            [
+              3584
+            ],
+            "22bc68bb394bb7ae2716e5b3c1cec8346db1760e87dfa7d6239e8e478872ffb6"
+          ],
+          "vision/vision": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "fef7921fc837712a1fb2e6637ab6f873154a49ccd8e23109e4e31a05b5a538fb"
+          ],
+          "references/grids": [
+            "I32",
+            [
+              3,
+              2
+            ],
+            "d3350b4a7e1a34ef0e07115fcd97e84911ccd6f8067f7f0fe43f531b7308ed0c"
+          ],
+          "references/patches": [
+            "F32",
+            [
+              3584,
+              96
+            ],
+            "5c3cbd240ec33c06d54154a01f9c796d282d0c8ab4945f5defbe4aaad9a4fb8f"
+          ],
+          "references/text_tags": [
+            "I32",
+            [
+              3607
+            ],
+            "094602e6fef364c0126cf06d57e27018fc92bc8f84b703540eec6d0ba349024b"
+          ]
+        }
+      },
+      {
+        "block": 0,
+        "arm": "B",
+        "statuses": [
+          "hit",
+          "miss",
+          "hit"
+        ],
+        "seed": 109,
+        "reverse": false,
+        "prompt": [
+          987,
+          321
+        ],
+        "seconds": 1.815773291978985,
+        "peak_bytes": 9863431848,
+        "swap_delta": 0,
+        "overlap": [],
+        "hashes": {
+          "tokens": "e978431075c98823d91b18c587ff3b75b183e6043980cc68b833f8a730f9330c",
+          "vision/deepstack_0": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "dcc1ee0f5a50ffb641dea0443fecf8dad7b096481c201620ebef45cd061f9974"
+          ],
+          "vision/deepstack_1": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "19b564d62b0cb2c0eecdea808758977eb8225ddc0652558ceaf66ce810ed6e2b"
+          ],
+          "vision/deepstack_2": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "ad558c8e28205d8541fa59fae289c472b7d63f656b22e92e77c5ab1cd62213d9"
+          ],
+          "vision/positions": [
+            "I32",
+            [
+              3607,
+              3
+            ],
+            "58dd05796dad1c98451072b6309faca3a94c8e8fef0d4fef3b1ed92292b07108"
+          ],
+          "vision/rows": [
+            "I32",
+            [
+              3584
+            ],
+            "22bc68bb394bb7ae2716e5b3c1cec8346db1760e87dfa7d6239e8e478872ffb6"
+          ],
+          "vision/vision": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "fef7921fc837712a1fb2e6637ab6f873154a49ccd8e23109e4e31a05b5a538fb"
+          ],
+          "references/grids": [
+            "I32",
+            [
+              3,
+              2
+            ],
+            "d3350b4a7e1a34ef0e07115fcd97e84911ccd6f8067f7f0fe43f531b7308ed0c"
+          ],
+          "references/patches": [
+            "F32",
+            [
+              3584,
+              96
+            ],
+            "5c3cbd240ec33c06d54154a01f9c796d282d0c8ab4945f5defbe4aaad9a4fb8f"
+          ],
+          "references/text_tags": [
+            "I32",
+            [
+              3607
+            ],
+            "094602e6fef364c0126cf06d57e27018fc92bc8f84b703540eec6d0ba349024b"
+          ]
+        }
+      },
+      {
+        "block": 0,
+        "arm": "B",
+        "statuses": [
+          "hit",
+          "hit",
+          "hit"
+        ],
+        "seed": 109,
+        "reverse": false,
+        "prompt": [
+          987,
+          321
+        ],
+        "seconds": 0.25347645790316164,
+        "peak_bytes": 585942096,
+        "swap_delta": 0,
+        "overlap": [],
+        "hashes": {
+          "tokens": "e978431075c98823d91b18c587ff3b75b183e6043980cc68b833f8a730f9330c",
+          "vision/deepstack_0": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "dcc1ee0f5a50ffb641dea0443fecf8dad7b096481c201620ebef45cd061f9974"
+          ],
+          "vision/deepstack_1": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "19b564d62b0cb2c0eecdea808758977eb8225ddc0652558ceaf66ce810ed6e2b"
+          ],
+          "vision/deepstack_2": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "ad558c8e28205d8541fa59fae289c472b7d63f656b22e92e77c5ab1cd62213d9"
+          ],
+          "vision/positions": [
+            "I32",
+            [
+              3607,
+              3
+            ],
+            "58dd05796dad1c98451072b6309faca3a94c8e8fef0d4fef3b1ed92292b07108"
+          ],
+          "vision/rows": [
+            "I32",
+            [
+              3584
+            ],
+            "22bc68bb394bb7ae2716e5b3c1cec8346db1760e87dfa7d6239e8e478872ffb6"
+          ],
+          "vision/vision": [
+            "BF16",
+            [
+              3584,
+              5120
+            ],
+            "fef7921fc837712a1fb2e6637ab6f873154a49ccd8e23109e4e31a05b5a538fb"
+          ],
+          "references/grids": [
+            "I32",
+            [
+              3,
+              2
+            ],
+            "d3350b4a7e1a34ef0e07115fcd97e84911ccd6f8067f7f0fe43f531b7308ed0c"
+          ],
+          "references/patches": [
+            "F32",
+            [
+              3584,
+              96
+            ],
+            "5c3cbd240ec33c06d54154a01f9c796d282d0c8ab4945f5defbe4aaad9a4fb8f"
+          ],
+          "references/text_tags": [
+            "I32",
+            [
+              3607
+            ],
+            "094602e6fef364c0126cf06d57e27018fc92bc8f84b703540eec6d0ba349024b"
+          ]
+        }
+      }
+    ]
+  },
+  "edit": {
+    "machine": {
+      "model_identifier": "Mac17,14",
+      "chip": "Apple M5 Max",
+      "physical_memory_bytes": 38654705664,
+      "macos_version": "27.2.1",
+      "macos_build": "26B131",
+      "power_source": "Now drawing from 'AC Power'",
+      "power_settings": {
+        "lowpowermode": "0"
+      }
+    },
+    "binary": "deee555bbe1a5e01d26d77a36f3b224e5d5edd401642989fa7716d72f7977023",
+    "metallib": "d0b5320ce11d1c2c56d4f9634d7fc5cf714650f61779ea47cc77beaafe464085",
+    "case": "text-baseline-moka-pot.json",
+    "inputs": [
+      "teapot-1024.jpg",
+      "moka-pot-w4.jpg"
+    ],
+    "samples": [
+      {
+        "seconds": 65.01472012489103,
+        "text_cache": "bypassed",
+        "tokens": 2216,
+        "posterior": [],
+        "peak_physical_bytes": 11682466024,
+        "peak_dit_physical_bytes": 8902101224,
+        "swap_delta_bytes": 0,
+        "overlapping_native_pids": [],
+        "png_sha256": "29a012f00764bde44b7aab9b0ec8d2a18e123a5f6897868aa6ac808725bf1178",
+        "latent_sha256": "6ca03ab8432ab0335f799144a728fb60ea0b4f6345119e7e4f69dc110083b410",
+        "stage_seconds": {
+          "references": 2.1882270828355104,
+          "text": 4.847649750066921,
+          "dit": 56.12849233299494,
+          "vae": 1.6940597500652075
+        },
+        "dit": {
+          "attention_mask_ms": 0,
+          "weight_cache_budget_bytes": 0,
+          "norm_mode": "gathered",
+          "q4_dispatches": {
+            "q4.mpsgraph.f32": 1208
+          },
+          "weight_policy": "prefetch",
+          "graph_instances": 43,
+          "graph_batch_depth": 0,
+          "weight_read_bytes": 85658962496,
+          "attention_sparse_calls": 0,
+          "priority": "performance",
+          "prefetch_wait_ns": 3154714741,
+          "attention_grouped_calls": 0,
+          "graph_cache_hits": 3812,
+          "modulation_cache_status": "miss",
+          "attention_density": 1,
+          "gate_mode": "gathered",
+          "lazy_modulation": false,
+          "attention_numeric_path": "dit.attention.mpsgraph.v1"
+        },
+        "dit_attention_requested": "dense",
+        "vae_numeric_path": "vae.fp32.v1",
+        "vae_decode_batch": 25,
+        "arm": "A"
+      },
+      {
+        "seconds": 59.97774149989709,
+        "text_cache": "bypassed",
+        "tokens": 2216,
+        "posterior": [
+          "hit",
+          "hit"
+        ],
+        "peak_physical_bytes": 8812530832,
+        "peak_dit_physical_bytes": 8770128152,
+        "swap_delta_bytes": 0,
+        "overlapping_native_pids": [],
+        "png_sha256": "29a012f00764bde44b7aab9b0ec8d2a18e123a5f6897868aa6ac808725bf1178",
+        "latent_sha256": "6ca03ab8432ab0335f799144a728fb60ea0b4f6345119e7e4f69dc110083b410",
+        "stage_seconds": {
+          "references": 0.2565350409131497,
+          "text": 4.960152165964246,
+          "dit": 52.99508208408952,
+          "vae": 1.5832668750081211
+        },
+        "dit": {
+          "attention_mask_ms": 0,
+          "weight_cache_budget_bytes": 0,
+          "norm_mode": "gathered",
+          "q4_dispatches": {
+            "q4.mpsgraph.f32": 1208
+          },
+          "weight_policy": "prefetch",
+          "graph_instances": 36,
+          "graph_batch_depth": 0,
+          "weight_read_bytes": 59516883008,
+          "attention_sparse_calls": 0,
+          "priority": "performance",
+          "prefetch_wait_ns": 1015708,
+          "attention_grouped_calls": 0,
+          "graph_cache_hits": 3663,
+          "modulation_cache_status": "hit",
+          "attention_density": 1,
+          "gate_mode": "gathered",
+          "lazy_modulation": false,
+          "attention_numeric_path": "dit.attention.mpsgraph.v1"
+        },
+        "dit_attention_requested": "dense",
+        "vae_numeric_path": "vae.fp32.v1",
+        "vae_decode_batch": 25,
+        "arm": "B"
+      }
+    ]
+  }
+}

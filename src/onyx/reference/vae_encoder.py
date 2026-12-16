@@ -9,7 +9,7 @@ from onyx.reference.vae import tile_positions
 from onyx.reference.vision import reference_image
 
 
-def encode_reference(w, image, stats, rng):
+def reference_moments(w, image):
     img = reference_image(image, 2048)
     normed = (img - np.array([0.485, 0.456, 0.406], dtype="f4")) / np.array(
         [0.229, 0.224, 0.225], dtype="f4"
@@ -97,7 +97,12 @@ def encode_reference(w, image, stats, rng):
                 ]
             )
         strips.append(np.concatenate(tiles, axis=1))
-    mean, logvar = np.split(np.concatenate(strips, axis=0), 2, axis=-1)
+    return np.concatenate(strips, axis=0)
+
+
+def sample_reference(moments, stats, rng):
+    H, W, _ = moments.shape
+    mean, logvar = np.split(moments, 2, axis=-1)
     noise = (
         rng.standard_normal((24, H, W), dtype=np.float32)
         .transpose(1, 2, 0)
@@ -108,3 +113,7 @@ def encode_reference(w, image, stats, rng):
         stats["latents_std"], dtype="f4"
     )
     return mx.array(z.transpose(2, 0, 1))
+
+
+def encode_reference(w, image, stats, rng):
+    return sample_reference(reference_moments(w, image), stats, rng)

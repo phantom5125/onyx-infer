@@ -237,6 +237,11 @@ def execute_case(case: Path, output_root: Path, command, args):
                 for variant in sorted(timing.dit_execution.q4_dispatches):
                     if variant not in record.build.kernel_variant_ids:
                         record.build.kernel_variant_ids.append(variant)
+        if image_native:
+            for status in ("hit", "miss", "write_failed", "bypassed"):
+                count = details.get("reference_vae_cache", []).count(status)
+                if count:
+                    record.metrics.add(name="reference_vae_cache_" + status, value=count, unit="count", source="runner")
         if image_native and details.get("text_cache") in {"hit", "miss", "bypassed", "write_failed"}:
             record.metrics.add(name="text_cache_" + details["text_cache"], value=1, unit="count", source="runner")
         if "token_count" in details:
