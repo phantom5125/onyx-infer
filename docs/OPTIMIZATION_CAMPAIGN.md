@@ -327,3 +327,16 @@ when first-image latency matters. Latent and PNG hashes matched, including
 a long prompt, duplicate prompts and equal-length distinct prompts.
 [Protocol](../kernel-agent/contract-paired-launch.md) ·
 [Results](../benchmarks/results/m5-max-36gb-paired-launch-v2.json)
+
+## Low-memory text scale lifetime
+
+On the development branch, the text encoder releases each layer's FP32
+scale entries after their last use under `--priority low-memory`.
+On M5 Max 36 GiB, peak physical footprint of the standalone encoder fell
+from 3.734 to 2.371 GiB for the 69-token teapot and from 4.326 to
+2.979 GiB for 2,064 tokens with two prepared references. All embeddings
+matched. DiT still set the peak for complete 1024² teapot generation.
+Both process trees peaked at 6.392 GiB to three decimals. Complete wall
+time moved from 26.487 to 26.589 s, within measured variation.
+[Contract](../kernel-agent/contract-low-memory-text-scales.md) ·
+[Raw observations](../benchmarks/results/m5-max-36gb-low-memory-text-scales-v1.json)

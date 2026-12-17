@@ -485,7 +485,7 @@ Tensor WeightStore::scale(const std::string& name) {
   auto found = cache_.find(key);
   if (found != cache_.end()) return found->second;
   if (Tensor value = take_prefetched(key); value.buffer) {
-    // Scales stay resident regardless of the weight budget.
+    // Scale entries are independent of the weight budget and may be released explicitly.
     cache_[key] = value;
     return value;
   }

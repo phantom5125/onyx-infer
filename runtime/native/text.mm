@@ -182,6 +182,9 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
       if (paired) {
         forward(*other, other_x, second.size(), other_cos, other_sin);
         store.end_text_layer();
+      } else if (options.profile == "low-memory") {
+        // The single-pass encoder never visits this layer again.
+        for (const auto& suffix : kLayerTensors) store.release_scale(prefix + suffix);
       }
       if (vision && layer < 3) {
         merge_visual_rows(x, vision->tensor("deepstack_" + std::to_string(layer)), visual_rows, true);

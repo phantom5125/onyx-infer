@@ -70,11 +70,13 @@ class WeightStore {
   void begin_text_layer() { share_text_layer_ = true; }
   void end_text_layer() {
     // Both blocking graph batches have finished. No later layer consumes these scales.
-    for (const auto& entry : text_layer_) cache_.erase(entry.first + "/scale");
+    for (const auto& entry : text_layer_) release_scale(entry.first);
     text_layer_.clear();
     share_text_layer_ = false;
   }
   Tensor scale(const std::string& name);
+  // Drop only the store's reference. Outstanding tensors keep their Metal buffers.
+  void release_scale(const std::string& name) { cache_.erase(name + "/scale"); }
   Tensor embedding(const std::string& name, const std::vector<int32_t>& ids);
   std::string file_identity() const;
   // Queue background reads for the tensors stored as prefix + suffix, with the scales of a
