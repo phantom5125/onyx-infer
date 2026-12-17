@@ -287,3 +287,15 @@ On the development branch the [opt-in text cache](QUICKSTART.md#reuse-a-prompt-a
 ## Reuse VAE parameters before reference sampling
 
 The development branch supports an [optional VAE cache](PROFILES.md#reference-vae-conditioning). On M5 Max 36 GiB, three interleaved blocks with two warm vision entries measured 2.201 s per preparation subprocess without posterior reuse and 0.240 s on hits (89.1% lower). The input pair used the gallery moka pot and teapot, reversing order in block three. Reusing parameters preserved the original conditioning tensors across seeds 42–44. Duplicate and rectangular inputs also passed a separate check. Full-edit hashes matched the archived fixture. The two full edits had different DiT modulation cache states, so these timings support a preparation-stage claim only. [Experiment](../kernel-agent/contract-reference-moments.md) · [Raw observations](../benchmarks/results/m5-max-36gb-reference-moments-v1.json)
+
+## Text encoder QKV projection
+
+Keep the separate Q, K and V projections. Streaming the same W4 rows and
+FP32 scales into combined buffers reduced text Q4 dispatches from 350 to
+250 while leaving counted weight reads at 13.714 GB. The M5 Max 36 GiB
+1K teapot replay with text caching disabled measured 10.9126 → 10.9138 s
+under the performance policy and 10.8767 → 10.8982 s with text batching
+forced. Both modes matched all 50 layers' slices, final embeddings and
+release image hashes. The combined layout is available only as an archived
+[experiment](../kernel-agent/contract-text-qkv.md).
+[Raw measurements](../benchmarks/results/m5-max-36gb-text-qkv-v1.json)

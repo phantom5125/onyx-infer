@@ -1,0 +1,159 @@
+diff --git a/runtime/native/text.mm b/runtime/native/text.mm
+index 8e525f9..e6749c0 100644
+--- a/runtime/native/text.mm
++++ b/runtime/native/text.mm
+@@ -1,3 +1,4 @@
++#import <CommonCrypto/CommonDigest.h>
+ #import "native.hpp"
+
+ #include <chrono>
+@@ -81,11 +82,18 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+   const auto ids = read_token_ids(tokens_path);
+   const uint64_t count = ids.size();
+   WeightStore store(model);
++  const bool packed = std::getenv("ONYX_TRIAL_QKV");
++  const bool trace = std::getenv("ONYX_TRIAL_HASHES");
++  auto layer_tensors = kLayerTensors;
++  if (packed) {
++    layer_tensors[1] = "self_attn.qkv_proj.weight";
++    layer_tensors.erase(layer_tensors.begin()+2,layer_tensors.begin()+4);
++  }
+   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+   GraphSession session(device);
+   if (std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
+   const char* graph_batch_env = std::getenv("ONYX_TEXT_GRAPH_BATCH");
+-  const bool graph_batch = graph_batch_env && std::string_view(graph_batch_env) == "1";
++  const bool graph_batch = std::getenv("ONYX_TRIAL_BATCH") || (graph_batch_env && std::string_view(graph_batch_env) == "1");
+   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
+     throw std::runtime_error("Text graph batching requires MPSGraph linears");
+   }
+@@ -98,7 +106,7 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+   };
+   if (options.prefetch_weights && prefetch_depth > 1) {
+     for (uint32_t layer = 0; layer < prefetch_depth; ++layer) {
+-      store.prefetch(layer_prefix(layer), kLayerTensors);
++      store.prefetch(layer_prefix(layer), layer_tensors);
+     }
+   }
+   Tensor x = store.embedding("model.language_model.embed_tokens.weight", ids);
+@@ -120,20 +128,32 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+     @autoreleasepool {
+       const std::string prefix = layer_prefix(layer);
+       if (options.prefetch_weights && layer + prefetch_depth < encoder_layers) {
+-        store.prefetch(layer_prefix(layer + prefetch_depth), kLayerTensors);
++        store.prefetch(layer_prefix(layer + prefetch_depth), layer_tensors);
+       }
+       if (graph_batch) session.begin_graph_batch();
+       Tensor h = session.rms_norm(x, store.tensor(prefix + "input_layernorm.weight"), 1e-6);
+       const std::string attention = prefix + "self_attn.";
+-      Tensor q = session.linear(store, attention + "q_proj", h);
+-      Tensor k = session.linear(store, attention + "k_proj", h);
+-      Tensor v = session.linear(store, attention + "v_proj", h);
+-      q = session.reshape(q, {1, static_cast<int64_t>(count), 64, 128});
+-      k = session.reshape(k, {1, static_cast<int64_t>(count), 8, 128});
+-      v = session.reshape(v, {1, static_cast<int64_t>(count), 8, 128});
+-      q = session.transpose(q, {0, 2, 1, 3});
+-      k = session.transpose(k, {0, 2, 1, 3});
+-      v = session.transpose(v, {0, 2, 1, 3});
++      Tensor q{}, k{}, v{};
++      if (packed) {
++        int64_t n = count;
++        Tensor fused = session.linear(store, attention+"qkv_proj",h);
++        fused = session.transpose(session.reshape(fused,{n,80,128}),{1,0,2});
++        q = session.reshape(session.slice(fused,0,0,64),{1,64,n,128});
++        k = session.reshape(session.slice(fused,0,64,8),{1,8,n,128});
++        v = session.reshape(session.slice(fused,0,72,8),{1,8,n,128});
++      } else {
++        q = session.linear(store, attention + "q_proj", h);
++        k = session.linear(store, attention + "k_proj", h);
++        v = session.linear(store, attention + "v_proj", h);
++        q = session.reshape(q, {1, static_cast<int64_t>(count), 64, 128});
++        k = session.reshape(k, {1, static_cast<int64_t>(count), 8, 128});
++        v = session.reshape(v, {1, static_cast<int64_t>(count), 8, 128});
++        q = session.transpose(q, {0, 2, 1, 3});
++        k = session.transpose(k, {0, 2, 1, 3});
++        v = session.transpose(v, {0, 2, 1, 3});
++      }
++      std::vector<Tensor> raw;
++      if (trace) raw = {q,k,v};
+       q = session.rms_norm(q, store.tensor(attention + "q_norm.weight"), 1e-6);
+       k = session.rms_norm(k, store.tensor(attention + "k_norm.weight"), 1e-6);
+       q = session.rope(q, cosine, sine);
+@@ -150,6 +170,13 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+       hidden = session.linear(store, prefix + "mlp.down_proj", hidden);
+       x = session.add(x, hidden);
+       if (graph_batch) session.finish_graph_batch();
++      for (const auto& t : raw) {
++        unsigned char digest[CC_SHA256_DIGEST_LENGTH];
++        CC_SHA256(t.data(),static_cast<CC_LONG>(t.byte_size()),digest);
++        std::fprintf(stderr,"slice %u ",layer);
++        for (auto byte : digest) std::fprintf(stderr,"%02x",byte);
++        std::fprintf(stderr,"\n");
++      }
+       if (vision && layer < 3) {
+         merge_visual_rows(x, vision->tensor("deepstack_" + std::to_string(layer)), visual_rows, true);
+       }
+@@ -157,6 +184,8 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+     }
+   }
+   if (options.prefetch_weights) store.finish_prefetch();
++  std::fprintf(stderr,"qkv_trial %d %llu %llu\n",int(packed),(unsigned long long)store.bytes_read(),
++               (unsigned long long)session.q4_dispatches().at("q4.mpsgraph.f32"));
+   save_tensor(output, "embedding", x);
+   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+   std::printf("{\"stage\":\"text\",\"profile\":\"%s\",\"tokens\":%llu,\"seconds\":%.6f,\"output\":\"%s\","
+diff --git a/runtime/native/weight_store.mm b/runtime/native/weight_store.mm
+index aa2fbf5..56870d6 100644
+--- a/runtime/native/weight_store.mm
++++ b/runtime/native/weight_store.mm
+@@ -181,6 +181,29 @@ void require_streaming_weights(const StageOptions& options, const char* stage, c
+       NSDictionary* root = json_object(header);
+       NSMutableDictionary* specs = [NSMutableDictionary new];
+       for (NSDictionary* spec in root[@"tensors"]) specs[spec[@"name"]] = spec;
++      if (std::getenv("ONYX_TRIAL_QKV") && path.ends_with("text_encoder.onxpack")) {
++        for (unsigned i=0; i<50; ++i) {
++          NSString* prefix = [NSString stringWithFormat:@"model.language_model.layers.%u.self_attn.",i];
++          NSMutableArray* weights = [NSMutableArray new];
++          NSMutableArray* scales = [NSMutableArray new];
++          for (NSString* part in @[@"q_proj.weight",@"k_proj.weight",@"v_proj.weight"]) {
++            NSDictionary* spec = specs[[prefix stringByAppendingString:part]];
++            const uint64_t rows = weights.count ? 1024 : 8192;
++            if (![spec[@"shape"] isEqual:@[@(rows),@5120]] || ![spec[@"dtype"] isEqual:@"Q4S64"] ||
++                ![spec[@"scale_dtype"] isEqual:@"F32"]) throw std::runtime_error("trial expects H3 W4");
++            for (NSString* field in @[@"data_offsets",@"scale_offsets"]) {
++              NSArray* ranges = spec[field];
++              bool data = [field isEqual:@"data_offsets"];
++              if ([ranges[1] unsignedLongLongValue]-[ranges[0] unsignedLongLongValue] != rows*(data ? 2560 : 320))
++                throw std::runtime_error("bad range");
++              [(data ? weights : scales) addObject:ranges];
++            }
++          }
++          specs[[prefix stringByAppendingString:@"qkv_proj.weight"]] =
++            @{@"shape":@[@10240,@5120],@"dtype":@"Q4S64",@"data_offsets":@[@0,@26214400],
++              @"scale_offsets":@[@0,@3276800],@"parts":weights,@"scale_parts":scales};
++        }
++      }
+       specs_ = specs;
+     } else {
+       data_begin_ = 8 + length;
+@@ -438,7 +461,20 @@ void require_streaming_weights(const StageOptions& options, const char* stage, c
+   const auto allocated = read_profile_ ? std::chrono::steady_clock::now() : read_start;
+   if (read_profile_) track_buffer(buffer, read_profile_);
+   const auto pread_start = read_profile_ ? std::chrono::steady_clock::now() : read_start;
++  NSArray* parts = spec[scales ? @"scale_parts" : @"parts"];
+   uint64_t completed = 0;
++  if (parts) {
++    for (NSArray* part in parts) {
++      uint64_t pos = [part[0] unsignedLongLongValue], stop = [part[1] unsignedLongLongValue];
++      while (pos < stop) {
++        ssize_t n = pread(fd_, static_cast<uint8_t*>(buffer.contents)+completed, stop-pos, data_begin_+pos);
++        if (n<=0) throw std::runtime_error("bad QKV read");
++        pos += n;
++        completed += n;
++      }
++    }
++    if (completed != length) throw std::runtime_error("bad QKV size");
++  }
+   while (completed < length) {
+     const ssize_t result = pread(fd_, static_cast<uint8_t*>(buffer.contents) + completed, length - completed, data_begin_ + begin + completed);
+     if (result < 0) throw std::runtime_error(std::strerror(errno));
