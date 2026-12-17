@@ -290,6 +290,13 @@ void WeightStore::admit(const std::string& name, const Tensor& value) {
 }
 
 Tensor WeightStore::tensor(const std::string& name) {
+  if (!share_text_layer_) return load_tensor(name);
+  auto existing = text_layer_.find(name);
+  if (existing != text_layer_.end()) return existing->second;
+  return text_layer_.emplace(name, load_tensor(name)).first->second;
+}
+
+Tensor WeightStore::load_tensor(const std::string& name) {
   if (Tensor value = take_prefetched(name); value.buffer) return value;
   if (std::getenv("ONYX_PREFETCH_TRACE")) {
     std::fprintf(stderr, "prefetch trace: synchronous read of %s\n", name.c_str());

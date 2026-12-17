@@ -79,6 +79,8 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 [Onyx Studio](plugin/onyx-studio/README.zh-CN.md) 为 DeepSeek Harness 提供本地出图、引擎观测和图文阅读器。生成图中文字和标注可参阅[图中文字指南](docs/IMAGE_TEXT.md)。
 
+已有两条提示词时，开发分支的 [`onyx native-pair`](docs/QUICKSTART.md#generate-two-images-together) 可以共用一次文本权重读取，分别生成两张 1024×1024 图片。实测两张图的总耗时更短，首张图会稍晚完成。
+
 在开发分支上，用同一提示词更换种子时，可用 [`--text-cache DIR`](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) 复用纯文本嵌入。每次仍会重新采样噪声。请使用私有目录存放这些由提示词生成的数据。
 
 ## 用参考图编辑

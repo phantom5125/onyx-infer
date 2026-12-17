@@ -88,6 +88,8 @@ Native generation caches DiT modulation tables by default in `~/Library/Caches/o
 
 [Onyx Studio](plugin/onyx-studio/README.md) adds local image generation, engine inspection, and an illustrated book reader to DeepSeek Harness. For lettering and annotations, see the [image text guide](docs/IMAGE_TEXT.md).
 
+Have two prompts ready? The development build can [generate two 1024² images](docs/QUICKSTART.md#generate-two-images-together) with one text weight scan. This reduces time to the second image and can delay the first.
+
 On the development branch, [reuse a text-only prompt across seeds](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) with `--text-cache DIR`. Each request still draws fresh noise. Use a private directory for these prompt-derived embeddings.
 
 ## Edit with reference images

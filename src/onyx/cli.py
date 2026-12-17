@@ -16,6 +16,7 @@ def main() -> None:
         "export-metal-fixture": "onyx.fixture",
         "package-w4": "onyx.w4_package",
         "native-generate": "onyx.native",
+        "native-pair": "onyx.native_pair",
         "compose-labels": "onyx.labels",
         "label-prompt": "onyx.label_prompt",
     }
