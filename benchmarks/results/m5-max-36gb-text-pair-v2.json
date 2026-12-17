@@ -1,0 +1,2121 @@
+{
+  "device": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "jobs": {
+    "tea": {
+      "tokens": 69,
+      "seed": 42
+    },
+    "moka": {
+      "tokens": 154,
+      "seed": 43
+    },
+    "long": {
+      "tokens": 552,
+      "seed": 44
+    }
+  },
+  "binary_sha256": "1f32e72057030a3f40e1f2d187137f3ecfbab66b56284bb03271e255fd9b9720",
+  "metallib_sha256": "d0b5320ce11d1c2c56d4f9634d7fc5cf714650f61779ea47cc77beaafe464085",
+  "warmups": [
+    {
+      "arm": "A",
+      "block": 0,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 14.2957878340967,
+      "pair_s": 25.377622124971822,
+      "swap_delta": 0,
+      "text_s": 4.1638624591287225,
+      "peak_bytes": 5405215504,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 1.9584659170359373,
+          "peak_bytes": 4073556200,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.185993
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 10.92703895806335,
+          "peak_bytes": 5405215504,
+          "foreign": [],
+          "weight_bytes": 85656876608,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "miss",
+          "prefetch_wait_s": 4.688213477
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.4099860419519246,
+          "peak_bytes": 2290288608,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2053965420927852,
+          "peak_bytes": 3898476656,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.40261
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.4815960000269115,
+          "peak_bytes": 5138467264,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.470213381
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3946268751751631,
+          "peak_bytes": 2305869816,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 0,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.911049833986908,
+      "pair_s": 19.128148750169203,
+      "swap_delta": 0,
+      "text_s": 2.3791562910191715,
+      "peak_bytes": 5155064304,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.3791562910191715,
+          "peak_bytes": 4983129384,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.312673
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.153975374996662,
+          "peak_bytes": 5049453016,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.508749683
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.377705957973376,
+          "peak_bytes": 2441496664,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.993825624929741,
+          "peak_bytes": 5155064304,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.042382856
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2231374580878764,
+          "peak_bytes": 2254374976,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 0,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 12.034100542077795,
+      "pair_s": 20.255859000142664,
+      "swap_delta": 0,
+      "text_s": 3.511294123949483,
+      "peak_bytes": 5325130320,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.2160369579214603,
+          "peak_bytes": 3873196144,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.444578
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 1.2952571660280228,
+          "peak_bytes": 4109961496,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.070693
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.153816333040595,
+          "peak_bytes": 5325130320,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.480601743
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.368711250135675,
+          "peak_bytes": 2254473376,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.010754291899502,
+          "peak_bytes": 5184981464,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.046441624
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2108682908583432,
+          "peak_bytes": 2250524712,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 0,
+      "order": [
+        "long",
+        "tea"
+      ],
+      "first_s": 13.042319875210524,
+      "pair_s": 23.774721750058234,
+      "swap_delta": 0,
+      "text_s": 4.416526208166033,
+      "peak_bytes": 5374839304,
+      "stages": [
+        {
+          "name": "long",
+          "stage": "text",
+          "wall_s": 2.2177986251190305,
+          "peak_bytes": 4395944024,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.133437
+        },
+        {
+          "name": "long",
+          "stage": "dit",
+          "wall_s": 9.439760790904984,
+          "peak_bytes": 5374839304,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.37632358
+        },
+        {
+          "name": "long",
+          "stage": "vae",
+          "wall_s": 1.3845526669174433,
+          "peak_bytes": 2290042800,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.1987275830470026,
+          "peak_bytes": 3904915640,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.442767
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.1494967909529805,
+          "peak_bytes": 5058431520,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.486217937
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.383969125105068,
+          "peak_bytes": 2441414696,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "long": {
+          "embedding": "1dffac2d52df6e7d38357a312b1b9bc6f27c62a250d939fd2b8f738d14e4f82d",
+          "latent": "f9e4db1a3bc1c59cc55a91f07e2e825437c3d1c9d0176ffcc4e61c1ba69d631c",
+          "png": "a7e7aa5464c258237276771336e43f99f914d6afcb6a31a44aa91d9af98ec43e"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 0,
+      "order": [
+        "long",
+        "tea"
+      ],
+      "first_s": 13.605051541002467,
+      "pair_s": 21.456227750051767,
+      "swap_delta": 0,
+      "text_s": 2.758580334018916,
+      "peak_bytes": 5389502960,
+      "stages": [
+        {
+          "name": "long",
+          "stage": "text",
+          "wall_s": 2.758580334018916,
+          "peak_bytes": 5199857008,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 5.5e-05
+        },
+        {
+          "name": "long",
+          "stage": "dit",
+          "wall_s": 9.441231499891728,
+          "peak_bytes": 5389502960,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.421681404
+        },
+        {
+          "name": "long",
+          "stage": "vae",
+          "wall_s": 1.4050308750011027,
+          "peak_bytes": 2317731904,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 6.599957167170942,
+          "peak_bytes": 5046127112,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.044939206
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.2510752910748124,
+          "peak_bytes": 2250590200,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "long": {
+          "embedding": "1dffac2d52df6e7d38357a312b1b9bc6f27c62a250d939fd2b8f738d14e4f82d",
+          "latent": "f9e4db1a3bc1c59cc55a91f07e2e825437c3d1c9d0176ffcc4e61c1ba69d631c",
+          "png": "a7e7aa5464c258237276771336e43f99f914d6afcb6a31a44aa91d9af98ec43e"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    }
+  ],
+  "excluded": [],
+  "samples": [
+    {
+      "arm": "A",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.731655000010505,
+      "pair_s": 21.86708154110238,
+      "swap_delta": 0,
+      "text_s": 4.428382833022624,
+      "peak_bytes": 5142759944,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.209122749976814,
+          "peak_bytes": 3904391280,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.467817
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.142534709069878,
+          "peak_bytes": 5057710600,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.488690072
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.379786750068888,
+          "peak_bytes": 2254456920,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2192600830458105,
+          "peak_bytes": 3937044664,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.423471
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.529216083930805,
+          "peak_bytes": 5142759944,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.458336364
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3867409171070904,
+          "peak_bytes": 2357528616,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.904232625151053,
+      "pair_s": 19.137933042133227,
+      "swap_delta": 0,
+      "text_s": 2.3805849170312285,
+      "peak_bytes": 5154834952,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.3805849170312285,
+          "peak_bytes": 4989158792,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.311772
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.1421270000282675,
+          "peak_bytes": 5068311048,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.470936021
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3813124999869615,
+          "peak_bytes": 2254391384,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.992972957901657,
+          "peak_bytes": 5154834952,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.04266237
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.240593833848834,
+          "peak_bytes": 2174355544,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 12.029234124813229,
+      "pair_s": 20.260015666950494,
+      "swap_delta": 0,
+      "text_s": 3.505135875195265,
+      "peak_bytes": 5146020408,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.205013417173177,
+          "peak_bytes": 3891316872,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.455489
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 1.3001224580220878,
+          "peak_bytes": 4160473440,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.046951
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.136197250103578,
+          "peak_bytes": 5084645992,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.495935385
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3876057078596205,
+          "peak_bytes": 2441496664,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.998597541823983,
+          "peak_bytes": 5146020408,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.046244347
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2320465419907123,
+          "peak_bytes": 2223015832,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 12.023496415931731,
+      "pair_s": 20.23875895794481,
+      "swap_delta": 0,
+      "text_s": 3.4883384990971535,
+      "peak_bytes": 5356227176,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.1998999160714447,
+          "peak_bytes": 3917219952,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.44652
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 1.2884385830257088,
+          "peak_bytes": 4151871840,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.020581
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.1536265830509365,
+          "peak_bytes": 5356227176,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.429069967
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3812375839333981,
+          "peak_bytes": 2254473352,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.988683542003855,
+          "peak_bytes": 5153671712,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.044883763
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2264405000023544,
+          "peak_bytes": 2441447464,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.889150791801512,
+      "pair_s": 19.09772991691716,
+      "swap_delta": 0,
+      "text_s": 2.3651369591243565,
+      "peak_bytes": 5302045192,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.3651369591243565,
+          "peak_bytes": 4983063824,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.375008
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.142601167084649,
+          "peak_bytes": 5104208440,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.492682583
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3811868748161942,
+          "peak_bytes": 2285996048,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.993641624925658,
+          "peak_bytes": 5302045192,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.043609078
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.214801708003506,
+          "peak_bytes": 2201438272,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.742412958061323,
+      "pair_s": 21.824911332922056,
+      "swap_delta": 0,
+      "text_s": 4.417770750122145,
+      "peak_bytes": 5185063408,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.2043637500610203,
+          "peak_bytes": 3884468336,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.448125
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.1600220000837,
+          "peak_bytes": 5058579048,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.507065831
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3778056660667062,
+          "peak_bytes": 2254440536,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2134070000611246,
+          "peak_bytes": 3963324576,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.376559
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.485552791971713,
+          "peak_bytes": 5185063408,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.493651743
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.383321207948029,
+          "peak_bytes": 2290239456,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.239846291951835,
+      "pair_s": 19.07607674994506,
+      "swap_delta": 0,
+      "text_s": 2.3722988748922944,
+      "peak_bytes": 5395155488,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.3722988748922944,
+          "peak_bytes": 4959798592,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.364379
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.48609337490052,
+          "peak_bytes": 5383145968,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.498103548
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3812526250258088,
+          "peak_bytes": 2254375000,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 6.604497417109087,
+          "peak_bytes": 5395155488,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.045122619
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.2315940000116825,
+          "peak_bytes": 2183399416,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 12.279809582978487,
+      "pair_s": 20.125507791060954,
+      "swap_delta": 0,
+      "text_s": 3.414856748888269,
+      "peak_bytes": 5152918000,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2134873329196125,
+          "peak_bytes": 3926935688,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.301647
+        },
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 1.2013694159686565,
+          "peak_bytes": 4047931648,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.329488
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.485117000062019,
+          "peak_bytes": 5152918000,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.426842944
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.37955033313483,
+          "peak_bytes": 2357479440,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 6.6132844591047615,
+          "peak_bytes": 5115464200,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.047844446
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.2322684589307755,
+          "peak_bytes": 2183366576,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.109133291989565,
+      "pair_s": 21.906252207932994,
+      "swap_delta": 0,
+      "text_s": 4.456944541307166,
+      "peak_bytes": 5302602296,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2130104161333293,
+          "peak_bytes": 3903359088,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.307229
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.493975291959941,
+          "peak_bytes": 5302602296,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.483721493
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.4019440000411123,
+          "peak_bytes": 2300037160,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.243934125173837,
+          "peak_bytes": 3902245024,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.484812
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.174697958864272,
+          "peak_bytes": 5065198016,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.505078093
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3782701671589166,
+          "peak_bytes": 2293155808,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.081351042026654,
+      "pair_s": 21.815188917098567,
+      "swap_delta": 0,
+      "text_s": 4.4176530840341,
+      "peak_bytes": 5166778864,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2095233749132603,
+          "peak_bytes": 3922004128,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.316389
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.489427000051364,
+          "peak_bytes": 5166778864,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.472837717
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3821924170479178,
+          "peak_bytes": 2290255768,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.20812970912084,
+          "peak_bytes": 3918497976,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.454203
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.15087554208003,
+          "peak_bytes": 5056989752,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.452444364
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3746127500198781,
+          "peak_bytes": 2183366648,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 12.28461837489158,
+      "pair_s": 20.13152787508443,
+      "swap_delta": 0,
+      "text_s": 3.4094963329844177,
+      "peak_bytes": 5185079864,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2087244999129325,
+          "peak_bytes": 3917023368,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.312371
+        },
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 1.2007718330714852,
+          "peak_bytes": 3965995192,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.444313
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.482408041832969,
+          "peak_bytes": 5185079864,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.48623732
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3924396249931306,
+          "peak_bytes": 2357413904,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 6.614393415860832,
+          "peak_bytes": 5115365944,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.046878847
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.2323816248681396,
+          "peak_bytes": 2183382984,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.25004033301957,
+      "pair_s": 19.074590125121176,
+      "swap_delta": 0,
+      "text_s": 2.363492042059079,
+      "peak_bytes": 5137041952,
+      "stages": [
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.363492042059079,
+          "peak_bytes": 4938417424,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.387764
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.500665332889184,
+          "peak_bytes": 5137041952,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.500634004
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3856743748765439,
+          "peak_bytes": 2250590200,
+          "foreign": []
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 6.604128667153418,
+          "peak_bytes": 5057333696,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.04459717
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.2202797499485314,
+          "peak_bytes": 2254456920,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 12.026218582876027,
+      "pair_s": 20.258859790861607,
+      "swap_delta": 0,
+      "text_s": 3.496711208950728,
+      "peak_bytes": 5128555040,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.2087741668801755,
+          "peak_bytes": 3907913864,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.45224
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 1.2879370420705527,
+          "peak_bytes": 4186097968,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.066992
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.14438462513499,
+          "peak_bytes": 5102946800,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.480509087
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3848482919856906,
+          "peak_bytes": 2286585848,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.0016280841082335,
+          "peak_bytes": 5128555040,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.044083252
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2308691248763353,
+          "peak_bytes": 2199390128,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.742553333053365,
+      "pair_s": 21.85890920786187,
+      "swap_delta": 0,
+      "text_s": 4.439464624971151,
+      "peak_bytes": 5191043568,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.20587229100056,
+          "peak_bytes": 3912222880,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.43464
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.154068042058498,
+          "peak_bytes": 5056465416,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.495385147
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3823969590011984,
+          "peak_bytes": 2357479440,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.2335923339705914,
+          "peak_bytes": 3944269936,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.366755
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.494800792075694,
+          "peak_bytes": 5191043568,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.451511976
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.387755332980305,
+          "peak_bytes": 2250639376,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.971616124967113,
+      "pair_s": 19.19958862499334,
+      "swap_delta": 0,
+      "text_s": 2.3738915000576526,
+      "peak_bytes": 5397875256,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.3738915000576526,
+          "peak_bytes": 4985947480,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.333304
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.142751791980118,
+          "peak_bytes": 5051238920,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.531047521
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.4547686248552054,
+          "peak_bytes": 2317715496,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 6.994921957841143,
+          "peak_bytes": 5397875256,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.043292349
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2329080000054091,
+          "peak_bytes": 2201454632,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.890977542148903,
+      "pair_s": 19.11156312515959,
+      "swap_delta": 0,
+      "text_s": 2.3665444580838084,
+      "peak_bytes": 5147363872,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.3665444580838084,
+          "peak_bytes": 4988552608,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 700,
+          "prefetch_wait_s": 0.302084
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.14430437493138,
+          "peak_bytes": 5054974424,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.51956246
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.379918625112623,
+          "peak_bytes": 2468251760,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.000560666900128,
+          "peak_bytes": 5147363872,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.042720777
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2198746660724282,
+          "peak_bytes": 2250508256,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.745912125101313,
+      "pair_s": 21.823657542001456,
+      "swap_delta": 0,
+      "text_s": 4.431563040940091,
+      "peak_bytes": 5134256624,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.209551707841456,
+          "peak_bytes": 3887302792,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.465638
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.154360415879637,
+          "peak_bytes": 5062494680,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.492825183
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.381787999998778,
+          "peak_bytes": 2254456944,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 2.222011333098635,
+          "peak_bytes": 3958130824,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.321641
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.480994999874383,
+          "peak_bytes": 5134256624,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.467424054
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.3745264578610659,
+          "peak_bytes": 2317731904,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 12.025385083863512,
+      "pair_s": 20.264057209016755,
+      "swap_delta": 0,
+      "text_s": 3.497685957234353,
+      "peak_bytes": 5221763592,
+      "stages": [
+        {
+          "name": "tea",
+          "stage": "text",
+          "wall_s": 2.203131416114047,
+          "peak_bytes": 3905833048,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 1.447593
+        },
+        {
+          "name": "moka",
+          "stage": "text",
+          "wall_s": 1.2945545411203057,
+          "peak_bytes": 4153493880,
+          "foreign": [],
+          "weight_bytes": 13714457600,
+          "q4_mpsgraph_f32": 350,
+          "prefetch_wait_s": 0.051308
+        },
+        {
+          "name": "tea",
+          "stage": "dit",
+          "wall_s": 7.152743541169912,
+          "peak_bytes": 5057268232,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 1.476230189
+        },
+        {
+          "name": "tea",
+          "stage": "vae",
+          "wall_s": 1.3746705839876086,
+          "peak_bytes": 2425522312,
+          "foreign": []
+        },
+        {
+          "name": "moka",
+          "stage": "dit",
+          "wall_s": 7.001522625098005,
+          "peak_bytes": 5221763592,
+          "foreign": [],
+          "weight_bytes": 59514797120,
+          "q4": {
+            "q4.nax.fp32-scale": 1200,
+            "q4.mpsgraph.f32": 8
+          },
+          "modulation": "hit",
+          "prefetch_wait_s": 0.044084826
+        },
+        {
+          "name": "moka",
+          "stage": "vae",
+          "wall_s": 1.2370148340705782,
+          "peak_bytes": 2357512208,
+          "foreign": []
+        }
+      ],
+      "sha256": {
+        "tea": {
+          "embedding": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        "moka": {
+          "embedding": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "png": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      }
+    }
+  ],
+  "checks": [
+    "invalid second token rejected",
+    "SIGTERM after layer 10 left no embeddings"
+  ],
+  "summary": {
+    "A": {
+      "first_s": {
+        "blocks": [
+          10.737033979035914,
+          11.09524216700811,
+          10.74423272907734
+        ],
+        "median": 10.74423272907734,
+        "spread": 0.03336193111352714
+      },
+      "pair_s": {
+        "blocks": [
+          21.845996437012218,
+          21.86072056251578,
+          21.841283374931663
+        ],
+        "median": 21.845996437012218,
+        "spread": 0.0008899288219677004
+      },
+      "text_s": {
+        "blocks": [
+          4.4230767915723845,
+          4.437298812670633,
+          4.435513832955621
+        ],
+        "median": 4.435513832955621,
+        "spread": 0.0032154135612898482
+      },
+      "peak_bytes": {
+        "blocks": [
+          5163911676.0,
+          5234690580.0,
+          5162650096.0
+        ],
+        "median": 5163911676.0,
+        "spread": 0.013954167464460987
+      }
+    },
+    "B": {
+      "first_s": {
+        "blocks": [
+          10.896691708476283,
+          11.244943312485702,
+          10.931296833558008
+        ],
+        "median": 10.931296833558008,
+        "spread": 0.031959388530605315
+      },
+      "pair_s": {
+        "blocks": [
+          19.117831479525194,
+          19.075333437533118,
+          19.155575875076465
+        ],
+        "median": 19.117831479525194,
+        "spread": 0.004206607334342083
+      },
+      "text_s": {
+        "blocks": [
+          2.3728609380777925,
+          2.3678954584756866,
+          2.3702179790707305
+        ],
+        "median": 2.3702179790707305,
+        "spread": 0.002097001193330783
+      },
+      "peak_bytes": {
+        "blocks": [
+          5228440072.0,
+          5266098720.0,
+          5272619564.0
+        ],
+        "median": 5266098720.0,
+        "spread": 0.008449841901525312
+      }
+    },
+    "C": {
+      "first_s": {
+        "blocks": [
+          12.02636527037248,
+          12.282213978935033,
+          12.02580183336977
+        ],
+        "median": 12.02636527037248,
+        "spread": 0.021321833597303996
+      },
+      "pair_s": {
+        "blocks": [
+          20.249387312447652,
+          20.128517833072692,
+          20.26145849993918
+        ],
+        "median": 20.249387312447652,
+        "spread": 0.006604592944645882
+      },
+      "text_s": {
+        "blocks": [
+          3.496737187146209,
+          3.4121765409363434,
+          3.4971985830925405
+        ],
+        "median": 3.496737187146209,
+        "spread": 0.024917245967837953
+      },
+      "peak_bytes": {
+        "blocks": [
+          5251123792.0,
+          5168998932.0,
+          5175159316.0
+        ],
+        "median": 5175159316.0,
+        "spread": 0.015887962268977374
+      }
+    }
+  }
+}
