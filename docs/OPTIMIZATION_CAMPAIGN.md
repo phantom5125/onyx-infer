@@ -299,3 +299,17 @@ forced. Both modes matched all 50 layers' slices, final embeddings and
 release image hashes. The combined layout is available only as an archived
 [experiment](../kernel-agent/contract-text-qkv.md).
 [Raw measurements](../benchmarks/results/m5-max-36gb-text-qkv-v1.json)
+
+## Share one encoder scan across two prompts
+
+A benchmark on M5 Max 36 GiB streamed each H3 W4 layer once for two
+distinct prompts, then dropped its scales after both graph submissions
+finished. The first trial kept the scales and exceeded its memory limit.
+The revised version reduced time to two 1024² images from 21.846 to
+19.118 s versus serial generation (12.49%), and from 20.249 to 19.118 s
+versus encoding both independently up front (5.59%). The first image
+arrived 187 ms later than serial generation. Sampled peak rose from
+4.809 to 4.904 GiB. The test used direct native stages with batched text
+graphs and prepared inputs. The public launcher still takes one request.
+[Method and limitations](../kernel-agent/contract-text-pair.md) ·
+[Raw observations](../benchmarks/results/m5-max-36gb-text-pair-v2.json)
