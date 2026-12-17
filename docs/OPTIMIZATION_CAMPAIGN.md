@@ -313,3 +313,17 @@ arrived 187 ms later than serial generation. Sampled peak rose from
 graphs and prepared inputs. The public launcher still takes one request.
 [Method and limitations](../kernel-agent/contract-text-pair.md) ·
 [Raw observations](../benchmarks/results/m5-max-36gb-text-pair-v2.json)
+
+## Paired generation from the CLI
+
+On the development branch, [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
+uses the shared encoder scan for two ready text-only prompts. The M5 Max
+36 GiB teapot and moka pot pair at 1024² took 19.517 s versus 22.368 s
+for two serial performance calls, a 12.75% reduction. Median first-image
+time rose from 11.077 to 11.164 s and peak physical footprint from 4.848
+to 4.940 GiB. This comparison includes both CLI startup and publication.
+The first image came later in all three blocks. Use single-image generation
+when first-image latency matters. Latent and PNG hashes matched, including
+a long prompt, duplicate prompts and equal-length distinct prompts.
+[Protocol](../kernel-agent/contract-paired-launch.md) ·
+[Results](../benchmarks/results/m5-max-36gb-paired-launch-v2.json)

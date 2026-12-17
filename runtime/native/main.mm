@@ -56,11 +56,22 @@ int main(int argc, char** argv) {
       if (argc < 2) throw std::runtime_error("Expected a native stage: text");
       const std::string stage = argv[1];
       const onyx::StageOptions options = onyx::parse_stage_options(argc, argv);
-      if (stage == "text") {
+      if (stage == "text" || stage == "text-pair") {
         onyx::StageOptions text_options = options;
         text_options.prefetch_weights = weight_prefetch(argc, argv);
-        onyx::encode_text(argument(argc, argv, "--model"), argument(argc, argv, "--tokens"), argument(argc, argv, "--output"), text_options,
-                          argument(argc, argv, "--vision", false));
+        const auto model = argument(argc, argv, "--model");
+        if (stage == "text-pair") {
+          if (flag(argc, argv, "--vision") || !text_options.prefetch_weights || options.profile != "performance") {
+            throw std::runtime_error("Text pairs require performance prefetch and no vision inputs");
+          }
+          const auto work = argument(argc, argv, "--work");
+          if (work.empty()) throw std::runtime_error("Expected a private text pair directory");
+          onyx::encode_text(model, work + "/0.json", work + "/0.embedding", text_options, {},
+                            work + "/1.json", work + "/1.embedding");
+        } else {
+          onyx::encode_text(model, argument(argc, argv, "--tokens"), argument(argc, argv, "--output"),
+                            text_options, argument(argc, argv, "--vision", false));
+        }
         return 0;
       }
       if (stage == "dit") {

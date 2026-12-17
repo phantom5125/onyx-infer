@@ -1,0 +1,1996 @@
+{
+  "machine": {
+    "model_identifier": "Mac17,14",
+    "chip": "Apple M5 Max",
+    "physical_memory_bytes": 38654705664,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "power_source": "Now drawing from 'AC Power'",
+    "power_settings": {
+      "lowpowermode": "0"
+    }
+  },
+  "binary": "7e5f1a9584d1eee60e3af068631b9c6ea150e52e28dd72d10e8c0f816882fc30",
+  "metallib": "d0b5320ce11d1c2c56d4f9634d7fc5cf714650f61779ea47cc77beaafe464085",
+  "samples": [
+    {
+      "arm": "A",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.21831883303821,
+      "pair_s": 22.578528250101954,
+      "peak_bytes": 5325311552,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1476988187,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.225111332954839,
+            "dit": 7.194491874892265,
+            "vae": 1.642443000106141
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1458643745,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.259327166946605,
+            "dit": 7.517373875016347,
+            "vae": 1.3908185421023518
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.16828633309342,
+      "pair_s": 19.575414708117023,
+      "peak_bytes": 5258202400,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          154
+        ],
+        "seconds": 2.356554,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.306777
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.155042791040614,
+            "vae": 1.3723533749580383
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1479369569,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.086729083908722,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.043967332923785,
+            "vae": 1.270035709021613
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 219707689,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.480183499865234,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.14624866610393,
+      "pair_s": 19.540088125038892,
+      "peak_bytes": 5386243384,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          154
+        ],
+        "seconds": 2.345064,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.310658
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.148995290976018,
+            "vae": 1.367899833014235
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1508842398,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.06300524994731,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.014772458001971,
+            "vae": 1.2881716249976307
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 167261825,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.448593124980107,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": 1,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.935014749877155,
+      "pair_s": 22.224070332944393,
+      "peak_bytes": 5221043608,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1516353670,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.226086749928072,
+            "dit": 7.157887666951865,
+            "vae": 1.3918588750530034
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1502805246,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.236788999987766,
+            "dit": 7.473061540862545,
+            "vae": 1.3899125419557095
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.5330259159673,
+      "pair_s": 19.509517665952444,
+      "peak_bytes": 5259283792,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          154,
+          69
+        ],
+        "seconds": 2.352671,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.287863
+      },
+      "jobs": [
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.496650625020266,
+            "vae": 1.3912676670588553
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1483407342,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.444665000075474,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 6.610361542087048,
+            "vae": 1.2792492078151554
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 121017115,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.415498208021745,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.301506750052795,
+      "pair_s": 22.32254175003618,
+      "peak_bytes": 5182262728,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1467015682,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.252336540957913,
+            "dit": 7.502384708030149,
+            "vae": 1.3886240411084145
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1560519135,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.273463499965146,
+            "dit": 7.156829999992624,
+            "vae": 1.3872274169698358
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.266168124973774,
+      "pair_s": 22.226978708058596,
+      "peak_bytes": 5215341976,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1499430697,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.2308838749304414,
+            "dit": 7.479351541027427,
+            "vae": 1.3912007079925388
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1509312668,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.2295299579855055,
+            "dit": 7.14980608318001,
+            "vae": 1.3947605420835316
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "order": [
+        "moka",
+        "tea"
+      ],
+      "first_s": 11.511187792057171,
+      "pair_s": 19.477230249904096,
+      "peak_bytes": 5225991216,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          154,
+          69
+        ],
+        "seconds": 2.352311,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.328869
+      },
+      "jobs": [
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.488434416009113,
+            "vae": 1.3873546249233186
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1442275822,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.432984167011455,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        },
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 6.605219000019133,
+            "vae": 1.2665877500548959
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 155185657,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.38521791715175,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.937465667026117,
+      "pair_s": 22.248113333946094,
+      "peak_bytes": 5214211600,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1500969024,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.234488124959171,
+            "dit": 7.151380124967545,
+            "vae": 1.3821870409883559
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1498106579,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.2408016668632627,
+            "dit": 7.488339708885178,
+            "vae": 1.3913845419883728
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.157475791871548,
+      "pair_s": 19.52629170799628,
+      "peak_bytes": 5331733768,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          154
+        ],
+        "seconds": 2.349637,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.328239
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.1552077499218285,
+            "vae": 1.3728413339704275
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1519028591,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.0784052091185,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.002896791091189,
+            "vae": 1.2707521668635309
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 145648244,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.433547416934744,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.169942792039365,
+      "pair_s": 19.507595292059705,
+      "peak_bytes": 5276405000,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          154
+        ],
+        "seconds": 2.344352,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.279074
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.15146275004372,
+            "vae": 1.3966345000080764
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1502640480,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.091266124974936,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 7.000743875047192,
+            "vae": 1.2425033750478178
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 95553947,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.415260165929794,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 10.94164895801805,
+      "pair_s": 22.48731758305803,
+      "peak_bytes": 5196975488,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1517370312,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.2283242081757635,
+            "dit": 7.162844000151381,
+            "vae": 1.3848771250341088
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1489733807,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.23711850005202,
+            "dit": 7.489981916034594,
+            "vae": 1.6341157918795943
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    }
+  ],
+  "warmups": [
+    {
+      "arm": "A",
+      "block": 0,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 14.71768437512219,
+      "pair_s": 25.990762416971847,
+      "peak_bytes": 5291380168,
+      "foreign": [],
+      "swap_delta": 66519040,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 34,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 85656876608,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 4739463639,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1418,
+            "modulation_cache_status": "miss",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.1227699590381235,
+            "dit": 11.03190075000748,
+            "vae": 1.4055752088315785
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1481870169,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "text": 2.231990708038211,
+            "dit": 7.476965874899179,
+            "vae": 1.3918450421188027
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": 0,
+      "order": [
+        "tea",
+        "moka"
+      ],
+      "first_s": 11.155138457892463,
+      "pair_s": 19.478475916897878,
+      "peak_bytes": 5435919720,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          154
+        ],
+        "seconds": 2.350873,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.319859
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.143167915986851,
+            "vae": 1.3809399579185992
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1504802761,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.077219000086188,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 43,
+          "status": "completed",
+          "embedding_sha256": "33d38b4c0a343a234361044925b366ddaf45cbedd4226a8529539619cfa0556e",
+          "latent_sha256": "935da0477b51999962949654cb085657304c9d76ea558d552023598ba9e4dee3",
+          "stage_seconds": {
+            "dit": 6.978990416973829,
+            "vae": 1.252505499869585
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 151764320,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.38772554206662,
+          "name": "moka",
+          "png_sha256": "fdd9dc250bd832133657435eb2c7b0a9d33f58deada99e5cab9845cf1ea3ccd8"
+        }
+      ]
+    }
+  ],
+  "excluded": [],
+  "extras": [
+    {
+      "arm": "A",
+      "block": -1,
+      "order": [
+        "tea",
+        "red"
+      ],
+      "first_s": 10.949928333051503,
+      "pair_s": 21.935721500078216,
+      "peak_bytes": 5262560808,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1445359790,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.2503914998378605,
+            "dit": 7.153715250082314,
+            "vae": 1.3755753750447184
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1523123809,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "2e1b8b1070370547e6f1ee91afeffddecc44d312634dccef713b89ba18760a41",
+          "stage_seconds": {
+            "text": 2.2441202090121806,
+            "dit": 7.156401667045429,
+            "vae": 1.407458582893014
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "red",
+          "png_sha256": "3e261a236bb2ca223eed7e9fc67872183a527db6a84e2a525b6bc17f1085e3d1"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": -1,
+      "order": [
+        "tea",
+        "red"
+      ],
+      "first_s": 11.1522557081189,
+      "pair_s": 19.135275583015755,
+      "peak_bytes": 5199105312,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          69
+        ],
+        "seconds": 2.310036,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.525357
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.1576650000642985,
+            "vae": 1.3943156250752509
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1493281614,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.065932875033468,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 45,
+          "status": "completed",
+          "embedding_sha256": "e16d1bcfc5892f7e848f9fd58c2fff7315e9f1dbc8ddb149c01a50d116ce139c",
+          "latent_sha256": "2e1b8b1070370547e6f1ee91afeffddecc44d312634dccef713b89ba18760a41",
+          "stage_seconds": {
+            "dit": 6.635775499977171,
+            "vae": 1.259390874998644
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 160416741,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.042672833893448,
+          "name": "red",
+          "png_sha256": "3e261a236bb2ca223eed7e9fc67872183a527db6a84e2a525b6bc17f1085e3d1"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": -1,
+      "order": [
+        "tea",
+        "dup"
+      ],
+      "first_s": 10.938110415823758,
+      "pair_s": 21.8989686248824,
+      "peak_bytes": 5150608864,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1494003271,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.225164750125259,
+            "dit": 7.149680000031367,
+            "vae": 1.3930480410344899
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1515928706,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "707db3f8f6025e7c678fe5e3380e525e3ad4d41d931d836d0429ec123d00f2cd",
+          "stage_seconds": {
+            "text": 2.2296200420241803,
+            "dit": 7.162703791866079,
+            "vae": 1.3848176249302924
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "dup",
+          "png_sha256": "620307cc5625bfa3279ff8d00eea9f623018b7504cc848de8f3603824be9e5de"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": -1,
+      "order": [
+        "tea",
+        "dup"
+      ],
+      "first_s": 11.126422041794285,
+      "pair_s": 19.087828958872706,
+      "peak_bytes": 5201235112,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          69,
+          69
+        ],
+        "seconds": 2.307941,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 0.523666
+      },
+      "jobs": [
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 7.144346207845956,
+            "vae": 1.3899693749845028
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1526079701,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 11.048244999954477,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        },
+        {
+          "seed": 46,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "707db3f8f6025e7c678fe5e3380e525e3ad4d41d931d836d0429ec123d00f2cd",
+          "stage_seconds": {
+            "dit": 6.601551208877936,
+            "vae": 1.2719552910421044
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 100787826,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 19.0026594591327,
+          "name": "dup",
+          "png_sha256": "620307cc5625bfa3279ff8d00eea9f623018b7504cc848de8f3603824be9e5de"
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "block": -1,
+      "order": [
+        "long",
+        "tea"
+      ],
+      "first_s": 13.541811499977484,
+      "pair_s": 24.552013791864738,
+      "peak_bytes": 5466328568,
+      "foreign": [],
+      "swap_delta": 16580608,
+      "shared": null,
+      "jobs": [
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1275396705,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f9e4db1a3bc1c59cc55a91f07e2e825437c3d1c9d0176ffcc4e61c1ba69d631c",
+          "stage_seconds": {
+            "text": 2.5652200418990105,
+            "dit": 9.433984458912164,
+            "vae": 1.3837622909341007
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "long",
+          "png_sha256": "a7e7aa5464c258237276771336e43f99f914d6afcb6a31a44aa91d9af98ec43e"
+        },
+        {
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1511707190,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "text": 2.264784500002861,
+            "dit": 7.151984417112544,
+            "vae": 1.3916297920513898
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "block": -1,
+      "order": [
+        "long",
+        "tea"
+      ],
+      "first_s": 13.823149083880708,
+      "pair_s": 21.77513008401729,
+      "peak_bytes": 5498408152,
+      "foreign": [],
+      "swap_delta": 0,
+      "shared": {
+        "stage": "text-pair",
+        "profile": "performance",
+        "tokens": [
+          552,
+          69
+        ],
+        "seconds": 2.747941,
+        "weight_read_bytes": 13714457600,
+        "q4_mpsgraph_f32": [
+          350,
+          350
+        ],
+        "graph_batch": true,
+        "prefetch_depth": 1,
+        "prefetch_weights": true,
+        "prefetch_wait_seconds": 5.9e-05
+      },
+      "jobs": [
+        {
+          "seed": 44,
+          "status": "completed",
+          "embedding_sha256": "1dffac2d52df6e7d38357a312b1b9bc6f27c62a250d939fd2b8f738d14e4f82d",
+          "latent_sha256": "f9e4db1a3bc1c59cc55a91f07e2e825437c3d1c9d0176ffcc4e61c1ba69d631c",
+          "stage_seconds": {
+            "dit": 9.409178667003289,
+            "vae": 1.3696703750174493
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 1416325211,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 13.73976150015369,
+          "name": "long",
+          "png_sha256": "a7e7aa5464c258237276771336e43f99f914d6afcb6a31a44aa91d9af98ec43e"
+        },
+        {
+          "seed": 42,
+          "status": "completed",
+          "embedding_sha256": "3d559a65dc2cb49f24a80b8782f26d9de478d64e3264b540d64105d3dc1e9513",
+          "latent_sha256": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+          "stage_seconds": {
+            "dit": 6.606382083147764,
+            "vae": 1.2548719588667154
+          },
+          "dit_execution": {
+            "attention_mask_ms": 0,
+            "weight_cache_budget_bytes": 0,
+            "norm_mode": "indexed",
+            "q4_dispatches": {
+              "q4.nax.fp32-scale": 1200,
+              "q4.mpsgraph.f32": 8
+            },
+            "weight_policy": "prefetch",
+            "graph_instances": 27,
+            "graph_batch_depth": 2,
+            "weight_read_bytes": 59514797120,
+            "attention_sparse_calls": 0,
+            "priority": "performance",
+            "prefetch_wait_ns": 177933417,
+            "attention_grouped_calls": 0,
+            "graph_cache_hits": 1269,
+            "modulation_cache_status": "hit",
+            "attention_density": 1,
+            "gate_mode": "metal",
+            "lazy_modulation": false,
+            "attention_numeric_path": "dit.attention.mpsgraph.v1"
+          },
+          "vae_numeric_path": "vae.fp32.v1",
+          "published_seconds": 21.681823499966413,
+          "name": "tea",
+          "png_sha256": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac"
+        }
+      ]
+    }
+  ],
+  "preflight": [
+    "stock binary rejected",
+    "SIGTERM stopped text-pair without PNGs"
+  ],
+  "summary": {
+    "A": {
+      "pair_s": {
+        "blocks": [
+          22.401299291523173,
+          22.274760229047388,
+          22.36771545850206
+        ],
+        "median": 22.36771545850206,
+        "spread": 0.005680827141329781
+      },
+      "first_s": {
+        "blocks": [
+          11.076666791457683,
+          11.283837437513284,
+          10.939557312522084
+        ],
+        "median": 11.076666791457683,
+        "spread": 0.031471120371307615
+      },
+      "peak_bytes": {
+        "blocks": [
+          5273177580.0,
+          5198802352.0,
+          5205593544.0
+        ],
+        "median": 5205593544.0,
+        "spread": 0.014306223426898912
+      }
+    },
+    "B": {
+      "pair_s": {
+        "blocks": [
+          19.557751416577958,
+          19.49337395792827,
+          19.516943500027992
+        ],
+        "median": 19.516943500027992,
+        "spread": 0.0033025303258753524
+      },
+      "first_s": {
+        "blocks": [
+          11.157267499598674,
+          11.522106854012236,
+          11.163709291955456
+        ],
+        "median": 11.163709291955456,
+        "spread": 0.032699704871886004
+      },
+      "peak_bytes": {
+        "blocks": [
+          5322222892.0,
+          5242637504.0,
+          5304069384.0
+        ],
+        "median": 5304069384.0,
+        "spread": 0.015180410230399843
+      }
+    }
+  }
+}

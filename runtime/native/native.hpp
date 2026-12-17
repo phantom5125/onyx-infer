@@ -67,6 +67,13 @@ class WeightStore {
   std::string dtype(const std::string& name) const;
   std::vector<int64_t> shape(const std::string& name) const;
   Tensor tensor(const std::string& name);
+  void begin_text_layer() { share_text_layer_ = true; }
+  void end_text_layer() {
+    // Both blocking graph batches have finished. No later layer consumes these scales.
+    for (const auto& entry : text_layer_) cache_.erase(entry.first + "/scale");
+    text_layer_.clear();
+    share_text_layer_ = false;
+  }
   Tensor scale(const std::string& name);
   Tensor embedding(const std::string& name, const std::vector<int32_t>& ids);
   std::string file_identity() const;
@@ -98,6 +105,9 @@ class WeightStore {
   std::vector<std::string> names_;  // Sorted tensor names.
   id<MTLDevice> device_;
   bool resident_;
+  bool share_text_layer_ = false;
+  std::map<std::string, Tensor> text_layer_;
+  Tensor load_tensor(const std::string& name);
   uint64_t cache_budget_;
   uint64_t cache_bytes_ = 0;
   uint64_t cache_hits_ = 0;
@@ -295,7 +305,7 @@ class GraphSession {
 };
 
 Tensor encode_text(const std::string& model, const std::string& tokens, const std::string& output, const StageOptions& options,
-    const std::string& vision_path = {});
+    const std::string& vision_path = {}, const std::string& pair_tokens = {}, const std::string& pair_output = {});
 Tensor denoise_image(const std::string& model, const std::string& embedding, const std::string& noise, const std::string& pdd, const std::string& output, uint32_t width, uint32_t height, const StageOptions& options,
     const std::string& references_path = {});
 Tensor decode_image(const std::string& model, const std::string& latent, const std::string& config,

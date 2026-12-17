@@ -15,6 +15,29 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 
+## Paired generation
+
+The development command [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
+accepts two ready text-only jobs at 1024². It uses one H3 W4S64 model
+directory and the performance settings. It neither waits for another
+request nor enables the reserved `batch` priority on `native-generate`.
+
+Each prompt uses its first 4,096 token IDs, independent BF16 state and
+batched MPSGraph submissions. The encoder prefetches one layer ahead
+and drops the current layer's weights and FP32 scales after both jobs
+finish that layer. The top-level `text_pair` record reports that work once.
+Its two Q4 counts and token counts follow input order. Weight bytes exclude
+token embedding rows and headers. The two jobs then run sequential DiT
+and VAE stages with separate seeded noise. `jobs[].published_seconds`
+is elapsed time from the start of the pair driver to publication of each
+PNG. Outputs are replaced individually. A failed job leaves later jobs
+skipped. Validation errors before encoding can skip both jobs.
+
+Embeddings stay in a private temporary directory for this invocation.
+The pair command keeps text caching disabled. It accepts `--native-bin`
+and `--modulation-cache` and uses the single-image modulation cache policy.
+[Measurements](OPTIMIZATION_CAMPAIGN.md#paired-generation-from-the-cli)
+
 ## Text conditioning
 
 The development branch accepts `--text-cache DIR` in native generation and `benchmarks/run_native.py`. Both priorities use MPSGraph for text. Reuse is opt-in and limited to text-only MPSGraph encoding. Keys include effective token IDs, tokenizer digest, local text pack identity (device, inode, size and modification and change timestamps), native binary digest, host, system, profile and execution settings. Seed, dimensions and replay output paths do not enter the key. Only use the cache on a trusted local filesystem. Completed entries under `DIR/onyx-conditioning-v1` share a 256 MiB budget. Writes are atomic and evict older files first.

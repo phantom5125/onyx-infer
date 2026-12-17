@@ -75,23 +75,40 @@ void merge_visual_rows(Tensor& embedding, const Tensor& visual, const Tensor& ro
 
 }  // namespace
 
-Tensor encode_text(const std::string& model, const std::string& tokens_path, const std::string& output, const StageOptions& options, const std::string& vision_path) {
+Tensor encode_text(const std::string& model, const std::string& tokens_path, const std::string& output, const StageOptions& options, const std::string& vision_path,
+                   const std::string& pair_tokens, const std::string& pair_output) {
   const auto began = std::chrono::steady_clock::now();
   require_streaming_weights(options, "text", "W4 text pack 21.86 GB exceeds the resident budget");
+  const bool paired = !pair_tokens.empty();
+  if (paired != !pair_output.empty() || (paired && (!vision_path.empty() || output == pair_output))) {
+    throw std::runtime_error("Expected two text inputs with separate outputs");
+  }
   const auto ids = read_token_ids(tokens_path);
+  const auto second = paired ? read_token_ids(pair_tokens) : std::vector<int32_t>{};
   const uint64_t count = ids.size();
   WeightStore store(model);
+  if (paired) {
+    const auto rows = store.shape("model.language_model.embed_tokens.weight").at(0);
+    for (const auto* tokens : {&ids, &second}) {
+      if (tokens->size() > 4096) throw std::runtime_error("Text sequence too long");
+      for (auto token : *tokens) {
+        if (token < 0 || token >= rows) throw std::runtime_error("Invalid token ID");
+      }
+    }
+  }
   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
   GraphSession session(device);
-  if (std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
+  std::unique_ptr<GraphSession> other;
+  if (paired) other = std::make_unique<GraphSession>(device);
+  if (!paired && std::getenv("ONYX_PROFILE")) session.enable_profiling(true);
   const char* graph_batch_env = std::getenv("ONYX_TEXT_GRAPH_BATCH");
-  const bool graph_batch = graph_batch_env && std::string_view(graph_batch_env) == "1";
+  const bool graph_batch = paired || (graph_batch_env && std::string_view(graph_batch_env) == "1");
   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
     throw std::runtime_error("Text graph batching requires MPSGraph linears");
   }
   const char* lookahead_env = std::getenv("ONYX_TEXT_PREFETCH_DEPTH");
   const std::string_view lookahead = lookahead_env ? lookahead_env : "1";
-  const uint32_t prefetch_depth = lookahead == "4" ? 4 : lookahead == "2" ? 2 : 1;
+  const uint32_t prefetch_depth = paired ? 1 : lookahead == "4" ? 4 : lookahead == "2" ? 2 : 1;
   constexpr uint32_t encoder_layers = 50;
   const auto layer_prefix = [](uint32_t layer) {
     return "model.language_model.layers." + std::to_string(layer) + ".";
@@ -116,40 +133,56 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
     merge_visual_rows(x, vision->tensor("vision"), visual_rows, false);
   }
   auto [cosine, sine] = text_rope_angles(count, vision ? static_cast<const int32_t*>(positions.data()) : nullptr);
+  Tensor other_x{}, other_cos{}, other_sin{};
+  if (paired) {
+    other_x = store.embedding("model.language_model.embed_tokens.weight", second);
+    auto angles = text_rope_angles(second.size(), nullptr);
+    other_cos = angles.first;
+    other_sin = angles.second;
+  }
   for (uint32_t layer = 0; layer < encoder_layers; ++layer) {
     @autoreleasepool {
       const std::string prefix = layer_prefix(layer);
       if (options.prefetch_weights && layer + prefetch_depth < encoder_layers) {
         store.prefetch(layer_prefix(layer + prefetch_depth), kLayerTensors);
       }
-      if (graph_batch) session.begin_graph_batch();
-      Tensor h = session.rms_norm(x, store.tensor(prefix + "input_layernorm.weight"), 1e-6);
-      const std::string attention = prefix + "self_attn.";
-      Tensor q = session.linear(store, attention + "q_proj", h);
-      Tensor k = session.linear(store, attention + "k_proj", h);
-      Tensor v = session.linear(store, attention + "v_proj", h);
-      q = session.reshape(q, {1, static_cast<int64_t>(count), 64, 128});
-      k = session.reshape(k, {1, static_cast<int64_t>(count), 8, 128});
-      v = session.reshape(v, {1, static_cast<int64_t>(count), 8, 128});
-      q = session.transpose(q, {0, 2, 1, 3});
-      k = session.transpose(k, {0, 2, 1, 3});
-      v = session.transpose(v, {0, 2, 1, 3});
-      q = session.rms_norm(q, store.tensor(attention + "q_norm.weight"), 1e-6);
-      k = session.rms_norm(k, store.tensor(attention + "k_norm.weight"), 1e-6);
-      q = session.rope(q, cosine, sine);
-      k = session.rope(k, cosine, sine);
-      Tensor attended = session.attention(q, k, v, true, 1.0 / std::sqrt(128.0));
-      attended = session.transpose(attended, {0, 2, 1, 3});
-      attended = session.reshape(attended, {static_cast<int64_t>(count), 8192});
-      attended = session.linear(store, attention + "o_proj", attended);
-      x = session.add(x, attended);
-      h = session.rms_norm(x, store.tensor(prefix + "post_attention_layernorm.weight"), 1e-6);
-      Tensor gate = session.linear(store, prefix + "mlp.gate_proj", h);
-      Tensor up = session.linear(store, prefix + "mlp.up_proj", h);
-      Tensor hidden = session.multiply(session.silu(gate), up);
-      hidden = session.linear(store, prefix + "mlp.down_proj", hidden);
-      x = session.add(x, hidden);
-      if (graph_batch) session.finish_graph_batch();
+      auto forward = [&](GraphSession& session, Tensor& x, uint64_t count,
+                         const Tensor& cosine, const Tensor& sine) {
+        if (graph_batch) session.begin_graph_batch();
+        Tensor h = session.rms_norm(x, store.tensor(prefix + "input_layernorm.weight"), 1e-6);
+        const std::string attention = prefix + "self_attn.";
+        Tensor q = session.linear(store, attention + "q_proj", h);
+        Tensor k = session.linear(store, attention + "k_proj", h);
+        Tensor v = session.linear(store, attention + "v_proj", h);
+        q = session.reshape(q, {1, static_cast<int64_t>(count), 64, 128});
+        k = session.reshape(k, {1, static_cast<int64_t>(count), 8, 128});
+        v = session.reshape(v, {1, static_cast<int64_t>(count), 8, 128});
+        q = session.transpose(q, {0, 2, 1, 3});
+        k = session.transpose(k, {0, 2, 1, 3});
+        v = session.transpose(v, {0, 2, 1, 3});
+        q = session.rms_norm(q, store.tensor(attention + "q_norm.weight"), 1e-6);
+        k = session.rms_norm(k, store.tensor(attention + "k_norm.weight"), 1e-6);
+        q = session.rope(q, cosine, sine);
+        k = session.rope(k, cosine, sine);
+        Tensor attended = session.attention(q, k, v, true, 1.0 / std::sqrt(128.0));
+        attended = session.transpose(attended, {0, 2, 1, 3});
+        attended = session.reshape(attended, {static_cast<int64_t>(count), 8192});
+        attended = session.linear(store, attention + "o_proj", attended);
+        x = session.add(x, attended);
+        h = session.rms_norm(x, store.tensor(prefix + "post_attention_layernorm.weight"), 1e-6);
+        Tensor gate = session.linear(store, prefix + "mlp.gate_proj", h);
+        Tensor up = session.linear(store, prefix + "mlp.up_proj", h);
+        Tensor hidden = session.multiply(session.silu(gate), up);
+        hidden = session.linear(store, prefix + "mlp.down_proj", hidden);
+        x = session.add(x, hidden);
+        if (graph_batch) session.finish_graph_batch();
+      };
+      if (paired) store.begin_text_layer();
+      forward(session, x, count, cosine, sine);
+      if (paired) {
+        forward(*other, other_x, second.size(), other_cos, other_sin);
+        store.end_text_layer();
+      }
       if (vision && layer < 3) {
         merge_visual_rows(x, vision->tensor("deepstack_" + std::to_string(layer)), visual_rows, true);
       }
@@ -157,8 +190,22 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
     }
   }
   if (options.prefetch_weights) store.finish_prefetch();
+  if (paired) save_tensor(pair_output, "embedding", other_x);
   save_tensor(output, "embedding", x);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+  if (paired) {
+    const auto calls = [](const GraphSession& graph) {
+      const auto& counts = graph.q4_dispatches();
+      const auto it = counts.find("q4.mpsgraph.f32");
+      return it == counts.end() ? uint64_t{0} : it->second;
+    };
+    std::printf("{\"stage\":\"text-pair\",\"profile\":\"%s\",\"tokens\":[%zu,%zu],\"seconds\":%.6f,"
+                "\"weight_read_bytes\":%llu,\"q4_mpsgraph_f32\":[%llu,%llu],\"graph_batch\":true,"
+                "\"prefetch_depth\":1,\"prefetch_weights\":true,\"prefetch_wait_seconds\":%.6f}\n",
+                options.profile.c_str(), ids.size(), second.size(), seconds, store.bytes_read(),
+                calls(session), calls(*other), store.prefetch_wait_seconds());
+    return x;
+  }
   std::printf("{\"stage\":\"text\",\"profile\":\"%s\",\"tokens\":%llu,\"seconds\":%.6f,\"output\":\"%s\","
               "\"vision_rows\":%lld,\"prefetch_weights\":%s,\"prefetch_wait_seconds\":%.6f,"
               "\"graph_batch\":%s,\"prefetch_depth\":%u}\n",

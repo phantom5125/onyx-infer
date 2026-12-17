@@ -81,6 +81,11 @@ def dit_memory_measurements(stderr: str) -> dict[str, int]:
 
 
 def main(argv=None):
+    print(json.dumps(generate(argv)))
+
+
+def generate(argv=None, *, prepared_text=None):
+    """Run one generation, optionally consuming a private, verified pair slot."""
     parser = argparse.ArgumentParser(prog="onyx native-generate")
     parser.add_argument("--models", type=Path, required=True)
     parser.add_argument("--prompt", required=True)
@@ -225,6 +230,11 @@ def main(argv=None):
         text_cache_status = "disabled"
         embedding = work / "embedding.safetensors"
         key = None
+        if prepared_text is not None:
+            if args.reference or args.text_cache or args.priority != "performance":
+                raise ValueError("Prepared text requires an uncached, text-only performance request")
+            prepared_text.install(ids, native_binary_sha256, embedding)
+            stages = stages[1:]
         if args.text_cache is not None:
             text_cache_status = "bypassed"
         if args.text_cache is not None and not args.reference and profile_knobs["q4_kernel"] == "mpsgraph":
@@ -286,14 +296,14 @@ def main(argv=None):
         partial = args.output.with_suffix(args.output.suffix + ".part")
         shutil.copyfile(work / "image.png", partial)
         os.replace(partial, args.output)
-        if args.measure_dit:
+        if args.measure_dit or prepared_text is not None:
             dit_measurements["latent_sha256"] = sha256_file(latent)
     if modulation_cache_status == "miss" and modulation_cache is not None and args.modulation_cache is None:
         try:
             pruned = prune_modulation_cache(modulation_cache)
         except OSError as error:
             logging.getLogger(__name__).warning("Could not prune modulation cache %s: %s", modulation_cache, error)
-    print(json.dumps({
+    return {
         "backend": "onyx-native-cpp-metal",
         "native_binary_sha256": native_binary_sha256,
         "dit_execution": dit_execution,
@@ -314,8 +324,8 @@ def main(argv=None):
         "stage_seconds": timings,
         "stage_logs": stage_logs,
         "total_seconds": time.monotonic() - began,
-        **({"dit_measurements": dit_measurements} if args.measure_dit else {}),
-    }))
+        **({"dit_measurements": dit_measurements} if dit_measurements else {}),
+    }
 
 
 def resolve_dit_prefetch(knob_prefetch: bool, requested: bool | None, dit_requested: bool | None, cache_bytes: int) -> bool:

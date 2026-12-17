@@ -93,6 +93,29 @@ See the [hardware validation guide](VALIDATION.md) for test commands and the [na
 
 Use `--priority performance` to select the verified device-specific DiT path, or `--priority low-memory` to stream VAE weights and read weights serially. See the current release measurements for the peak physical memory of each path. [Execution priorities](PROFILES.md#user-priorities) · [Release benchmarks](../README.md#benchmarks)
 
+## Generate two images together
+
+When both prompts are ready, build the current development checkout and run
+
+```bash
+uv run --frozen --no-dev onyx native-pair --models artifacts/models/h3-w4 \
+  --prompt "A yellow teapot on a blue table." --seed 42 --output artifacts/teapot.png \
+  --prompt "An engineering drawing of a moka pot." --seed 43 --output artifacts/moka.png
+```
+
+The command pairs prompts, seeds and outputs in the order supplied. Give
+two seeds or omit both for seed 42 on each image. Use distinct output files
+outside the model directory. The command generates two 1024×1024 images
+with H3 W4 and the performance settings. Both prompts are encoded before
+the first image, so use `native-generate` when the first result is urgent.
+
+Read `jobs` in the JSON report for each output's status and timings. The
+command replaces each PNG once it is ready. If the second fails, the first
+stays in place and the command exits with an error. Rebuild an older native
+binary if it reports an unknown `text-pair` stage. Use `native-generate`
+for reference images, other sizes, low memory or persistent text reuse.
+[Execution details](PROFILES.md#paired-generation)
+
 ## Reuse a prompt across seeds
 
 On the development branch, pass the same `--text-cache DIR` to each text-only request. The first request encodes the prompt. Later hits copy the verified BF16 embedding and sample fresh noise. For example, run this from the project root on an installed checkout.
