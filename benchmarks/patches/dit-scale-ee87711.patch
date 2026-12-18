@@ -1,0 +1,81 @@
+diff --git a/runtime/native/dit.mm b/runtime/native/dit.mm
+index 8d6fbcb..d658e4d 100644
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -1,6 +1,7 @@
+ #import "native.hpp"
+ #import <CommonCrypto/CommonDigest.h>
+
++#include <mach/mach.h>
+ #include <algorithm>
+ #include <array>
+ #include <chrono>
+@@ -516,6 +517,29 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     store.prefetch("blocks." + std::to_string(layer) + ".", tensors);
+   };
+   std::vector<uint64_t> step_waits;
++  const char* trial = std::getenv("ONYX_TRIAL_DIT_SCALES");
++  const bool trace = std::getenv("ONYX_TRIAL_SCALE_TRACE") != nullptr;
++  const bool drop_all = trial && std::string_view(trial) == "all";
++  const bool drop_fc1 = trial && std::string_view(trial) == "fc1";
++  if ((trial || trace) && (options.profile != "low-memory" || options.cache_bytes ||
++      options.prefetch_weights || graph_batch || reference_images || width != 1024 ||
++      height != 1024 || !options.dit_attention_capture_dir.empty() ||
++      (trial && !drop_all && !drop_fc1))) {
++    throw std::runtime_error("unsupported DiT scale trial");
++  }
++  const auto report_scales = [&](unsigned pass) {
++    task_vm_info_data_t vm{};
++    mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
++    if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&vm),
++                  &count) != KERN_SUCCESS || count < TASK_VM_INFO_REV3_COUNT) {
++      throw std::runtime_error("missing task footprint");
++    }
++    std::fprintf(stderr, "scale_pass %u %llu %lld %llu %llu %llu\n", pass,
++                 vm.phys_footprint, vm.ledger_phys_footprint_peak,
++                 store.retained_scale_bytes(), store.bytes_read(),
++                 static_cast<unsigned long long>(device.currentAllocatedSize));
++  };
++  if (trace) report_scales(0);
+   queue_block(0, first_scan);
+   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
+     @autoreleasepool {
+@@ -611,6 +635,12 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+         h = modulate(x, store.tensor("blocks." + std::to_string(layer + 1) + ".norm1.weight"), kAttentionShift);
+       }
+       if (graph_batch) session.finish_graph_batch(graph_pipeline);
++      if (drop_fc1 || drop_all) store.release_scale(prefix + "mlp.fc1.weight");
++      if (drop_all) {
++        for (const auto* suffix : {"attn.qkv_proj.weight", "attn.out_proj.weight", "mlp.fc2.weight"}) {
++          store.release_scale(prefix + suffix);
++        }
++      }
+       }
+     }
+     if (graph_pipeline) session.wait_for_graph_batch();
+@@ -635,6 +665,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     std::fprintf(stderr, "native DiT step %u/6, %.3f s, Metal allocated %.2f GiB\n", step + 1, step_seconds,
+                  device.currentAllocatedSize / 1073741824.0);
+     }
++    if (trace) report_scales(step + 1);
+   }
+   if (options.prefetch_weights) store.finish_prefetch();
+   Tensor latent = session.reshape(patches, {static_cast<int64_t>(rows), static_cast<int64_t>(columns), 24, 2, 2});
+diff --git a/runtime/native/native.hpp b/runtime/native/native.hpp
+index d26b421..5e46d31 100644
+--- a/runtime/native/native.hpp
++++ b/runtime/native/native.hpp
+@@ -76,6 +76,13 @@ class WeightStore {
+   }
+   Tensor scale(const std::string& name);
+   // Drop only the store's reference. Outstanding tensors keep their Metal buffers.
++  uint64_t retained_scale_bytes() const {
++    uint64_t bytes = 0;
++    for (const auto& [key, tensor] : cache_) {
++      if (key.ends_with("/scale")) bytes += tensor.byte_size();
++    }
++    return bytes;
++  }
+   void release_scale(const std::string& name) { cache_.erase(name + "/scale"); }
+   Tensor embedding(const std::string& name, const std::vector<int32_t>& ids);
+   std::string file_identity() const;

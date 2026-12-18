@@ -340,3 +340,21 @@ Both process trees peaked at 6.392 GiB to three decimals. Complete wall
 time moved from 26.487 to 26.589 s, within measured variation.
 [Contract](../kernel-agent/contract-low-memory-text-scales.md) ·
 [Raw observations](../benchmarks/results/m5-max-36gb-low-memory-text-scales-v1.json)
+
+## Low-memory DiT scale lifetime
+
+With `--priority low-memory`, text-only 1024² requests on M5 Max with
+36 GiB release the four main-block projection scales after each block
+when modulation hits the cache. This requires serial MPSGraph execution
+and zero weight cache. Each of the next five passes rereads 1,204,224,000
+scale bytes across 50 blocks. Refiner scales remain cached. Other paths
+keep their previous behavior.
+
+On the seed-42 teapot, the median process-tree peak fell from 6.383 to
+5.291 GiB (17.12%) and DiT peak from 6.372 to 5.266 GiB. Median wall
+rose from 26.591 to 26.815 s (+0.84%). Two of three blocks were slower.
+All 12 final replays matched the published PNG and latent. Storage and
+file cache behavior can affect the cost of the additional logical reads.
+
+[Contract and FC1-only comparison](../kernel-agent/contract-dit-scale-residency.md) ·
+[Pass traces and interleaved samples](../benchmarks/results/m5-max-36gb-dit-scale-residency-v1.json)
