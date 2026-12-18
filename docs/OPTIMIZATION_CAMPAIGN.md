@@ -367,3 +367,15 @@ latent, PNG and the same BF16 table payload. Disabled caching and failed
 cache writes still retain the scales.
 [First-fill contract](../kernel-agent/contract-dit-cold-scales.md) ·
 [Traces and cache checks](../benchmarks/results/m5-max-36gb-dit-cold-scales-v1.json)
+
+## Adjacent DiT weight and scale reads
+
+In three warm 1K low-memory profiles on M5 Max 36 GiB, synchronous
+DiT reads took a median 6.489 s and buffer allocation took 45.3 ms.
+The 200 main-block W4 matrices each immediately precede their FP32
+scales in the measured pack. Over six isolated scans, pairing those
+reads with `preadv` halved calls from 2,400 to 1,200 at the same
+65,028,096,000 bytes. Median scan time moved from 5.181 to 5.200 s.
+Two of three blocks were slower. The runtime retains separate reads.
+[Probe and decision](../kernel-agent/contract-dit-paired-reads.md) ·
+[Baseline profiles and isolated scans](../benchmarks/results/m5-max-36gb-dit-paired-reads-v1.json)
