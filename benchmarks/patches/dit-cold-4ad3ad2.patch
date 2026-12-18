@@ -1,0 +1,65 @@
+diff --git a/runtime/native/dit.mm b/runtime/native/dit.mm
+index bfd4f0b..acaf3be 100644
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -1,6 +1,7 @@
+ #import "native.hpp"
+ #import <CommonCrypto/CommonDigest.h>
+
++#include <mach/mach.h>
+ #include <algorithm>
+ #include <array>
+ #include <chrono>
+@@ -405,6 +406,18 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+   std::vector<float> modulation_sigmas(sigmas.begin(), sigmas.begin() + kSamplingSteps);
+   if (!references_path.empty()) modulation_sigmas.push_back(kReferenceSigma);
+   const char* modulation_cache_status = nullptr;
++  const auto report = [&](int phase) {
++    task_vm_info_data_t vm{};
++    mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
++    if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&vm),
++                  &count) != KERN_SUCCESS || count < TASK_VM_INFO_REV3_COUNT) {
++      throw std::runtime_error("missing task footprint");
++    }
++    std::fprintf(stderr, "cold_phase %d %llu %lld %llu %llu\n", phase,
++                 vm.phys_footprint, vm.ledger_phys_footprint_peak, store.bytes_read(),
++                 static_cast<unsigned long long>(device.currentAllocatedSize));
++  };
++  report(-2);
+   const auto modulation_began = std::chrono::steady_clock::now();
+   // Without an on-disk modulation cache, the first sampling step computes each table right
+   // before its block uses it. The 520 MB projection weights then stream alongside the block
+@@ -423,6 +436,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+                                   options.prefetch_weights, modulation_cache_status);
+   }
+   const double modulation_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - modulation_began).count();
++  report(-1);
+   const Tensor& final_modulation = modulations.back();
+   Tensor text = prepare_text(session, store, load_tensor(embedding_path, "embedding"));
+   const uint32_t rows = height / 32;
+@@ -484,7 +498,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+   const bool release_block_scales = options.profile == "low-memory" && m5_max &&
+       memory == (36ULL << 30) && reference_images == 0 &&
+       width == 1024 && height == 1024 && !options.prefetch_weights && options.cache_bytes == 0 &&
+-      !graph_batch && std::string_view(modulation_cache_status) == "hit";
++      !graph_batch && (std::string_view(modulation_cache_status) == "hit" ||
++          (std::getenv("ONYX_TRIAL_COLD") && std::string_view(modulation_cache_status) == "miss"));
+   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
+     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
+   }
+@@ -523,6 +538,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     store.prefetch("blocks." + std::to_string(layer) + ".", tensors);
+   };
+   std::vector<uint64_t> step_waits;
++  report(0);
+   queue_block(0, first_scan);
+   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
+     @autoreleasepool {
+@@ -648,6 +664,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     std::fprintf(stderr, "native DiT step %u/6, %.3f s, Metal allocated %.2f GiB\n", step + 1, step_seconds,
+                  device.currentAllocatedSize / 1073741824.0);
+     }
++    report(step + 1);
+   }
+   if (options.prefetch_weights) store.finish_prefetch();
+   Tensor latent = session.reshape(patches, {static_cast<int64_t>(rows), static_cast<int64_t>(columns), 24, 2, 2});

@@ -345,12 +345,12 @@ time moved from 26.487 to 26.589 s, within measured variation.
 
 With `--priority low-memory`, text-only 1024² requests on M5 Max with
 36 GiB release the four main-block projection scales after each block
-when modulation hits the cache. This requires serial MPSGraph execution
-and zero weight cache. Each of the next five passes rereads 1,204,224,000
-scale bytes across 50 blocks. Refiner scales remain cached. Other paths
-keep their previous behavior.
+after loading or successfully saving the modulation tables. This requires
+serial MPSGraph execution and zero weight cache. Each of the next five
+passes rereads 1,204,224,000 scale bytes across 50 blocks. Refiner scales
+remain cached. Other paths keep their previous behavior.
 
-On the seed-42 teapot, the median process-tree peak fell from 6.383 to
+On a cache hit for the seed-42 teapot, median tree peak fell from 6.383 to
 5.291 GiB (17.12%) and DiT peak from 6.372 to 5.266 GiB. Median wall
 rose from 26.591 to 26.815 s (+0.84%). Two of three blocks were slower.
 All 12 final replays matched the published PNG and latent. Storage and
@@ -358,3 +358,12 @@ file cache behavior can affect the cost of the additional logical reads.
 
 [Contract and FC1-only comparison](../kernel-agent/contract-dit-scale-residency.md) ·
 [Pass traces and interleaved samples](../benchmarks/results/m5-max-36gb-dit-scale-residency-v1.json)
+
+For a successful first cache fill on the same workload, tree peak fell
+from 6.460 to 5.355 GiB (17.11%) and DiT peak from 6.433 to 5.338 GiB.
+Wall rose from 31.158 to 31.196 s (+0.12%). Each of 12 timed requests
+started with a fresh modulation directory. All reproduced the release
+latent, PNG and the same BF16 table payload. Disabled caching and failed
+cache writes still retain the scales.
+[First-fill contract](../kernel-agent/contract-dit-cold-scales.md) ·
+[Traces and cache checks](../benchmarks/results/m5-max-36gb-dit-cold-scales-v1.json)

@@ -480,11 +480,13 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const bool graph_pipeline = graph_batch_setting == "2";
   const bool graph_split = graph_batch_setting == "split";
   const bool graph_batch = graph_batch_setting == "1" || graph_pipeline || graph_split;
+  // Both loaded and successfully saved tables use the same sampling path.
+  const std::string_view cache_status(modulation_cache_status);
   // Re-reading scales on the five later passes trades logical reads for a lower peak.
   const bool release_block_scales = options.profile == "low-memory" && m5_max &&
       memory == (36ULL << 30) && reference_images == 0 &&
       width == 1024 && height == 1024 && !options.prefetch_weights && options.cache_bytes == 0 &&
-      !graph_batch && std::string_view(modulation_cache_status) == "hit";
+      !graph_batch && (cache_status == "hit" || cache_status == "miss");
   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
