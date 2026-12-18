@@ -547,10 +547,16 @@ Tensor GraphSession::linear_q4_simd(WeightStore& store, const std::string& weigh
   return y;
 }
 
-Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x) {
+Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const Tensor& x,
+                            bool reuse_serial_buffers) {
   const std::string weight_name = prefix + ".weight";
   const std::string_view mode = q4_linear_mode();
-  Tensor weight = store.tensor(weight_name);
+  // runWithMTLCommandQueue:feeds:targetOperations:resultsDictionary: blocks until completion.
+  // A deferred submission could still be reading these buffers on the next call.
+  Tensor weight{}, scales{};
+  const bool borrowed = reuse_serial_buffers && mode == "mpsgraph" && !q4_nax_fp32_ &&
+      !graph_batch_ && !submitted_graph_batch_ && store.read_serial_projection(weight_name, weight, scales);
+  if (!borrowed) weight = store.tensor(weight_name);
   const bool quantized = weight.dtype == MPSDataTypeUInt4;
   const bool has_bias = store.has(prefix + ".bias");
   auto output_shape = x.shape;
@@ -565,7 +571,7 @@ Tensor GraphSession::linear(WeightStore& store, const std::string& prefix, const
   }
   const std::string type = store.dtype(weight_name);
   const uint64_t group_size = std::stoull(type.substr(3));
-  Tensor scales = store.scale(weight_name);
+  if (!borrowed) scales = store.scale(weight_name);
 
   const int64_t k = x.shape.back();
   const int64_t n = weight.shape[0];

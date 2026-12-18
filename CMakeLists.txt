@@ -151,7 +151,12 @@ target_link_libraries(onyx-prefetch-retry-test PRIVATE onyx_weight_store)
 add_executable(onyx-scale-lifetime-test tests/scale_lifetime.mm)
 target_link_libraries(onyx-scale-lifetime-test PRIVATE onyx_weight_store)
 
+add_executable(onyx-serial-projection-test tests/serial_projection.mm)
+target_link_libraries(onyx-serial-projection-test PRIVATE onyx_graph)
+
 enable_testing()
+add_test(NAME onyx_serial_projection COMMAND onyx-serial-projection-test)
+set_tests_properties(onyx_serial_projection PROPERTIES ENVIRONMENT "ONYX_Q4_LINEAR=mpsgraph")
 add_test(NAME onyx_scale_lifetime COMMAND onyx-scale-lifetime-test)
 add_test(NAME onyx_prefetch_retry COMMAND onyx-prefetch-retry-test)
 set_tests_properties(onyx_prefetch_retry PROPERTIES TIMEOUT 15)

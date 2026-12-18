@@ -101,6 +101,15 @@ class WeightStore {
   const std::map<std::string, uint64_t>& read_bytes_by_name() const { return read_bytes_by_name_; }
 
  private:
+  // Only blocking GraphSession::linear may borrow these mutable buffers.
+  friend class GraphSession;
+  struct ReadBuffer {
+    uint64_t capacity;
+    id<MTLBuffer> buffer = nil;
+  };
+  ReadBuffer serial_weight_{28672ULL * 5376 / 2};
+  ReadBuffer serial_scale_{28672ULL * 5376 / 64 * sizeof(float)};
+  bool read_serial_projection(const std::string& name, Tensor& weight, Tensor& scales);
   int fd_;
   uint64_t data_begin_;
   NSDictionary* specs_;
@@ -160,7 +169,8 @@ class WeightStore {
   bool prefetch_stop_ = false;
   std::vector<std::thread> prefetch_readers_;
   uint64_t prefetch_wait_ns_ = 0;
-  Tensor read(const std::string& name, const std::string& field, bool scales, bool background = false);
+  Tensor read(const std::string& name, const std::string& field, bool scales, bool background = false,
+              ReadBuffer* destination = nullptr);
 };
 
 MPSDataType data_type(const std::string& name);
@@ -187,7 +197,8 @@ class GraphSession {
  public:
   explicit GraphSession(id<MTLDevice> device);
   static bool uses_mpsgraph_linears();
-  Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x);
+  Tensor linear(WeightStore& store, const std::string& prefix, const Tensor& x,
+                bool reuse_serial_buffers = false);
   Tensor vae_bf16_ffn_input(WeightStore& store, const std::string& prefix, const Tensor& x);
   Tensor matmul(const Tensor& x, const Tensor& weight);
   Tensor rms_norm(const Tensor& x, const Tensor& weight, double epsilon);
