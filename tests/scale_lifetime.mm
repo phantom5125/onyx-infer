@@ -37,6 +37,17 @@ int main() {
           store.read_calls() != 3 || store.bytes_read() != 12) {
         throw std::runtime_error("Released scale was not reloaded exactly once");
       }
+      // Across six passes a released block scale reloads five times. The
+      // retained refiner scale still needs only its original read.
+      for (unsigned pass = 1; pass < 6; ++pass) {
+        store.release_scale("a");
+        const auto reloaded = store.scale("a");
+        if (*static_cast<const float*>(reloaded.data()) != 0.25f ||
+            store.scale("a").buffer != reloaded.buffer || store.scale("b").buffer != b.buffer ||
+            store.read_calls() != 3 + pass || store.bytes_read() != 12 + 4 * pass) {
+          throw std::runtime_error("Incorrect scale retention across passes");
+        }
+      }
     } catch (const std::exception& error) {
       std::fprintf(stderr, "%s\n", error.what());
       status = 1;
