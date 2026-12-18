@@ -343,12 +343,13 @@ time moved from 26.487 to 26.589 s, within measured variation.
 
 ## Low-memory DiT scale lifetime
 
-With `--priority low-memory`, text-only 1024² requests on M5 Max with
-36 GiB release the four main-block projection scales after each block
-after loading or successfully saving the modulation tables. This requires
-serial MPSGraph execution and zero weight cache. Each of the next five
-passes rereads 1,204,224,000 scale bytes across 50 blocks. Refiner scales
-remain cached. Other paths keep their previous behavior.
+The first scale-release implementation dropped four scale entries per
+block on text-only 1024² requests with `--priority low-memory` on M5 Max
+36 GiB after loading or successfully saving the modulation tables. The
+[current path](#serial-dit-read-buffers) reuses the underlying storage.
+Each of the next five passes rereads 1,204,224,000 scale bytes across
+50 blocks. Refiner scales remain cached. Other paths keep their previous
+behavior.
 
 On a cache hit for the seed-42 teapot, median tree peak fell from 6.383 to
 5.291 GiB (17.12%) and DiT peak from 6.372 to 5.266 GiB. Median wall
@@ -379,3 +380,29 @@ reads with `preadv` halved calls from 2,400 to 1,200 at the same
 Two of three blocks were slower. The runtime retains separate reads.
 [Probe and decision](../kernel-agent/contract-dit-paired-reads.md) ·
 [Baseline profiles and isolated scans](../benchmarks/results/m5-max-36gb-dit-paired-reads-v1.json)
+
+## Serial DiT read buffers
+
+With `--priority low-memory`, text-only 1024² requests on M5 Max 36 GiB
+reuse one 77,070,336-byte W4 destination and one 9,633,792-byte FP32
+scale destination for main-block projections. This requires a modulation
+cache hit or successful first fill, serial weight reads, zero weight cache
+and individual blocking MPSGraph submissions. Each call reads both ranges
+again. The refiner, other devices and resolutions, references, disabled
+or failed caching, and performance mode keep their previous behavior.
+
+| Seed-42 teapot, six evaluations | Wall s | DiT s | Tree peak GiB |
+| --- | ---: | ---: | ---: |
+| Warm, fresh buffers | 26.725 | 21.361 | 5.301 |
+| Warm, reused buffers | 23.977 | 18.647 | 5.165 |
+| First fill, fresh buffers | 31.497 | 26.124 | 5.351 |
+| First fill, reused buffers | 28.408 | 23.033 | 5.259 |
+
+Median wall fell 10.28% on hits and 9.81% on first fills. Both improved
+in all three interleaved blocks. All 24 timed generations matched the
+release latent and PNG. The isolated six-pass scan fell from 5.170 to
+3.160 s at the same 2,400 reads. Fault counts also fell. The scan alone
+cannot attribute all of the end-to-end gain to page faults.
+
+[Contract and probe commands](../kernel-agent/contract-dit-serial-buffers.md) ·
+[Raw samples and validation](../benchmarks/results/m5-max-36gb-dit-serial-buffers-v1.json)

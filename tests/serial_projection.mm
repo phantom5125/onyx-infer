@@ -1,0 +1,106 @@
+#import "native.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <stdexcept>
+#include <unistd.h>
+
+namespace {
+void check(bool ok, const char* message) {
+  if (!ok) throw std::runtime_error(message);
+}
+
+void check_output(const onyx::Tensor& y, float expected) {
+  const auto* values = static_cast<const float*>(y.data());
+  for (uint64_t i = 0; i < y.elements(); ++i) check(values[i] == expected, "incorrect projection");
+}
+
+void exercise(const char* path, int fd) {
+  // A complete projection, one missing its final scale, and a bad declared range.
+  const std::string header = R"({
+    "a.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[0,2048],"scale_offsets":[2048,2304]},
+    "b.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[2304,4352],"scale_offsets":[4352,4608]},
+    "bad.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[0,2048],"scale_offsets":[2048,2300]}
+  })";
+  const uint64_t length = header.size();
+  const auto append = [&](const void* data, size_t bytes) {
+    check(write(fd, data, bytes) == static_cast<ssize_t>(bytes), "fixture write");
+  };
+  append(&length, sizeof(length));
+  append(header.data(), length);
+  append(std::vector<uint8_t>(2048, 0x99).data(), 2048);
+  append(std::vector<float>(64, 1.0f).data(), 256);
+  append(std::vector<uint8_t>(2048, 0xaa).data(), 2048);
+  append(std::vector<float>(63, 2.0f).data(), 252);
+
+  auto device = MTLCreateSystemDefaultDevice();
+  onyx::GraphSession graph(device);
+  onyx::Tensor x{[device newBufferWithLength:256 options:MTLResourceStorageModeShared], {1, 64}, MPSDataTypeFloat32};
+  check(x.buffer != nil, "input allocation");
+  std::fill_n(static_cast<float*>(x.data()), 64, 1.0f);
+  onyx::WeightStore store(path);
+  store.enable_foreground_read_profiling();
+  const auto first = graph.linear(store, "a", x, true);
+  check_output(first, 64);
+  const auto expect_error = [&](const char* name, const char* message) {
+    try {
+      graph.linear(store, name, x, true);
+    } catch (const std::runtime_error& e) {
+      if (std::string(e.what()) == message) return;
+      throw;
+    }
+    throw std::runtime_error("accepted incomplete projection");
+  };
+  expect_error("bad", "Invalid serial projection range: bad.weight");
+  expect_error("b", "Unexpected end of model file: b.weight");
+  const float last = 2;
+  append(&last, sizeof(last));
+  check_output(graph.linear(store, "b", x, true), 256);
+  check_output(first, 64);
+  const auto json = store.foreground_read_profile_json();
+  NSDictionary* profile = [NSJSONSerialization JSONObjectWithData:
+      [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
+  check([profile[@"live_payload_bytes"] unsignedLongLongValue] == 86704128 &&
+        [profile[@"peak_payload_bytes"] unsignedLongLongValue] == 86704128, "scratch accounting");
+
+  // Public tensor and scale handles must never expose either mutable destination.
+  const auto reads = store.read_calls();
+  const auto w = store.tensor("a.weight");
+  const auto s = store.scale("a.weight");
+  check(store.read_calls() == reads + 2, "scratch leaked into cache");
+  store.release_scale("a.weight");
+  check_output(graph.linear(store, "b", x, true), 256);
+  check(*static_cast<const uint8_t*>(w.data()) == 0x99 &&
+        *static_cast<const float*>(s.data()) == 1, "overwritten public handle");
+
+  onyx::WeightStore deferred(path);
+  graph.begin_graph_batch();
+  const auto a = graph.linear(deferred, "a", x, true);
+  const auto b = graph.linear(deferred, "b", x, true);
+  graph.finish_graph_batch();
+  check_output(a, 64);
+  check_output(b, 256);
+  deferred.scale("a.weight");
+  deferred.scale("b.weight");
+  check(deferred.read_calls() == 4, "deferred projections bypassed the scale cache");
+}
+}  // namespace
+
+int main() {
+  @autoreleasepool {
+    char path[] = "onyx-serial-XXXXXX";
+    const int fd = mkstemp(path);
+    if (fd < 0) return 1;
+    int status = 0;
+    try {
+      exercise(path, fd);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "%s\n", e.what());
+      status = 1;
+    }
+    close(fd);
+    unlink(path);
+    return status;
+  }
+}

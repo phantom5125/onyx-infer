@@ -431,7 +431,26 @@ std::vector<int64_t> WeightStore::shape(const std::string& name) const {
   return shape_of(spec[@"shape"]);
 }
 
-Tensor WeightStore::read(const std::string& name, const std::string& field, bool scales, bool background) {
+bool WeightStore::read_serial_projection(const std::string& name, Tensor& weight, Tensor& scales) {
+  if (cache_budget_ || share_text_layer_ || !prefetch_readers_.empty() ||
+      cache_.contains(name + "/scale") || dtype(name) != "Q4S64") return false;
+  NSDictionary* spec = specs_[[NSString stringWithUTF8String:name.c_str()]];
+  if (![spec[@"scale_dtype"] isEqual:@"F32"]) return false;
+  const auto dims = shape(name);
+  if (dims.size() != 2 || dims[0] <= 0 || dims[0] > 28672 ||
+      dims[1] <= 0 || dims[1] > 14336 || dims[1] % 64 != 0) return false;
+  const uint64_t elements = dims[0] * dims[1];
+  if (elements / 2 > serial_weight_.capacity) return false;
+
+  // Never publish a view of either scratch buffer in the tensor or scale cache.
+  weight = read(name, "data_offsets", false, false, &serial_weight_);
+  scales = read(name, "scale_offsets", true, false, &serial_scale_);
+  scales.shape[1] /= 64;
+  return true;
+}
+
+Tensor WeightStore::read(const std::string& name, const std::string& field, bool scales, bool background,
+                         ReadBuffer* destination) {
   NSDictionary* spec = specs_[[NSString stringWithUTF8String:name.c_str()]];
   if (!spec) throw std::runtime_error("Unknown tensor: " + name);
   NSArray* offsets = spec[[NSString stringWithUTF8String:field.c_str()]];
@@ -439,11 +458,26 @@ Tensor WeightStore::read(const std::string& name, const std::string& field, bool
   const uint64_t begin = [offsets[0] unsignedLongLongValue];
   const uint64_t end = [offsets[1] unsignedLongLongValue];
   const uint64_t length = end - begin;
+  if (destination) {
+    // A short declared range must never expose stale bytes from a larger projection.
+    const auto dims = shape(name);
+    const uint64_t elements = dims[0] * dims[1];
+    const uint64_t expected = scales ? elements / 64 * sizeof(float) : elements / 2;
+    if (end < begin || length != expected || length > destination->capacity) {
+      throw std::runtime_error("Invalid serial projection range: " + name);
+    }
+  }
   const auto read_start = std::chrono::steady_clock::now();
-  id<MTLBuffer> buffer = [device_ newBufferWithLength:length options:resource_options];
-  if (!buffer) throw std::runtime_error("Metal weight allocation failed: " + name);
+  id<MTLBuffer> buffer = destination ? destination->buffer : nil;
+  const bool allocate = !buffer;
+  if (allocate) {
+    const auto capacity = destination ? destination->capacity : length;
+    buffer = [device_ newBufferWithLength:capacity options:resource_options];
+    if (!buffer) throw std::runtime_error("Metal weight allocation failed: " + name);
+    if (destination) destination->buffer = buffer;
+  }
   const auto allocated = read_profile_ ? std::chrono::steady_clock::now() : read_start;
-  if (read_profile_) track_buffer(buffer, read_profile_);
+  if (read_profile_ && allocate) track_buffer(buffer, read_profile_);
   const auto pread_start = read_profile_ ? std::chrono::steady_clock::now() : read_start;
   uint64_t completed = 0;
   while (completed < length) {

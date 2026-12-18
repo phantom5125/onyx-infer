@@ -291,19 +291,21 @@ std::vector<Tensor> get_modulations(GraphSession& session, WeightStore& store, c
 }
 
 Tensor qkv_attention(GraphSession& session, WeightStore& store, const std::string& prefix, const Tensor& x,
-                     const Tensor* cosine, const Tensor* sine, const DiTAttentionMask* mask = nullptr) {
-  Tensor fused = session.linear(store, prefix + ".qkv_proj", x);
+                     const Tensor* cosine, const Tensor* sine, const DiTAttentionMask* mask = nullptr,
+                     bool reuse_serial_buffers = false) {
+  Tensor fused = session.linear(store, prefix + ".qkv_proj", x, reuse_serial_buffers);
   const Tensor q_norm = store.tensor(prefix + ".q_norm.weight");
   const Tensor k_norm = store.tensor(prefix + ".k_norm.weight");
   Tensor result = mask
       ? session.grouped_dit_attention(fused, q_norm, k_norm, *cosine, *sine, *mask)
       : session.fused_qkv_attention(fused, q_norm, k_norm, cosine, sine);
-  return session.linear(store, prefix + ".out_proj", result);
+  return session.linear(store, prefix + ".out_proj", result, reuse_serial_buffers);
 }
 
-Tensor mlp(GraphSession& session, WeightStore& store, const std::string& prefix, const Tensor& x) {
-  Tensor hidden = session.linear(store, prefix + ".fc1", x);
-  return session.linear(store, prefix + ".fc2", session.gated_activation(hidden));
+Tensor mlp(GraphSession& session, WeightStore& store, const std::string& prefix, const Tensor& x,
+           bool reuse_serial_buffers = false) {
+  Tensor hidden = session.linear(store, prefix + ".fc1", x, reuse_serial_buffers);
+  return session.linear(store, prefix + ".fc2", session.gated_activation(hidden), reuse_serial_buffers);
 }
 
 Tensor prepare_text(GraphSession& session, WeightStore& store, const Tensor& embedding) {
@@ -602,7 +604,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
                     reference_images, graph_pipeline ? 2u : graph_batch ? 1u : 0u, session.q4_nax_fp32_calls());
         return packed;
       }
-      Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine, attention_mask);
+      Tensor attended = qkv_attention(session, store, prefix + "attn", h, &cosine, &sine,
+                                      attention_mask, release_block_scales);
       if (attention_mask) {
         ++grouped_calls;
         if (attention_mask->block_offsets) ++sparse_calls;
@@ -613,13 +616,14 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
         session.finish_graph_batch();
         session.begin_graph_batch();
       }
-      Tensor hidden = mlp(session, store, prefix + "mlp", h);
+      Tensor hidden = mlp(session, store, prefix + "mlp", h, release_block_scales);
       apply_residual(x, hidden, kMlpGate);
       if (layer + 1 < kDiTBlocks) {
         prepare_modulation(layer + 1);
         h = modulate(x, store.tensor("blocks." + std::to_string(layer + 1) + ".norm1.weight"), kAttentionShift);
       }
       if (graph_batch) session.finish_graph_batch(graph_pipeline);
+      // Projections falling back to regular reads may still have cached scales.
       if (release_block_scales) {
         for (const auto* suffix : {"attn.qkv_proj.weight", "attn.out_proj.weight",
                                    "mlp.fc1.weight", "mlp.fc2.weight"}) {

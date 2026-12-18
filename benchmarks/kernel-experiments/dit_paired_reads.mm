@@ -1,4 +1,4 @@
-// Isolated H3 W4S64 read probe for #80. No graph dispatch or runtime changes.
+// Isolated H3 W4S64 read probe for #80 and #82. No graph dispatch or runtime changes.
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 
@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
+#include <mach/mach.h>
 #include <stdexcept>
 #include <string>
 #include <sys/stat.h>
@@ -22,7 +23,7 @@ struct Pair {
   size_t weight_bytes, scale_bytes;
 };
 struct Stats {
-  size_t calls = 0, bytes = 0;
+  size_t calls = 0, bytes = 0, allocations = 0, peak_capacity = 0;
   double allocation = 0, read = 0;
 };
 
@@ -138,7 +139,15 @@ struct Buffers {
   id<MTLBuffer> weight, scale;
 };
 
-Buffers load(int fd, id<MTLDevice> device, const Pair& p, bool paired, Stats& stats) {
+int task_faults() {
+  task_events_info_data_t events{};
+  mach_msg_type_number_t count = TASK_EVENTS_INFO_COUNT;
+  check(task_info(mach_task_self(), TASK_EVENTS_INFO, reinterpret_cast<task_info_t>(&events),
+                  &count) == KERN_SUCCESS, "task events");
+  return events.faults;
+}
+
+Buffers allocate_pair(id<MTLDevice> device, size_t weights, size_t scales, Stats& stats) {
   const auto allocate = [&](size_t size) {
     const auto start = Clock::now();
     auto buffer = [device newBufferWithLength:size options:MTLResourceStorageModeShared];
@@ -146,8 +155,15 @@ Buffers load(int fd, id<MTLDevice> device, const Pair& p, bool paired, Stats& st
     stats.allocation += std::chrono::duration<double>(Clock::now() - start).count();
     return buffer;
   };
-  auto w = allocate(p.weight_bytes);
-  auto s = allocate(p.scale_bytes);
+  stats.allocations += 2;
+  stats.peak_capacity = std::max(stats.peak_capacity, weights + scales);
+  return {allocate(weights), allocate(scales)};
+}
+
+Buffers load(int fd, id<MTLDevice> device, const Pair& p, bool paired, Stats& stats,
+             const Buffers* reuse = nullptr) {
+  const auto [w, s] = reuse ? *reuse : allocate_pair(device, p.weight_bytes, p.scale_bytes, stats);
+  check(w.length >= p.weight_bytes && s.length >= p.scale_bytes, "projection exceeds buffer");
   const auto start = Clock::now();
   if (paired && adjacent(p, false)) {
     iovec v[] = {{w.contents, p.weight_bytes}, {s.contents, p.scale_bytes}};
@@ -166,10 +182,11 @@ Buffers load(int fd, id<MTLDevice> device, const Pair& p, bool paired, Stats& st
 int main(int argc, char** argv) {
   @autoreleasepool {
     try {
-      check(argc == 3, "usage: dit-paired-reads PACK verify|A|B");
+      check(argc == 3, "usage: dit-paired-reads PACK verify|verify-reuse|A|B|C");
       const std::string arm = argv[2];
-      const bool verify = arm == "verify";
-      check(verify || arm == "A" || arm == "B", "unknown arm");
+      const bool reuse = arm == "C" || arm == "verify-reuse";
+      const bool verify = arm == "verify" || arm == "verify-reuse";
+      check(verify || reuse || arm == "A" || arm == "B", "unknown arm");
       test_partial_reads();
       const int fd = open(argv[1], O_RDONLY);
       check(fd >= 0, "open pack");
@@ -179,11 +196,15 @@ int main(int argc, char** argv) {
       size_t eligible = 0;
       for (const auto& p : pairs) eligible += adjacent(p, false);
       Stats stats, control;
+      const auto faults = task_faults();
       const auto start = Clock::now();
-      for (int step = 0; step < (verify ? 1 : 6); ++step) {
+      Buffers scratch{};
+      if (reuse) scratch = allocate_pair(device, 77070336, 9633792, stats);
+      for (int step = 0; step < (arm == "verify" ? 1 : 6); ++step) {
         for (const auto& p : pairs) {
           @autoreleasepool {
-            const auto buffers = load(fd, device, p, arm != "A", stats);
+            const auto buffers = load(fd, device, p, arm == "B" || arm == "verify", stats,
+                                      reuse ? &scratch : nullptr);
             if (verify) {
               const auto ref = load(fd, device, p, false, control);
               check(!std::memcmp(buffers.weight.contents, ref.weight.contents, p.weight_bytes) &&
@@ -192,11 +213,14 @@ int main(int argc, char** argv) {
           }
         }
       }
+      scratch = {};
       const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();
       close(fd);
       std::printf("{\"arm\":\"%s\",\"eligible\":%zu,\"bytes\":%zu,\"calls\":%zu,"
+                  "\"allocations\":%zu,\"peak_capacity_bytes\":%zu,\"faults\":%d,"
                   "\"allocation_s\":%.9f,\"read_s\":%.9f,\"scan_s\":%.9f}\n",
-                  arm.c_str(), eligible, stats.bytes, stats.calls, stats.allocation, stats.read, elapsed);
+                  arm.c_str(), eligible, stats.bytes, stats.calls, stats.allocations,
+                  stats.peak_capacity, task_faults() - faults, stats.allocation, stats.read, elapsed);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "%s\n", e.what());
       return 1;
