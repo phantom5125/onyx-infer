@@ -364,8 +364,9 @@ For a successful first cache fill on the same workload, tree peak fell
 from 6.460 to 5.355 GiB (17.11%) and DiT peak from 6.433 to 5.338 GiB.
 Wall rose from 31.158 to 31.196 s (+0.12%). Each of 12 timed requests
 started with a fresh modulation directory. All reproduced the release
-latent, PNG and the same BF16 table payload. Disabled caching and failed
-cache writes still retain the scales.
+latent, PNG and the same BF16 table payload. That experiment retained scales
+when caching was disabled or writes failed. The [current disabled-cache
+path](#serial-dit-without-a-modulation-cache) also reuses the buffers.
 [First-fill contract](../kernel-agent/contract-dit-cold-scales.md) ·
 [Traces and cache checks](../benchmarks/results/m5-max-36gb-dit-cold-scales-v1.json)
 
@@ -385,11 +386,12 @@ Two of three blocks were slower. The runtime retains separate reads.
 
 With `--priority low-memory`, text-only 1024² requests on M5 Max 36 GiB
 reuse one 77,070,336-byte W4 destination and one 9,633,792-byte FP32
-scale destination for main-block projections. This requires a modulation
-cache hit or successful first fill, serial weight reads, zero weight cache
-and individual blocking MPSGraph submissions. Each call reads both ranges
-again. The refiner, other devices and resolutions, references, disabled
-or failed caching, and performance mode keep their previous behavior.
+scale destination for main-block projections. This requires serial
+weight reads, zero weight cache and individual blocking MPSGraph
+submissions. It applies to cache hits, successful first fills and
+explicitly disabled caching. Each call reads both ranges again. The
+refiner, other devices and resolutions, references, unavailable caches,
+failed saves and performance mode keep their previous behavior.
 
 | Seed-42 teapot, six evaluations | Wall s | DiT s | Tree peak GiB |
 | --- | ---: | ---: | ---: |
@@ -406,6 +408,28 @@ cannot attribute all of the end-to-end gain to page faults.
 
 [Contract and probe commands](../kernel-agent/contract-dit-serial-buffers.md) ·
 [Raw samples and validation](../benchmarks/results/m5-max-36gb-dit-serial-buffers-v1.json)
+
+## Serial DiT without a modulation cache
+
+With `--priority low-memory --no-modulation-cache`, the same M5 Max
+36 GiB text-only 1024² path computes all modulation tables in memory
+before sampling. It can then use the same private pair as a cache hit
+or a successful fill. The default cache setting is unchanged.
+
+| Seed-42 teapot | Retained scales | Reused buffers | Change |
+| --- | ---: | ---: | ---: |
+| Wall s | 31.196 | 28.093 | −9.95% |
+| DiT s | 25.855 | 22.732 | −12.08% |
+| Tree peak GiB | 6.452 | 5.241 | −18.77% |
+| DiT peak GiB | 6.401 | 5.201 | −18.74% |
+
+All three blocks improved on all four metrics. All 12 timed generations
+matched the release latent and PNG. Logical transformer reads rose from
+85,656,876,608 to 91,677,996,608 bytes as scales were reread. Storage
+and OS file cache behavior can affect the result.
+
+[Contract and controls](../kernel-agent/contract-dit-no-modulation-cache.md) ·
+[Interleaved samples](../benchmarks/results/m5-max-36gb-dit-no-modulation-cache-v1.json)
 
 ## Serial text buffer experiment
 
