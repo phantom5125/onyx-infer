@@ -1,9 +1,13 @@
 import argparse
 import datetime
 import json
+import os
 import re
+import selectors
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -48,6 +52,69 @@ def case_file(value):
     return path if path.is_absolute() else ROOT / path
 
 
+def _pytest_snapshot(directory):
+    phase = directory / "phase"
+    progress = phase.read_text(errors="replace").strip() if phase.exists() else "waiting for Python startup"
+    lines = ["[python-tests] " + progress]
+    trace = directory / "stacks"
+    if trace.exists():
+        # Keep only frame locations from the most recent watchdog dump.
+        with trace.open("rb") as stream:
+            stream.seek(max(0, trace.stat().st_size - 65536))
+            frames = stream.read(65536).decode(errors="replace").rsplit("Timeout (", 1)[-1]
+        for path, number, function in re.findall(r'File "([^"]+)", line (\d+) in ([\w.<>]+)', frames):
+            lines.append(f"  {Path(path).name}:{number} in {function}")
+            if len(lines) == 24:
+                break
+    return "\n".join(lines)[:2000]
+
+
+def _read_test_output(proc, selector, tail, deadline):
+    while (remaining := deadline - time.monotonic()) > 0:
+        if not selector.get_map():
+            try:
+                proc.wait(timeout=remaining)
+            except subprocess.TimeoutExpired:
+                pass
+            break
+        if not selector.select(remaining):
+            break
+        data = os.read(proc.stdout.fileno(), 65536)
+        if not data:
+            selector.unregister(proc.stdout)
+        tail = (tail + data)[-4000:]
+    return tail
+
+
+def run_contract_pytest(command, timeout):
+    """Keep a bounded tail even when a test floods stdout or leaves an open pipe."""
+    with tempfile.TemporaryDirectory() as tmp, selectors.DefaultSelector() as selector:
+        directory = Path(tmp)
+        args = [*command, tmp, str(timeout / 5)]
+        with subprocess.Popen(args, cwd=ROOT, start_new_session=True, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT) as proc:
+            try:
+                selector.register(proc.stdout, selectors.EVENT_READ)
+                start = time.monotonic()
+                tail = b""
+                for fraction in (0.25, 1):
+                    tail = _read_test_output(proc, selector, tail, start + fraction * timeout)
+                    if proc.returncode is not None:
+                        return subprocess.CompletedProcess(command, proc.returncode, tail.decode(errors="replace"), "")
+                    if fraction < 1:
+                        print(_pytest_snapshot(directory), flush=True)
+            finally:
+                # Do not poll/reap the leader before EOF. A descendant may hold the pipe.
+                if proc.returncode is None:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    proc.wait()
+            message = f"pytest timed out after {timeout}s\n{_pytest_snapshot(directory)}"
+            return subprocess.CompletedProcess(command, 124, "", message)
+
+
 class Reporter:
     def __init__(self, suite, label, variant, target=DEFAULT_TARGET, candidate_ready_at=None):
         self.suite = suite
@@ -67,12 +134,15 @@ class Reporter:
         self.reason = reason
         self.details["blocked_reason"] = reason
 
-    def run(self, name, command, timeout=7200):
+    def run(self, name, command, timeout=7200, *, runner=None):
         started_at = utc_now()
         started = time.monotonic_ns()
         print(f"[{name}] {' '.join(map(str, command))}", flush=True)
         try:
-            result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+            if runner is not None:
+                result = runner(command, timeout)
+            else:
+                result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
             stdout = result.stdout
             log = stdout + result.stderr
             returncode = result.returncode
@@ -94,6 +164,8 @@ class Reporter:
             print(log[-4000:], file=sys.stderr, flush=True)
             self.status = "fail"
             self.reason = f"{name} exited {returncode}"
+            if returncode == 124 and log.startswith("pytest timed out after "):
+                self.reason = " ".join(log.splitlines()[:2])
             raise RuntimeError(self.reason)
         return stdout
 
@@ -244,7 +316,8 @@ def contract_steps(reporter, skip_build):
     reporter.run("uv-sync", ["uv", "sync", "--locked", "--extra", "reference"])
     reporter.run("schema-compile", ["uv", "run", "python", "tools/compile_schema.py"])
     reporter.run("schema-compatibility", ["uv", "run", "python", "tools/check_schema.py"])
-    reporter.run("python-tests", ["uv", "run", "pytest"])
+    reporter.run("python-tests", ["uv", "run", "python", "tools/contract_pytest.py"],
+                 timeout=300, runner=run_contract_pytest)
     reporter.run("python-compileall", ["uv", "run", "python", "-m", "compileall", "-q", "src", "tools", "benchmarks"])
     reporter.run("git-diff-check", ["git", "diff", "--check"])
     for name, command in build_commands(skip_build):

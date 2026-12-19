@@ -424,3 +424,16 @@ encoder keeps fresh buffers. The DiT reuse policy above is unchanged.
 
 [Decision and experiment patch](../kernel-agent/contract-text-serial-buffers.md) ·
 [Raw comparisons](../benchmarks/results/m5-max-36gb-text-serial-buffers-v1.json)
+
+## Python validation stalls
+
+The [contract watchdog](VALIDATION.md#python-test-stalls) identified
+the phase and a Python frame in all four deliberate stalls. The old
+launcher identified none. In a full deadline exercise the validator
+logged the waiting test after 75.3 s, stopped the group at 300.01 s and
+saved both failure reports. Median local time on the same 151 tests was
+2.434 s before and 2.422 s after. The historical hosted timeouts lack
+enough evidence to determine their cause.
+
+[Procedure and limits](../kernel-agent/contract-ci-pytest.md) ·
+[Local samples](../benchmarks/results/m5-max-36gb-ci-pytest-v1.json)
