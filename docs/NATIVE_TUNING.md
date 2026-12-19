@@ -5,14 +5,14 @@ Use `--priority performance` or `--priority low-memory` for generation. The lowe
 | Option | Scope | Cost on the tested model |
 | --- | --- | --- |
 | `--modulation-cache <directory>` | Sets the on-disk cache directory for the six-step BF16 AdaLN tables | About 55.5 MiB per compatible entry |
-| `--no-modulation-cache` | Recomputes the AdaLN tables for each request | The first sampling step streams an additional 26 GB of projection weights on the H3 W4 pack |
+| `--no-modulation-cache` | Recomputes the AdaLN tables for each request | Reads about 26 GB of additional projection weights on the H3 W4 pack, before sampling on the serial path or during the first step with prefetch |
 | `--dit-cache-mib <MiB>` | Sets the in-memory budget for reusing packed DiT weights across the six sampling steps | Zero streams the weights |
 
 The default `max-quality` profile prefetches text and DiT weights. Use `--no-prefetch-weights` to measure serial reads in both stages or `--no-dit-prefetch` to isolate DiT. A nonzero DiT weight-cache budget disables DiT prefetch by default. [Execution profiles](PROFILES.md)
 
 The default cache directory is `~/Library/Caches/onyx-infer/modulation`. After writing a new entry, the launcher attempts to retain the two newest files by modification time. Manage directories specified with `--modulation-cache` yourself. Cache cleanup takes place after the output image is saved.
 
-The modulation cache keys entries by the model file identity, PDD schedule, native build, GPU, and macOS version. Missing entries and checksum failures trigger recomputation. The launcher reports `miss` after computing and saving a table, `hit` after loading one, `write_failed` if saving fails, and `disabled` when caching is off. [Cold and warm cache measurements](../benchmarks/results/campaign-20261123/round5-default-modulation-cache.json)
+The modulation cache keys entries by the model file identity, PDD schedule, native build, GPU, and macOS version. Missing entries and checksum failures trigger recomputation. The launcher reports `miss` after computing and saving a table, `hit` after loading one, `write_failed` if saving fails, `unavailable` when a cache key cannot be established or the weights are unsupported, and `disabled` when caching is off. [Cold and warm cache measurements](../benchmarks/results/campaign-20261123/round5-default-modulation-cache.json)
 
 ## Pick a budget
 
@@ -47,6 +47,16 @@ Compare the three PNG hashes. In each JSON record, inspect `total_seconds`, `dit
 ## Inspect the actual DiT path
 
 `native-generate` reports `native_binary_sha256` and `dit_execution`, and `onyx.replay` writes the same observations to the DiT stage in `run.json` and `run.pb`. Use the norm and gate modes and the Q4 dispatch counts to compare execution paths. Graph instances count graph objects cached in the DiT session. Weight read bytes include background reads, and the prefetch-wait counter includes queue drain. Use an independently measured foreground wait and the full request latency to evaluate a cache policy. [Evaluation contract](../kernel-agent/contract-dit-execution-evidence.md)
+
+## Low-memory sampling with caching disabled
+
+On M5 Max 36 GiB, text-only 1024² requests with `--priority low-memory`
+and `--no-modulation-cache` compute the tables before sampling. Serial
+MPSGraph projections reuse a bounded pair of buffers and reread the
+main-block scales on later passes. This adds 6,021,120,000 logical read
+bytes over retaining scales in this mode. A failed save or unavailable
+cache retains the scales. The default on-disk cache policy is unchanged.
+[Timing and footprint](OPTIMIZATION_CAMPAIGN.md#serial-dit-without-a-modulation-cache)
 
 ## DiT modulation for reference edits
 
