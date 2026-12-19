@@ -47,6 +47,9 @@ def main():
         def pytest_sessionfinish(self):
             mark("session finish")
 
+    # Nested replay diagnostics share the outer deadline and process group.
+    os.environ["ONYX_CONTRACT_WATCH"] = str(directory)
+    os.environ["ONYX_CONTRACT_SAMPLE_SECONDS"] = sys.argv[2]
     mark("configuring pytest")
     code = pytest.main(sys.argv[3:], plugins=[Progress()])
     mark("interpreter exit")

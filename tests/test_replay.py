@@ -1,6 +1,9 @@
 import json
+import os
 import subprocess
 import sys
+import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 import psutil
@@ -38,7 +41,17 @@ def run_replay(output_root, expected=None, target=None, case=None, generator=Non
     if target is not None:
         command += ["--target", str(target)]
     command += ["--", sys.executable, "-c", generator or GENERATOR, *arguments]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    watch = os.environ.get("ONYX_CONTRACT_WATCH")
+    scope = tempfile.TemporaryDirectory(prefix="replay-", dir=watch) if watch else nullcontext()
+    with scope as directory:
+        env = None
+        if directory:
+            # Preserve both real CLI invocations. Only these subprocesses load the hook.
+            hooks = str(ROOT / "tests/replay_watch")
+            paths = [hooks, os.environ.get("PYTHONPATH")]
+            env = dict(os.environ, ONYX_REPLAY_WATCH=directory,
+                       PYTHONPATH=os.pathsep.join(filter(None, paths)))
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, env=env)
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
 

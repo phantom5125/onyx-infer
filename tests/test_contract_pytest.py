@@ -80,3 +80,43 @@ def test_one(setup, token):
     subprocess.run([sys.executable, str(validation.ROOT / "tools/contract_pytest.py"),
                     str(tmp_path), "60", str(case)], cwd=tmp_path, check=True, timeout=30)
     assert (tmp_path / "phase").read_text().strip() == "interpreter exit"
+
+
+def test_snapshot_distinguishes_replay_threads_and_generator_exit(tmp_path):
+    (tmp_path / "phase").write_text("call test_replay.py::test_example")
+    (tmp_path / "stacks").write_text('  File "/private/test_replay.py", line 41 in run_replay\n')
+    worker = tmp_path / "replay-one"
+    worker.mkdir()
+    startup = validation._pytest_snapshot(tmp_path)
+    assert "[replay] no startup marker" in startup
+    assert "[generator] no startup marker" in startup
+    (worker / "replay").write_text(
+        'started\nTimeout (0:00:30)!\nThread 0xab:\n'
+        + '  File "/private/replay.py", line 80 in memory_bytes\n' * 50
+        + 'Thread 0xcd:\n  File "/private/replay.py", line 111 in __exit__\n'
+    )
+    (worker / "generator").write_text("started\nprivate output\natexit\n")
+    result = validation._pytest_snapshot(tmp_path)
+    assert "replay.py:80 in memory_bytes" in result
+    assert "replay.py:111 in __exit__" in result
+    assert "[generator] atexit" in result
+    assert "test_replay.py:41 in run_replay" in result
+    assert "private" not in result and len(result) <= 2000
+
+
+def test_replay_watch_only_arms_the_nested_interpreters(tmp_path):
+    import os
+    import subprocess
+
+    hooks = validation.ROOT / "tests/replay_watch"
+    env = dict(os.environ, ONYX_REPLAY_WATCH=str(tmp_path), ONYX_CONTRACT_SAMPLE_SECONDS="60",
+               PYTHONPATH=str(hooks))
+    script = """import os, subprocess, sys
+os.environ["ONYX_OUTPUT"] = "fixture"
+subprocess.run([sys.executable, "-c", "print('ok')"], check=True, timeout=10)
+"""
+    result = subprocess.run([sys.executable, "-c", script], env=env, text=True,
+                            capture_output=True, check=True, timeout=20)
+    assert result.stdout == "ok\n"
+    for role in ("replay", "generator"):
+        assert (tmp_path / role).read_text() == "started\natexit\n"

@@ -1,0 +1,363 @@
+{
+  "parent": "35d5c2d",
+  "date": "2026-12-19",
+  "host": "M5 Max 36 GiB",
+  "macos": "27.2.1",
+  "python": "3.13.18",
+  "uv": "0.13.6",
+  "psutil": "7.2.2",
+  "pytest": "9.2.0",
+  "files": {
+    "tools/native_validate.py": "255b17b1ae385982f28d203581c330e85a0932268f1f3db86a187d6e5b1078d4",
+    "tools/contract_pytest.py": "feb87a9aa3db0baace8db4f43fa4632d58bec06c10f46617383f3a94534621b8",
+    "tests/test_replay.py": "b69f62c6d2124306d3ff5e5c2ae617a7d6d4ab463a69a70484e1619196a599d6",
+    "tests/test_contract_pytest.py": "a20141fb08ae05bcc0dabda9267974db106c1efbbc22713f017540760bef15c7",
+    "tests/replay_watch/sitecustomize.py": "caea8d9f785e918dd7524a1b4fdeaf30ce4c711fa35459083c3515fc9f4d0f66"
+  },
+  "stock_worker": "6c9f5c36a04b42c990c2361c3d61f09fc732113c887b993c411361139f060603",
+  "warmups": [
+    {
+      "arm": "A",
+      "block": 0,
+      "seconds": 1.0797226252034307,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 0,
+      "seconds": 1.1256796666420996,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    }
+  ],
+  "samples": [
+    {
+      "arm": "A",
+      "block": 1,
+      "seconds": 1.0730781671591103,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "seconds": 1.1125850826501846,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 1,
+      "seconds": 1.1096033328212798,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "A",
+      "block": 1,
+      "seconds": 1.0786283751949668,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "seconds": 1.1188174169510603,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "seconds": 1.0872233752161264,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "A",
+      "block": 2,
+      "seconds": 1.0779089583083987,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 2,
+      "seconds": 1.116089042276144,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "seconds": 1.0771762919612229,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "seconds": 1.116542374715209,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "B",
+      "block": 3,
+      "seconds": 1.1133294166065753,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    },
+    {
+      "arm": "A",
+      "block": 3,
+      "seconds": 1.0794059592299163,
+      "passes": 8,
+      "replays": 8,
+      "png_sha256": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_delta": 0,
+      "native_after": 0
+    }
+  ],
+  "excluded": [],
+  "summary": {
+    "block_medians_s": {
+      "A": [
+        1.0758532711770386,
+        1.0825661667622626,
+        1.0782911255955696
+      ],
+      "B": [
+        1.1110942077357322,
+        1.1174532296136022,
+        1.1149358956608921
+      ]
+    },
+    "medians_s": {
+      "A": 1.0782911255955696,
+      "B": 1.1149358956608921
+    },
+    "spread": {
+      "A": 0.0062396014076155915,
+      "B": 0.005723206757443977
+    },
+    "overhead": 0.033984115416959115
+  },
+  "preliminary": {
+    "interval": "2 s deadline, equal sampling periods",
+    "probes": [
+      {
+        "label": "generator",
+        "arm": "B",
+        "seconds": 2.009789291303605,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n[generator] started\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:53 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 2s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:53 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "generator",
+        "arm": "B",
+        "seconds": 2.009950582869351,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n[generator] started\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:53 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 2s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:53 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      }
+    ]
+  },
+  "scaled": {
+    "deadline_s": 4,
+    "probes": [
+      {
+        "label": "generator",
+        "arm": "A",
+        "seconds": 4.006454583257437,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "generator",
+        "arm": "B",
+        "seconds": 4.006517542060465,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "generator",
+        "arm": "B",
+        "seconds": 4.006488834042102,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n  <string>:6 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "generator",
+        "arm": "A",
+        "seconds": 4.006822208873928,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "startup",
+        "arm": "B",
+        "seconds": 4.008192083332688,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] no startup marker\n[generator] no startup marker\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] no startup marker\n[generator] no startup marker\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "identity",
+        "arm": "B",
+        "seconds": 4.007728165946901,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  subprocess.py:1210 in communicate\n  subprocess.py:557 in run\n  subprocess.py:473 in check_output\n  replay.py:28 in source_tree_identity\n  replay.py:152 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n[generator] no startup marker\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  subprocess.py:1210 in communicate\n  subprocess.py:557 in run\n  subprocess.py:473 in check_output\n  replay.py:28 in source_tree_identity\n  replay.py:152 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n[generator] no startup marker\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "monitor",
+        "arm": "B",
+        "seconds": 4.008610083255917,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  psutil.py:10 in hold_sampling\n  replay.py:80 in memory_bytes\n  replay.py:87 in sample\n  replay.py:103 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  threading.py:1095 in join\n  replay.py:113 in __exit__\n  replay.py:202 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] atexit\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  psutil.py:10 in hold_sampling\n  replay.py:80 in memory_bytes\n  replay.py:87 in sample\n  replay.py:103 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  threading.py:1095 in join\n  replay.py:113 in __exit__\n  replay.py:202 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] atexit\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:9 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "shutdown",
+        "arm": "B",
+        "seconds": 4.006932832766324,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:5 in hold_child\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 2,
+        "surviving": 0
+      },
+      {
+        "label": "pipe",
+        "arm": "B",
+        "seconds": 4.00671508256346,
+        "exit": 124,
+        "live": "[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] atexit\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "tail": "pytest timed out after 4s\n[python-tests] call test_hold.py::test_hold\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] atexit\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_hold.py:7 in test_hold\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+        "processes_checked": 3,
+        "surviving": 0
+      }
+    ]
+  },
+  "full_deadline": {
+    "deadline_s": 300,
+    "live_at_s": 75.11873737489805,
+    "live": "[python-tests] call test_nested_deadline.py::test_nested_deadline\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:6 in wait_for_image\n  <string>:7 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_nested_deadline.py:5 in test_nested_deadline\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+    "run_s": 300.00783825,
+    "tail": "pytest timed out after 300s\n[python-tests] call test_nested_deadline.py::test_nested_deadline\n[replay] started\n  thread\n  threading.py:363 in wait\n  threading.py:660 in wait\n  replay.py:102 in run\n  threading.py:995 in run\n  threading.py:1044 in _bootstrap_inner\n  threading.py:1015 in _bootstrap\n  thread\n  subprocess.py:1210 in communicate\n  replay.py:203 in execute_case\n  replay.py:317 in main\n  replay.py:321 in <module>\n  <frozen runpy>:88 in _run_code\n  <frozen runpy>:203 in _run_module_as_main\n[generator] started\n  thread\n  <string>:6 in wait_for_image\n  <string>:7 in <module>\n[pytest]\n  selectors.py:398 in select\n  subprocess.py:2155 in _communicate\n  subprocess.py:1223 in communicate\n  subprocess.py:557 in run\n  test_replay.py:54 in run_replay\n  test_nested_deadline.py:5 in test_nested_deadline\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall",
+    "exit": 124,
+    "validation_exit": 1,
+    "remaining": 0
+  },
+  "normal_checks": [
+    {
+      "name": "uv-sync",
+      "duration_ns": 17027292,
+      "returncode": 0
+    },
+    {
+      "name": "schema-compile",
+      "duration_ns": 50401875,
+      "returncode": 0
+    },
+    {
+      "name": "schema-compatibility",
+      "duration_ns": 33648708,
+      "returncode": 0
+    },
+    {
+      "name": "python-tests",
+      "duration_ns": 2453623375,
+      "returncode": 0
+    },
+    {
+      "name": "python-compileall",
+      "duration_ns": 37063042,
+      "returncode": 0
+    },
+    {
+      "name": "git-diff-check",
+      "duration_ns": 9588250,
+      "returncode": 0
+    },
+    {
+      "name": "cmake-configure",
+      "duration_ns": 142788167,
+      "returncode": 0
+    },
+    {
+      "name": "cmake-build",
+      "duration_ns": 2063433458,
+      "returncode": 0
+    },
+    {
+      "name": "metal-ctest",
+      "duration_ns": 12824899750,
+      "returncode": 0
+    }
+  ]
+}
