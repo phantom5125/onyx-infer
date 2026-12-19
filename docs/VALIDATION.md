@@ -33,6 +33,30 @@ Hosted CI exports the locked dependencies (including the reference extra) to a t
 
 The reference runner is an Apple Silicon Mac Studio with M5 Max and 36 GB of unified memory, macOS 27, Metal 4, Apple Clang 21, and Metal compiler `32023.921`. Stage and verify model artifacts before running hardware validation. A maintainer reviews contributions before dispatching self-hosted validation at the intended revision.
 
+### Python test stalls
+
+The `contract` and `all` suites launch `uv run python tools/contract_pytest.py`
+with a private progress directory and a 60-second stack sampling interval.
+The worker invokes pytest with the project configuration. Direct
+`uv run pytest` remains available without this supervision.
+
+If the command is still running after 75 seconds, the validator prints
+the current phase and recent Python frame locations. The phase tracks
+startup, collection, test setup, call, teardown, session finish and exit.
+A startup message means the worker has not written its first marker.
+A periodic stack can predate the current phase. No Python frames may be
+available during interpreter startup or shutdown.
+
+At 300 seconds the validator kills the test process group, records a
+failed `python-tests` check with code 124, and exits validation with code 1.
+The deadline starts at test launch. Other steps keep their own timeouts.
+Descendants that create a separate process group are outside this cleanup.
+Look in the Markdown reason for the phase and the JSON check's `log_tail`
+for up to 2,000 characters of diagnostics. Stall snapshots omit parameter
+IDs, parent directories and raw test output. Ordinary completions retain
+the pytest exit code and the last 4,000 bytes of combined output. The
+hosted workflow attempts to upload both reports even on failure.
+
 ## Model preparation
 
 Follow the [first-image guide](QUICKSTART.md) to download and convert the pinned checkpoint.

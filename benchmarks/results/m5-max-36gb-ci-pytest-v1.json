@@ -1,0 +1,481 @@
+{
+  "date": "2026-12-19",
+  "parent": "164cd98",
+  "machine": "Apple M5 Max 36 GiB",
+  "macOS": "27.2.1",
+  "python": "3.13.18",
+  "uv": "0.13.6",
+  "pytest": "9.2.0",
+  "arms": {
+    "A": "stock Reporter.run with uv run pytest",
+    "B": "contract watchdog with uv run python tools/contract_pytest.py"
+  },
+  "sha256": {
+    "tools/native_validate.py": "4403ceed95d25c314c3712a17811c9a8c5e04f789333526d2e322014dd06fb14",
+    "tools/contract_pytest.py": "6c9f5c36a04b42c990c2361c3d61f09fc732113c887b993c411361139f060603",
+    "tests/test_contract_pytest.py": "b7da24157cc738d9f94d87a2369a5f8b39ab3f9b967efd669ee8bd2fa0b9a32d"
+  },
+  "contract_checks": [
+    {
+      "name": "uv-sync",
+      "duration_ns": 14483875,
+      "returncode": 0
+    },
+    {
+      "name": "schema-compile",
+      "duration_ns": 204637292,
+      "returncode": 0
+    },
+    {
+      "name": "schema-compatibility",
+      "duration_ns": 44584208,
+      "returncode": 0
+    },
+    {
+      "name": "python-tests",
+      "duration_ns": 2398748292,
+      "returncode": 0
+    },
+    {
+      "name": "python-compileall",
+      "duration_ns": 46832375,
+      "returncode": 0
+    },
+    {
+      "name": "git-diff-check",
+      "duration_ns": 9519208,
+      "returncode": 0
+    },
+    {
+      "name": "cmake-configure",
+      "duration_ns": 126384833,
+      "returncode": 0
+    },
+    {
+      "name": "cmake-build",
+      "duration_ns": 5965497959,
+      "returncode": 0
+    },
+    {
+      "name": "metal-ctest",
+      "duration_ns": 17720188292,
+      "returncode": 0
+    }
+  ],
+  "series": {
+    "151": {
+      "warmups": [
+        {
+          "arm": "A",
+          "block": 0,
+          "seconds": 2.413375916,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 0,
+          "seconds": 2.40821925,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        }
+      ],
+      "excluded": [],
+      "samples": [
+        {
+          "arm": "A",
+          "block": 1,
+          "seconds": 2.445409667,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 1,
+          "seconds": 2.418812917,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 1,
+          "seconds": 2.424785125,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 1,
+          "seconds": 2.445595041,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 2,
+          "seconds": 2.422505583,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 2,
+          "seconds": 2.429326917,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 2,
+          "seconds": 2.431606083,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 2,
+          "seconds": 2.431422667,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 3,
+          "seconds": 2.437654125,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 3,
+          "seconds": 2.425648875,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 3,
+          "seconds": 2.409824667,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 3,
+          "seconds": 2.430278,
+          "passed": 151,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        }
+      ],
+      "stats": {
+        "block_medians_s": {
+          "A": [
+            2.445502354,
+            2.4304665,
+            2.4339660624999997
+          ],
+          "B": [
+            2.421799021,
+            2.426964125,
+            2.417736771
+          ]
+        },
+        "medians_s": {
+          "A": 2.4339660624999997,
+          "B": 2.421799021
+        },
+        "spreads": {
+          "A": 0.006186406601366379,
+          "B": 0.0038165254839481744
+        },
+        "relative_change": -0.004998854210605752
+      }
+    },
+    "146": {
+      "warmups": [
+        {
+          "arm": "A",
+          "block": 0,
+          "seconds": 2.114778917,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 0,
+          "seconds": 2.116541833,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        }
+      ],
+      "excluded": [],
+      "samples": [
+        {
+          "arm": "A",
+          "block": 1,
+          "seconds": 2.135591375,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 1,
+          "seconds": 2.124980834,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 1,
+          "seconds": 2.130028167,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 1,
+          "seconds": 2.135300583,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 2,
+          "seconds": 2.121997292,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 2,
+          "seconds": 2.1322045,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 2,
+          "seconds": 2.132317792,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 2,
+          "seconds": 2.125234541,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 3,
+          "seconds": 2.121848583,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 3,
+          "seconds": 2.121189083,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "B",
+          "block": 3,
+          "seconds": 2.128606834,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        },
+        {
+          "arm": "A",
+          "block": 3,
+          "seconds": 2.141522167,
+          "passed": 146,
+          "swap_delta_bytes": 0,
+          "native_after": 0
+        }
+      ],
+      "stats": {
+        "block_medians_s": {
+          "A": [
+            2.135445979,
+            2.132261146,
+            2.131685375
+          ],
+          "B": [
+            2.1275045004999997,
+            2.1236159165000004,
+            2.1248979585
+          ]
+        },
+        "medians_s": {
+          "A": 2.132261146,
+          "B": 2.1248979585
+        },
+        "spreads": {
+          "A": 0.0017641458932464715,
+          "B": 0.0018311145484388724
+        },
+        "relative_change": -0.003453229691781745
+      }
+    }
+  },
+  "scaled_probes": {
+    "deadline_s": 2,
+    "collection": [
+      {
+        "arm": "A",
+        "seconds": 2.007277125,
+        "exit": 127,
+        "worker_alive": true,
+        "phase": null,
+        "has_frame": false,
+        "live_phase": false,
+        "log_tail": "Command '['uv', 'run', 'pytest']' timed out after 2 seconds"
+      },
+      {
+        "arm": "B",
+        "seconds": 2.009763,
+        "exit": 124,
+        "worker_alive": false,
+        "phase": "collecting test_collection.py",
+        "has_frame": true,
+        "live_phase": true,
+        "log_tail": "pytest timed out after 2s\n[python-tests] collecting test_collection.py\n  test_collection.py:5 in <module>\n  rewrite.py:185 in exec_module\n  <frozen importlib._bootstrap>:935 in _load_unlocked\n  <frozen importlib._bootstrap>:1340 in _find_and_load_unlocked\n  <frozen importlib._bootstrap>:1369 in _find_and_load\n  <frozen importlib._bootstrap>:1404 in _gcd_import\n  __init__.py:88 in import_module\n  pathlib.py:640 in import_path\n  python.py:528 in importtestmodule\n  python.py:581 in _getobj\n  python.py:310 in obj\n  python.py:597 in _register_setup_module_fixture\n  python.py:584 in collect\n  runner.py:406 in collect\n  runner.py:361 in from_call\n  runner.py:408 in pytest_make_collect_report\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:589 in collect_one_node\n  main.py:898 in _collect_one_node\n  main.py:1059 in genitems\n  main.py:872 in perform_collect"
+      }
+    ],
+    "child": [
+      {
+        "arm": "A",
+        "seconds": 2.009495708,
+        "exit": 127,
+        "child_alive": true,
+        "worker_alive": false,
+        "phase": null,
+        "has_frame": false,
+        "live_phase": false,
+        "log_tail": "Command '['uv', 'run', 'pytest']' timed out after 2 seconds"
+      },
+      {
+        "arm": "B",
+        "seconds": 2.010173875,
+        "exit": 124,
+        "child_alive": false,
+        "worker_alive": false,
+        "phase": "call test_child.py::test_child",
+        "has_frame": true,
+        "live_phase": true,
+        "log_tail": "pytest timed out after 2s\n[python-tests] call test_child.py::test_child\n  subprocess.py:2044 in _try_wait\n  subprocess.py:2086 in _wait\n  subprocess.py:1281 in wait\n  test_child.py:11 in test_child\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  main.py:411 in pytest_runtestloop\n  _execution.py:147 in _multicall"
+      },
+      {
+        "arm": "B",
+        "seconds": 2.011390792,
+        "exit": 124,
+        "child_alive": false,
+        "worker_alive": false,
+        "phase": "call test_child.py::test_child",
+        "has_frame": true,
+        "live_phase": true,
+        "log_tail": "pytest timed out after 2s\n[python-tests] call test_child.py::test_child\n  subprocess.py:2044 in _try_wait\n  subprocess.py:2086 in _wait\n  subprocess.py:1281 in wait\n  test_child.py:11 in test_child\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  main.py:411 in pytest_runtestloop\n  _execution.py:147 in _multicall"
+      },
+      {
+        "arm": "A",
+        "seconds": 2.008791166,
+        "exit": 127,
+        "child_alive": true,
+        "worker_alive": false,
+        "phase": null,
+        "has_frame": false,
+        "live_phase": false,
+        "log_tail": "Command '['uv', 'run', 'pytest']' timed out after 2 seconds"
+      }
+    ],
+    "shutdown": [
+      {
+        "arm": "A",
+        "seconds": 2.009203792,
+        "exit": 127,
+        "worker_alive": true,
+        "phase": null,
+        "has_frame": false,
+        "live_phase": false,
+        "log_tail": "Command '['uv', 'run', 'pytest']' timed out after 2 seconds"
+      },
+      {
+        "arm": "B",
+        "seconds": 2.010757166,
+        "exit": 124,
+        "worker_alive": false,
+        "phase": "interpreter exit",
+        "has_frame": true,
+        "live_phase": true,
+        "log_tail": "pytest timed out after 2s\n[python-tests] interpreter exit\n  test_shutdown.py:6 in exit_cb"
+      }
+    ],
+    "assertion": [
+      {
+        "arm": "A",
+        "seconds": 0.145332125,
+        "exit": 1
+      },
+      {
+        "arm": "B",
+        "seconds": 0.112123458,
+        "exit": 1
+      }
+    ],
+    "pass": [
+      {
+        "arm": "A",
+        "seconds": 0.108814916,
+        "exit": 0
+      },
+      {
+        "arm": "B",
+        "seconds": 0.107023792,
+        "exit": 0
+      }
+    ]
+  },
+  "full_timeout": {
+    "deadline_s": 300,
+    "live_snapshot_s_from_launch": 75.29165283311158,
+    "launcher_report_s": 300.139416584,
+    "check_s": 300.00929275,
+    "returncode": 124,
+    "cli_exit": 1,
+    "child_alive": false,
+    "report_status": "fail",
+    "log_tail": "pytest timed out after 300s\n[python-tests] call test_sleep.py::test_wait\n  subprocess.py:2044 in _try_wait\n  subprocess.py:2086 in _wait\n  subprocess.py:1281 in wait\n  test_sleep.py:9 in test_wait\n  python.py:187 in pytest_pyfunc_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  python.py:1798 in runtest\n  runner.py:184 in pytest_runtest_call\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  runner.py:250 in <lambda>\n  runner.py:361 in from_call\n  runner.py:249 in call_and_report\n  runner.py:139 in runtestprotocol\n  runner.py:118 in pytest_runtest_protocol\n  _execution.py:147 in _multicall\n  _manager.py:183 in _hookexec\n  _caller.py:197 in __call__\n  main.py:411 in pytest_runtestloop\n  _execution.py:147 in _multicall",
+    "parameter_and_output_omitted": true,
+    "markdown_has_phase": true
+  }
+}
