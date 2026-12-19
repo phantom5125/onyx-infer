@@ -1,0 +1,221 @@
+diff --git a/runtime/native/native.hpp b/runtime/native/native.hpp
+index a1b795a..7d52200 100644
+--- a/runtime/native/native.hpp
++++ b/runtime/native/native.hpp
+@@ -58,9 +58,11 @@ struct WeightReadProfile;
+
+ class WeightStore {
+  public:
++  enum class SerialLayout { DiT, Text };
+   // Resident mode retains all tensors. Otherwise, a positive cache budget enables weight LRU.
+   // Scale and zero-point caching is independent of the weight budget.
+-  explicit WeightStore(const std::string& path, bool resident = false, uint64_t cache_budget_bytes = 0);
++  explicit WeightStore(const std::string& path, bool resident = false, uint64_t cache_budget_bytes = 0,
++                       SerialLayout layout = SerialLayout::DiT);
+   ~WeightStore();
+   bool has(const std::string& name) const;
+   std::vector<std::string> names() const;
+@@ -107,8 +109,13 @@ class WeightStore {
+     uint64_t capacity;
+     id<MTLBuffer> buffer = nil;
+   };
+-  ReadBuffer serial_weight_{28672ULL * 5376 / 2};
+-  ReadBuffer serial_scale_{28672ULL * 5376 / 64 * sizeof(float)};
++  struct SerialLimits {
++    int64_t rows, columns;
++    uint64_t elements;
++  };
++  const SerialLimits serial_limits_;
++  ReadBuffer serial_weight_{serial_limits_.elements / 2};
++  ReadBuffer serial_scale_{serial_limits_.elements / 64 * sizeof(float)};
+   bool read_serial_projection(const std::string& name, Tensor& weight, Tensor& scales);
+   int fd_;
+   uint64_t data_begin_;
+diff --git a/runtime/native/text.mm b/runtime/native/text.mm
+index 7c66d37..4140ab6 100644
+--- a/runtime/native/text.mm
++++ b/runtime/native/text.mm
+@@ -86,7 +86,7 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+   const auto ids = read_token_ids(tokens_path);
+   const auto second = paired ? read_token_ids(pair_tokens) : std::vector<int32_t>{};
+   const uint64_t count = ids.size();
+-  WeightStore store(model);
++  WeightStore store(model, false, 0, WeightStore::SerialLayout::Text);
+   if (paired) {
+     const auto rows = store.shape("model.language_model.embed_tokens.weight").at(0);
+     for (const auto* tokens : {&ids, &second}) {
+@@ -106,6 +106,11 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
+     throw std::runtime_error("Text graph batching requires MPSGraph linears");
+   }
++  // Each blocking projection has finished reading the pair before the next one starts.
++  const bool reuse_serial_buffers = options.profile == "low-memory" && !graph_batch &&
++      !options.prefetch_weights && GraphSession::uses_mpsgraph_linears() &&
++      [device.name isEqualToString:@"Apple M5 Max"] && [device supportsFamily:MTLGPUFamilyApple10] &&
++      NSProcessInfo.processInfo.physicalMemory == (36ULL << 30);
+   const char* lookahead_env = std::getenv("ONYX_TEXT_PREFETCH_DEPTH");
+   const std::string_view lookahead = lookahead_env ? lookahead_env : "1";
+   const uint32_t prefetch_depth = paired ? 1 : lookahead == "4" ? 4 : lookahead == "2" ? 2 : 1;
+@@ -151,9 +156,9 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+         if (graph_batch) session.begin_graph_batch();
+         Tensor h = session.rms_norm(x, store.tensor(prefix + "input_layernorm.weight"), 1e-6);
+         const std::string attention = prefix + "self_attn.";
+-        Tensor q = session.linear(store, attention + "q_proj", h);
+-        Tensor k = session.linear(store, attention + "k_proj", h);
+-        Tensor v = session.linear(store, attention + "v_proj", h);
++        Tensor q = session.linear(store, attention + "q_proj", h, reuse_serial_buffers);
++        Tensor k = session.linear(store, attention + "k_proj", h, reuse_serial_buffers);
++        Tensor v = session.linear(store, attention + "v_proj", h, reuse_serial_buffers);
+         q = session.reshape(q, {1, static_cast<int64_t>(count), 64, 128});
+         k = session.reshape(k, {1, static_cast<int64_t>(count), 8, 128});
+         v = session.reshape(v, {1, static_cast<int64_t>(count), 8, 128});
+@@ -167,13 +172,13 @@ Tensor encode_text(const std::string& model, const std::string& tokens_path, con
+         Tensor attended = session.attention(q, k, v, true, 1.0 / std::sqrt(128.0));
+         attended = session.transpose(attended, {0, 2, 1, 3});
+         attended = session.reshape(attended, {static_cast<int64_t>(count), 8192});
+-        attended = session.linear(store, attention + "o_proj", attended);
++        attended = session.linear(store, attention + "o_proj", attended, reuse_serial_buffers);
+         x = session.add(x, attended);
+         h = session.rms_norm(x, store.tensor(prefix + "post_attention_layernorm.weight"), 1e-6);
+-        Tensor gate = session.linear(store, prefix + "mlp.gate_proj", h);
+-        Tensor up = session.linear(store, prefix + "mlp.up_proj", h);
++        Tensor gate = session.linear(store, prefix + "mlp.gate_proj", h, reuse_serial_buffers);
++        Tensor up = session.linear(store, prefix + "mlp.up_proj", h, reuse_serial_buffers);
+         Tensor hidden = session.multiply(session.silu(gate), up);
+-        hidden = session.linear(store, prefix + "mlp.down_proj", hidden);
++        hidden = session.linear(store, prefix + "mlp.down_proj", hidden, reuse_serial_buffers);
+         x = session.add(x, hidden);
+         if (graph_batch) session.finish_graph_batch();
+       };
+diff --git a/runtime/native/weight_store.mm b/runtime/native/weight_store.mm
+index fd95017..f7e0a49 100644
+--- a/runtime/native/weight_store.mm
++++ b/runtime/native/weight_store.mm
+@@ -163,8 +163,12 @@ void require_streaming_weights(const StageOptions& options, const char* stage, c
+   }
+ }
+
+-WeightStore::WeightStore(const std::string& path, bool resident, uint64_t cache_budget_bytes)
+-    : fd_(-1), data_begin_(0), specs_(nil), names_(), device_(MTLCreateSystemDefaultDevice()),
++WeightStore::WeightStore(const std::string& path, bool resident, uint64_t cache_budget_bytes,
++                         SerialLayout layout)
++    : serial_limits_(layout == SerialLayout::Text
++          ? SerialLimits{25600, 25600, 25600ULL * 5120}
++          : SerialLimits{28672, 14336, 28672ULL * 5376}),
++      fd_(-1), data_begin_(0), specs_(nil), names_(), device_(MTLCreateSystemDefaultDevice()),
+       resident_(resident), cache_budget_(resident ? UINT64_MAX : cache_budget_bytes), cache_() {
+   fd_ = open(path.c_str(), O_RDONLY);
+   if (fd_ < 0) throw std::runtime_error("Could not open weights: " + path);
+@@ -437,10 +441,10 @@ void require_streaming_weights(const StageOptions& options, const char* stage, c
+   NSDictionary* spec = specs_[[NSString stringWithUTF8String:name.c_str()]];
+   if (![spec[@"scale_dtype"] isEqual:@"F32"]) return false;
+   const auto dims = shape(name);
+-  if (dims.size() != 2 || dims[0] <= 0 || dims[0] > 28672 ||
+-      dims[1] <= 0 || dims[1] > 14336 || dims[1] % 64 != 0) return false;
++  if (dims.size() != 2 || dims[0] <= 0 || dims[0] > serial_limits_.rows ||
++      dims[1] <= 0 || dims[1] > serial_limits_.columns || dims[1] % 64 != 0) return false;
+   const uint64_t elements = dims[0] * dims[1];
+-  if (elements / 2 > serial_weight_.capacity) return false;
++  if (elements > serial_limits_.elements) return false;
+
+   // Never publish a view of either scratch buffer in the tensor or scale cache.
+   weight = read(name, "data_offsets", false, false, &serial_weight_);
+diff --git a/tests/serial_projection.mm b/tests/serial_projection.mm
+index 4b530ca..8eb634f 100644
+--- a/tests/serial_projection.mm
++++ b/tests/serial_projection.mm
+@@ -16,11 +16,12 @@ void check_output(const onyx::Tensor& y, float expected) {
+   for (uint64_t i = 0; i < y.elements(); ++i) check(values[i] == expected, "incorrect projection");
+ }
+
+-void exercise(const char* path, int fd) {
+-  // A complete projection, one missing its final scale, and a bad declared range.
++void exercise(const char* path, int fd, onyx::WeightStore::SerialLayout layout) {
++  // Repair b before appending the wide projection for the text-only layout check.
+   const std::string header = R"({
+     "a.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[0,2048],"scale_offsets":[2048,2304]},
+     "b.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[2304,4352],"scale_offsets":[4352,4608]},
++    "wide.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,25600],"data_offsets":[4608,823808],"scale_offsets":[823808,926208]},
+     "bad.weight":{"dtype":"Q4S64","scale_dtype":"F32","shape":[64,64],"data_offsets":[0,2048],"scale_offsets":[2048,2300]}
+   })";
+   const uint64_t length = header.size();
+@@ -39,7 +40,7 @@ void exercise(const char* path, int fd) {
+   onyx::Tensor x{[device newBufferWithLength:256 options:MTLResourceStorageModeShared], {1, 64}, MPSDataTypeFloat32};
+   check(x.buffer != nil, "input allocation");
+   std::fill_n(static_cast<float*>(x.data()), 64, 1.0f);
+-  onyx::WeightStore store(path);
++  onyx::WeightStore store(path, false, 0, layout);
+   store.enable_foreground_read_profiling();
+   const auto first = graph.linear(store, "a", x, true);
+   check_output(first, 64);
+@@ -61,8 +62,23 @@ void exercise(const char* path, int fd) {
+   const auto json = store.foreground_read_profile_json();
+   NSDictionary* profile = [NSJSONSerialization JSONObjectWithData:
+       [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
+-  check([profile[@"live_payload_bytes"] unsignedLongLongValue] == 86704128 &&
+-        [profile[@"peak_payload_bytes"] unsignedLongLongValue] == 86704128, "scratch accounting");
++  const bool text = layout == onyx::WeightStore::SerialLayout::Text;
++  const uint64_t capacity = text ? 73728000 : 86704128;
++  check([profile[@"live_payload_bytes"] unsignedLongLongValue] == capacity &&
++        [profile[@"peak_payload_bytes"] unsignedLongLongValue] == capacity, "scratch accounting");
++
++  // K = 25,600 fits only the text layout. DiT must retain its original fallback.
++  append(std::vector<uint8_t>(819200, 0x99).data(), 819200);
++  append(std::vector<float>(25600, 1.0f).data(), 102400);
++  onyx::Tensor wide{[device newBufferWithLength:102400 options:MTLResourceStorageModeShared],
++                    {1, 25600}, MPSDataTypeFloat32};
++  check(wide.buffer != nil, "wide input allocation");
++  std::fill_n(static_cast<float*>(wide.data()), 25600, 1.0f);
++  check_output(graph.linear(store, "wide", wide, true), 25600);
++  const auto before_scale = store.read_calls();
++  store.scale("wide.weight");
++  check(store.read_calls() == before_scale + (text ? 1 : 0), "incorrect wide projection path");
++  store.release_scale("wide.weight");
+
+   // Public tensor and scale handles must never expose either mutable destination.
+   const auto reads = store.read_calls();
+@@ -74,7 +90,7 @@ void exercise(const char* path, int fd) {
+   check(*static_cast<const uint8_t*>(w.data()) == 0x99 &&
+         *static_cast<const float*>(s.data()) == 1, "overwritten public handle");
+
+-  onyx::WeightStore deferred(path);
++  onyx::WeightStore deferred(path, false, 0, layout);
+   graph.begin_graph_batch();
+   const auto a = graph.linear(deferred, "a", x, true);
+   const auto b = graph.linear(deferred, "b", x, true);
+@@ -88,19 +104,22 @@ void exercise(const char* path, int fd) {
+ }  // namespace
+
+ int main() {
+-  @autoreleasepool {
+-    char path[] = "onyx-serial-XXXXXX";
+-    const int fd = mkstemp(path);
+-    if (fd < 0) return 1;
+-    int status = 0;
+-    try {
+-      exercise(path, fd);
+-    } catch (const std::exception& e) {
+-      std::fprintf(stderr, "%s\n", e.what());
+-      status = 1;
++  for (const auto layout : {onyx::WeightStore::SerialLayout::DiT, onyx::WeightStore::SerialLayout::Text}) {
++    @autoreleasepool {
++      char path[] = "onyx-serial-XXXXXX";
++      const int fd = mkstemp(path);
++      if (fd < 0) return 1;
++      int status = 0;
++      try {
++        exercise(path, fd, layout);
++      } catch (const std::exception& e) {
++        std::fprintf(stderr, "%s\n", e.what());
++        status = 1;
++      }
++      close(fd);
++      unlink(path);
++      if (status) return status;
+     }
+-    close(fd);
+-    unlink(path);
+-    return status;
+   }
++  return 0;
+ }

@@ -406,3 +406,21 @@ cannot attribute all of the end-to-end gain to page faults.
 
 [Contract and probe commands](../kernel-agent/contract-dit-serial-buffers.md) ·
 [Raw samples and validation](../benchmarks/results/m5-max-36gb-dit-serial-buffers-v1.json)
+
+## Serial text buffer experiment
+
+On the M5 Max 36 GiB low-memory path, reusing 73,728,000 bytes of
+projection buffers cut standalone encoder wall time by 19.45% for
+consecutive 69-token prompts and 2.09% for 2,064 tokens including
+prepared vision. Three earlier short series exceeded 5% spread and
+were excluded. The reference timing covers encoding only.
+
+Across 48 interleaved warm 1024² teapot generations the text stage
+fell from 3.782 to 3.671 s. Full wall time fell from 23.968 to
+23.846 s (0.51%), within the 0.75% baseline spread. The independent
+36-request repeat also missed the wall threshold. Tree peak moved
+from 5.169 to 5.168 GiB. Every latent and PNG matched. The text
+encoder keeps fresh buffers. The DiT reuse policy above is unchanged.
+
+[Decision and experiment patch](../kernel-agent/contract-text-serial-buffers.md) ·
+[Raw comparisons](../benchmarks/results/m5-max-36gb-text-serial-buffers-v1.json)
