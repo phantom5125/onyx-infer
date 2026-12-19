@@ -52,20 +52,41 @@ def case_file(value):
     return path if path.is_absolute() else ROOT / path
 
 
+def _stack_tail(path):
+    # The worker may finish and remove a diagnostic file during a live snapshot.
+    try:
+        with path.open("rb") as stream:
+            stream.seek(max(0, os.fstat(stream.fileno()).st_size - 65536))
+            return stream.read(65536).decode(errors="replace").rsplit("Timeout (", 1)[-1]
+    except FileNotFoundError:
+        return ""
+
+
+def _locations(dump, limit):
+    matches = re.findall(r'File "([^"]+)", line (\d+) in ([\w.<>]+)', dump)
+    return [f"  {Path(path).name}:{number} in {name}" for path, number, name in matches[:limit]]
+
+
 def _pytest_snapshot(directory):
     phase = directory / "phase"
     progress = phase.read_text(errors="replace").strip() if phase.exists() else "waiting for Python startup"
     lines = ["[python-tests] " + progress]
-    trace = directory / "stacks"
-    if trace.exists():
-        # Keep only frame locations from the most recent watchdog dump.
-        with trace.open("rb") as stream:
-            stream.seek(max(0, trace.stat().st_size - 65536))
-            frames = stream.read(65536).decode(errors="replace").rsplit("Timeout (", 1)[-1]
-        for path, number, function in re.findall(r'File "([^"]+)", line (\d+) in ([\w.<>]+)', frames):
-            lines.append(f"  {Path(path).name}:{number} in {function}")
-            if len(lines) == 24:
-                break
+    # One active replay per serial worker. A blocked monitor and its joining
+    # main thread can both be relevant, so reserve frames for each.
+    active = next(directory.glob("replay-*"), None)
+    if active:
+        for role in ("replay", "generator"):
+            dump = _stack_tail(active / role)
+            state = "atexit" if dump.endswith("atexit\n") else "started" if dump else "no startup marker"
+            lines.append(f"[{role}] {state}")
+            threads = re.split(r"(?m)^(?:Current thread|Thread) 0x", dump)
+            for thread in threads[-2:]:
+                frames = _locations(thread, 7)
+                if frames:
+                    lines.append("  thread")
+                    lines.extend(frames)
+        lines.append("[pytest]")
+    lines.extend(_locations(_stack_tail(directory / "stacks"), 8 if active else 23))
     return "\n".join(lines)[:2000]
 
 

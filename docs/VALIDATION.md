@@ -57,6 +57,33 @@ IDs, parent directories and raw test output. Ordinary completions retain
 the pytest exit code and the last 4,000 bytes of combined output. The
 hosted workflow attempts to upload both reports even on failure.
 
+#### Nested replay tests
+
+During contract validation, the subprocess fixture in `tests/test_replay.py`
+also records Python stacks inside `python -m onyx.replay` and its synthetic
+generator. Only the fixture prepends `tests/replay_watch` to the child
+`PYTHONPATH`. The startup hook samples every 30 seconds into a private
+directory for that invocation. This does not change production replay
+commands or apply a deadline to real image generation.
+
+When the fixture is active, the snapshot shows `[replay]`, `[generator]`
+and `[pytest]`. Each nested process contributes at most seven locations
+per thread for up to two threads. The 2,000-character total limit and
+outer cleanup deadline still apply. Interpret the markers as follows.
+
+- `no startup marker` means no hook record was available. The interpreter
+  might not have launched or reached the hook.
+- `started` means Python reached the hook. Look for `source_tree_identity`,
+  `communicate`, `memory_bytes` or `__exit__` to locate the wait. A generator
+  frame can explain why replay is still waiting.
+- `atexit` means the hook's exit callback ran. If replay still waits on
+  output, check whether a descendant inherited a pipe. The marker alone
+  cannot establish that a process exited or identify a pipe owner.
+
+Frames are periodic samples. Startup and exit markers can be newer than
+the last stack. The temporary files disappear after each completed replay
+or when the validator cleans up after a timeout.
+
 ## Model preparation
 
 Follow the [first-image guide](QUICKSTART.md) to download and convert the pinned checkpoint.

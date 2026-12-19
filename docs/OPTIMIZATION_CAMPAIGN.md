@@ -461,3 +461,16 @@ enough evidence to determine their cause.
 
 [Procedure and limits](../kernel-agent/contract-ci-pytest.md) ·
 [Local samples](../benchmarks/results/m5-max-36gb-ci-pytest-v1.json)
+
+## Replay subprocess diagnostics
+
+The original Python watchdog caught pytest waiting for a replay pipe
+without showing what the child was doing. The [nested snapshots](VALIDATION.md#nested-replay-tests)
+now include the replay and synthetic generator during contract validation.
+Both timed-out generator trials showed the live generator frame. The
+stock worker showed neither. Median local wall for the eight replay
+tests increased from 1.0783 to 1.1149 s (+3.40%). All 96 timed replays
+matched the fixture PNG digest. This measures test overhead only.
+
+[Procedure and limitations](../kernel-agent/contract-ci-replay.md) ·
+[Timings and controlled stalls](../benchmarks/results/m5-max-36gb-ci-replay-v1.json)
