@@ -546,3 +546,18 @@ exceeded 12.9 GiB, so that resolution also keeps the original worker.
 
 [Procedure and scope](../kernel-agent/contract-reference-preparation.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-reference-preparation-v1.json)
+
+## Reference VAE batch order
+
+The low-memory teapot encoder handles 25 tiles in five rows. Each row
+runs four tiles together and one separately. Crossing row boundaries
+to fill seven batches changed raw FP32 tiles, blended moments and
+both sampled latents on the first real image. The standard tests
+passed, so the [real-weight probe](../kernel-agent/contract-reference-vae-batches.md#reproduction)
+checks these values before a full edit.
+
+Running the same ten batches with full batches first preserved all
+tested outputs. Encoder time fell 6.61% and standalone preparation
+fell 4.68% on M5 Max 36 GiB. Full 1024² edits took 40.774 vs 40.620 s.
+The 0.377% change was smaller than the observed 0.436% spread. The
+original order remains in use. [Measured blocks and hashes](../benchmarks/results/m5-max-36gb-reference-vae-batches-v1.json)
