@@ -474,3 +474,20 @@ matched the fixture PNG digest. This measures test overhead only.
 
 [Procedure and limitations](../kernel-agent/contract-ci-replay.md) ·
 [Timings and controlled stalls](../benchmarks/results/m5-max-36gb-ci-replay-v1.json)
+
+## Replay process-tree memory on macOS
+
+The locked psutil computed USS but exposed no physical footprint.
+Using macOS rusage v0 recovered physical peaks in 48/48 timed replays
+on M5 Max, up from 0/48. A single child memory read took 1.838 µs
+instead of 12.450 µs (−85.24%). The six-test suite took 1.0642 s
+instead of 1.0593 s (+0.46%). The change improves measurement coverage.
+Inference performance was outside this comparison.
+
+On four 1024² H3 teapot requests, physical peaks agreed with the
+release reader within 0.80%. Both output hashes matched the release.
+Compare [like memory metrics](VALIDATION.md#replay-peak-memory)
+when reviewing historical records that fell back to RSS.
+
+[Procedure and rejected exit check](../kernel-agent/contract-replay-footprint.md) ·
+[Raw measurements](../benchmarks/results/m5-max-36gb-replay-footprint-v1.json)

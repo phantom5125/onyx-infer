@@ -1,0 +1,911 @@
+{
+  "issue": 91,
+  "method": "kernel-agent/contract-replay-footprint.md",
+  "observation": {
+    "platform": "27.2.1",
+    "psutil": "7.2.2",
+    "fields": ["rss", "vms", "pfaults", "pageins", "uss"],
+    "rows": [{"us_per_call": 54.3125, "rss_present": 100, "footprint_present": 0}, {"us_per_call": 54.39792, "rss_present": 100, "footprint_present": 0}, {"us_per_call": 53.45292, "rss_present": 100, "footprint_present": 0}],
+    "records": [
+      {"process_peak_rss": 475136, "process_peak_physical_footprint": 0, "peak_memory_bytes": 475136},
+      {"process_peak_rss": 606208, "process_peak_physical_footprint": 0, "peak_memory_bytes": 606208},
+      {"process_peak_rss": 475136, "process_peak_physical_footprint": 0, "peak_memory_bytes": 475136},
+      {"process_peak_rss": 557056, "process_peak_physical_footprint": 0, "peak_memory_bytes": 557056},
+      {"process_peak_rss": 475136, "process_peak_physical_footprint": 0, "peak_memory_bytes": 475136},
+      {"process_peak_rss": 622592, "process_peak_physical_footprint": 0, "peak_memory_bytes": 622592},
+      {"process_peak_rss": 458752, "process_peak_physical_footprint": 0, "peak_memory_bytes": 458752},
+      {"process_peak_rss": 655360, "process_peak_physical_footprint": 0, "peak_memory_bytes": 655360}
+    ]
+  },
+  "rejected": {
+    "status_check": {
+      "parent": "0bd387d",
+      "date": "2026-12-20",
+      "host": "M5 Max 36 GiB",
+      "macos": "27.2.1",
+      "python": "3.13.18",
+      "psutil": "7.2.2",
+      "stock": "97d9851b4e5633a3d32e74c189aa643f7e8c2146993870e61597c4e0192a63e2",
+      "candidate": "470339ad019e6eadf19595beec9e417872a3d1df912790d173e29c09c7371b88",
+      "order": ["ABBA", "BAAB", "ABBA"],
+      "swap_start": 6344933376,
+      "tree": {"touched_mib": [32, 64], "rss": 136724480, "physical": 117261416, "release": 117261416, "cleaned_up": true},
+      "read_us": [
+        {
+          "warmups": [{"value": 12.595917, "batch_us_per_read": [14.259375, 13.220834, 12.820958, 12.551209, 12.410667, 12.48375, 12.775583, 12.595917, 12.51525]}, {"value": 1.910166, "batch_us_per_read": [1.810292, 1.808459, 1.904666, 1.948792, 1.941458, 1.937083, 1.938, 1.910166, 1.81775]}],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.563792,
+              "batch_us_per_read": [12.744083, 12.789042, 12.499334, 12.487625, 12.563792, 12.667541, 12.458125, 12.554333, 12.585]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.812416,
+              "batch_us_per_read": [2.056667, 1.864667, 1.807958, 1.807583, 1.796917, 1.797708, 1.83225, 1.812416, 1.813292]
+            },
+            {"arm": "B", "block": 1, "value": 1.83725, "batch_us_per_read": [1.83725, 1.823792, 1.822458, 1.818708, 1.810958, 1.94175, 1.9485, 1.941958, 1.93725]},
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.588792,
+              "batch_us_per_read": [13.069334, 12.38, 12.823583, 12.577792, 12.645667, 12.821083, 12.56575, 12.496917, 12.588792]
+            },
+            {"arm": "B", "block": 2, "value": 1.999042, "batch_us_per_read": [2.025375, 2.00275, 2.005291, 1.999042, 1.996042, 2.023041, 1.989625, 1.98975, 1.996625]},
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.626083,
+              "batch_us_per_read": [12.475125, 12.519667, 12.798208, 12.726375, 12.777042, 12.234083, 12.626083, 12.597667, 12.739042]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.572792,
+              "batch_us_per_read": [12.49025, 12.478, 12.592667, 12.710542, 12.779917, 12.343125, 12.483292, 12.572792, 12.686709]
+            },
+            {"arm": "B", "block": 2, "value": 1.840792, "batch_us_per_read": [2.179375, 2.16175, 2.160792, 1.840792, 1.806291, 1.80325, 1.805542, 1.804958, 1.895708]},
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.556042,
+              "batch_us_per_read": [12.449375, 12.613334, 12.710459, 12.920042, 12.549542, 12.44625, 12.556042, 12.634084, 12.430583]
+            },
+            {"arm": "B", "block": 3, "value": 1.865084, "batch_us_per_read": [2.109625, 2.06425, 1.8665, 1.862917, 1.864583, 1.872, 1.865084, 1.840791, 1.812208]},
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.908708,
+              "batch_us_per_read": [1.978084, 1.908708, 1.901042, 1.907916, 1.90025, 1.920083, 1.904334, 1.935791, 1.910541]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.569583,
+              "batch_us_per_read": [13.919542, 12.894125, 12.706041, 12.569583, 12.511417, 12.623667, 12.495833, 12.490375, 12.511625]
+            }
+          ],
+          "A": {"block_medians": [12.576291999999999, 12.5994375, 12.5628125], "median": 12.576291999999999, "spread": 0.0029153503644188117},
+          "B": {"block_medians": [1.824833, 1.9199169999999999, 1.8868960000000001], "median": 1.8868960000000001, "spread": 0.05210558993617487}
+        },
+        {
+          "warmups": [{"value": 12.495958, "batch_us_per_read": [12.528833, 12.478166, 12.545791, 12.420125, 12.32975, 12.535666, 12.495958, 12.546416, 12.444792]}, {"value": 1.829292, "batch_us_per_read": [1.903166, 1.819584, 1.8235, 1.829292, 1.818292, 1.825458, 1.860625, 1.833417, 1.829458]}],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.558459,
+              "batch_us_per_read": [12.863958, 12.581875, 12.558459, 12.259583, 12.435667, 12.570625, 12.589916, 12.422416, 12.3895]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.861833,
+              "batch_us_per_read": [1.931917, 1.899458, 1.899333, 1.899875, 1.850583, 1.843458, 1.841042, 1.839958, 1.861833]
+            },
+            {"arm": "B", "block": 1, "value": 1.833833, "batch_us_per_read": [2.0875, 2.059333, 1.833833, 1.828917, 1.828375, 1.829667, 1.844708, 1.847834, 1.818625]},
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.602583,
+              "batch_us_per_read": [12.385584, 12.462667, 12.746083, 12.643709, 12.962708, 12.602583, 12.369125, 12.790417, 12.487167]
+            },
+            {"arm": "B", "block": 2, "value": 1.85275, "batch_us_per_read": [1.990084, 1.85275, 1.815959, 1.813125, 1.813458, 1.813916, 1.879334, 1.913584, 1.906166]},
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.643667,
+              "batch_us_per_read": [12.496667, 12.6895, 12.584959, 12.516792, 12.656458, 12.838208, 12.689792, 12.534041, 12.643667]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.568125,
+              "batch_us_per_read": [12.678125, 12.452833, 12.481917, 12.568125, 12.627584, 12.627459, 12.33725, 12.673667, 12.518083]
+            },
+            {"arm": "B", "block": 2, "value": 1.924917, "batch_us_per_read": [1.924917, 1.834083, 1.832458, 1.832916, 1.846292, 1.929166, 2.042, 2.040209, 2.035]},
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.638,
+              "batch_us_per_read": [12.360208, 12.5525, 12.730083, 12.676, 12.695125, 12.325417, 12.513542, 12.667334, 12.638]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.899959,
+              "batch_us_per_read": [1.853667, 1.839917, 1.831166, 1.842416, 1.907375, 1.908541, 1.905708, 1.899959, 1.900292]
+            },
+            {"arm": "B", "block": 3, "value": 1.998416, "batch_us_per_read": [2.087834, 2.062416, 2.067583, 2.013333, 1.991791, 1.998416, 1.992875, 1.93675, 1.833]},
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.660667,
+              "batch_us_per_read": [12.946916, 12.479541, 12.629291, 12.660667, 12.77525, 12.705917, 12.450875, 12.78375, 12.567209]
+            }
+          ],
+          "A": {"block_medians": [12.580521, 12.605896000000001, 12.649333500000001], "median": 12.605896000000001, "spread": 0.0054697655208397755},
+          "B": {"block_medians": [1.847833, 1.8888335, 1.9491874999999999], "median": 1.8888335, "spread": 0.054850465382964675}
+        }
+      ],
+      "rapid_exits": 50,
+      "suite_s": [
+        {
+          "warmups": [
+            {
+              "value": 1.065165167208761,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37896209},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36863625},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36629916},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36325333},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37701250},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36721791},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36524958},
+                {"rss": 491520, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36491959}
+              ]
+            },
+            {
+              "value": 1.0644695409573615,
+              "records": [
+                {"rss": 475136, "physical": 196704, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36521083},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36713542},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36837291},
+                {"rss": 491520, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36753542},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37161166},
+                {"rss": 491520, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36718916},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36985333},
+                {"rss": 573440, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36549125}
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 1.0585807501338422,
+              "records": [
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36823375},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36867500},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36855333},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36284625},
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37465625},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36697125},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36384500},
+                {"rss": 458752, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36619708}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.0593566251918674,
+              "records": [
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36571458},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 38007209},
+                {"rss": 524288, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36078666},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36674000},
+                {"rss": 622592, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37165208},
+                {"rss": 606208, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36524417},
+                {"rss": 557056, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36871792},
+                {"rss": 573440, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36443333}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.0652349591255188,
+              "records": [
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36787750},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37099250},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36992416},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36308708},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37504875},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36825959},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36694583},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36714750}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 1.0541040417738259,
+              "records": [
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37130292},
+                {"rss": 524288, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36714500},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36996958},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36224792},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37730625},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 35970750},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36916583},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36587875}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.0829247501678765,
+              "records": [
+                {"rss": 655360, "physical": 196704, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36392208},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36713917},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36486042},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36718584},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 41611792},
+                {"rss": 606208, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36723167},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37319875},
+                {"rss": 622592, "physical": 229448, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 40125834}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 1.054372999817133,
+              "records": [
+                {"rss": 638976, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36520250},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36867584},
+                {"rss": 573440, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36367917},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36666166},
+                {"rss": 606208, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37697041},
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37070667},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36397167},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36679125}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 1.0514837922528386,
+              "records": [
+                {"rss": 638976, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36496917},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36526791},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36471958},
+                {"rss": 606208, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36669208},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 39637833},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36746666},
+                {"rss": 524288, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36785834},
+                {"rss": 442368, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36155541}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.0760871670208871,
+              "records": [
+                {"rss": 540672, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36450208},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 38223667},
+                {"rss": 655360, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36641375},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36373125},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37677458},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36193208},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 40869208},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36623083}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 1.0566310840658844,
+              "records": [
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36565792},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36395625},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 38463000},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 39041208},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37130125},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36596000},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37024250},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 35631917}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.0651563750579953,
+              "records": [
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36600833},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36604834},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36692417},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36478666},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37664250},
+                {"rss": 524288, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36952541},
+                {"rss": 589824, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 38629084},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36701875}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.069178625009954,
+              "records": [
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36503000},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36710084},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36870916},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36641250},
+                {"rss": 606208, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 40984291},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36865000},
+                {"rss": 655360, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 39231209},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36596084}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 1.0584388747811317,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37317541},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36488667},
+                {"rss": 524288, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36537542},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36745333},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37286292},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37082333},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 38934917},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36803500}
+              ]
+            }
+          ],
+          "A": {"block_medians": [1.056342395953834, 1.0529283960349858, 1.057534979423508], "median": 1.056342395953834, "spread": 0.004375020567276344},
+          "B": {"block_medians": [1.062295792158693, 1.0795059585943818, 1.0671675000339746], "median": 1.0671675000339746, "spread": 0.016200917449475938}
+        }
+      ],
+      "fixture_png": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_end": 6344933376
+    },
+    "longer_read_batches": {
+      "parent": "0bd387d",
+      "date": "2026-12-20",
+      "host": "M5 Max 36 GiB",
+      "macos": "27.2.1",
+      "python": "3.13.18",
+      "psutil": "7.2.2",
+      "stock": "97d9851b4e5633a3d32e74c189aa643f7e8c2146993870e61597c4e0192a63e2",
+      "candidate": "470339ad019e6eadf19595beec9e417872a3d1df912790d173e29c09c7371b88",
+      "order": ["ABBA", "BAAB", "ABBA"],
+      "swap_start": 6344933376,
+      "tree": {"touched_mib": [32, 64], "rss": 136757248, "physical": 117294184, "release": 117294184, "cleaned_up": true},
+      "read_us": [
+        {
+          "warmups": [
+            {
+              "value": 12.508951416666667,
+              "batch_us_per_read": [12.77184025, 12.5037535, 12.531621583333333, 12.490458333333333, 12.505461833333333, 12.451305583333333, 12.5164965, 12.508951416666667, 12.512517416666666]
+            },
+            {
+              "value": 1.8714965,
+              "batch_us_per_read": [1.875882, 1.85140975, 1.8754791666666666, 1.8714965, 1.878118, 1.8697950833333334, 1.8648125, 1.8787083333333334, 1.8667708333333333]
+            }
+          ],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.602600666666667,
+              "batch_us_per_read": [12.634635416666667, 12.57433675, 12.595197916666667, 12.62521875, 12.687013833333333, 12.580284666666667, 12.607885416666667, 12.602600666666667, 12.599236166666667]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.8722743333333334,
+              "batch_us_per_read": [1.8774825833333333, 1.8743645833333333, 1.877125, 1.86534375, 1.8719166666666667, 1.8667604166666667, 1.8722743333333334, 1.8617291666666667, 1.8729583333333333]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.87146525,
+              "batch_us_per_read": [1.8723645833333333, 1.8661805, 1.8806285, 1.87146525, 1.8705520833333333, 1.8714236666666666, 1.8738229166666667, 1.8748541666666667, 1.8692604166666666]
+            },
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.62028825,
+              "batch_us_per_read": [12.643371583333334, 12.603027833333334, 12.62028825, 12.62425, 12.566201416666667, 12.663190916666666, 12.602059, 12.595965333333334, 12.70165275]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.8708333333333333,
+              "batch_us_per_read": [1.8711944166666667, 1.8708333333333333, 1.8740416666666666, 1.8665416666666668, 1.8691180833333334, 1.871993, 1.8702673333333333, 1.8732985833333333, 1.86584375]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.615086833333333,
+              "batch_us_per_read": [12.609913166666667, 12.628666666666666, 12.615086833333333, 12.620809083333333, 12.60078125, 12.6411945, 12.554243083333333, 12.6142535, 12.616805583333333]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.608114583333334,
+              "batch_us_per_read": [12.611142333333333, 12.608114583333334, 12.603826333333334, 12.672013916666666, 12.596524333333333, 12.594173583333333, 12.729385416666666, 12.635642333333333, 12.58153125]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.87340275,
+              "batch_us_per_read": [1.8768020833333334, 1.8727986666666667, 1.8801215833333333, 1.8725833333333333, 1.871243, 1.87575, 1.8752048333333333, 1.87340275, 1.86933675]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.632385416666667,
+              "batch_us_per_read": [12.647083333333333, 12.632385416666667, 12.63609025, 12.625607666666667, 12.630961833333334, 12.632326416666666, 12.67259375, 12.612010416666667, 12.649513916666667]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.8733958333333334,
+              "batch_us_per_read": [1.88164925, 1.881309, 1.8733958333333334, 1.8773819166666668, 1.8721875, 1.8733785, 1.8740208333333332, 1.8704166666666666, 1.8709548333333332]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.8739444166666666,
+              "batch_us_per_read": [1.8739444166666666, 1.8698541666666666, 1.88266325, 1.8729028333333333, 1.8725764166666667, 1.883632, 1.8720139166666667, 1.8774583333333332, 1.88334025]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.623152833333334,
+              "batch_us_per_read": [12.653829833333333, 12.733145833333333, 12.61821875, 12.623152833333334, 12.60078125, 12.637232666666666, 12.57559375, 12.6584305, 12.58684725]
+            }
+          ],
+          "A": {"block_medians": [12.611444458333334, 12.611600708333334, 12.627769125], "median": 12.611600708333334, "spread": 0.0012944327448454196},
+          "B": {"block_medians": [1.8718697916666667, 1.8721180416666665, 1.8736701249999999], "median": 1.8721180416666665, "spread": 0.0009617834217678922}
+        }
+      ],
+      "rapid_exits": 50,
+      "swap_end": 6344933376
+    },
+    "h3": [
+      {
+        "rss": 1784643584,
+        "physical": 5237198328,
+        "source": "proc_pid_rusage",
+        "samples": 419,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 15017967375,
+        "cache": "cold",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5205511672,
+        "release_samples": 408,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1418}
+      },
+      {
+        "rss": 2070282240,
+        "physical": 0,
+        "source": "unavailable",
+        "samples": 308,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 11251284416,
+        "cache": "warm",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5139762608,
+        "release_samples": 299,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1269}
+      }
+    ],
+    "short_children": 240,
+    "invalidations": 16
+  },
+  "candidate": {
+    "task_check": {
+      "parent": "0bd387d",
+      "date": "2026-12-20",
+      "host": "M5 Max 36 GiB",
+      "macos": "27.2.1",
+      "python": "3.13.18",
+      "psutil": "7.2.2",
+      "stock": "97d9851b4e5633a3d32e74c189aa643f7e8c2146993870e61597c4e0192a63e2",
+      "candidate": "053b84528fc0664d230f1a5c4e7926a6ad8ffa6990521b028719a0398bdf278d",
+      "order": ["ABBA", "BAAB", "ABBA"],
+      "swap_start": 6344933376,
+      "tree": {"touched_mib": [32, 64], "rss": 136724480, "physical": 117261416, "release": 117261416, "cleaned_up": true},
+      "read_us": [
+        {
+          "warmups": [
+            {
+              "value": 12.523208333333333,
+              "batch_us_per_read": [12.806989583333333, 12.523208333333333, 12.482618083333334, 12.504538166666666, 12.473430583333334, 12.498795083333333, 12.816100666666667, 12.66928825, 12.816357583333334]
+            },
+            {
+              "value": 1.8275034166666666,
+              "batch_us_per_read": [1.8275034166666666, 1.8413541666666666, 1.836941, 1.8325590833333334, 1.8450694166666666, 1.8262916666666666, 1.8270799166666667, 1.82603825, 1.8233264166666667]
+            }
+          ],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.445506916666666,
+              "batch_us_per_read": [12.540701416666666, 12.49272225, 12.47765975, 12.472854166666666, 12.43003125, 12.441545083333333, 12.414614583333334, 12.445506916666666, 12.416173666666667]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.8374548333333334,
+              "batch_us_per_read": [1.8382534166666666, 1.8358264166666667, 1.8374548333333334, 1.8382604166666667, 1.8361006666666666, 1.8546840833333333, 1.9625485833333334, 1.832132, 1.830184]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.8356770833333333,
+              "batch_us_per_read": [1.8333785, 1.8362986666666667, 1.8335139166666667, 1.8289096666666667, 1.8373195, 1.8356770833333333, 1.8376145833333333, 1.83015625, 1.83616325]
+            },
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 12.454493083333332,
+              "batch_us_per_read": [12.48965625, 12.446111083333333, 12.441618083333333, 12.457565916666667, 12.480107583333334, 12.42897225, 12.46096525, 12.410048583333333, 12.454493083333332]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.8378645833333334,
+              "batch_us_per_read": [1.8358264166666667, 1.8468924166666667, 1.8512395833333333, 1.8346631666666666, 1.8398889166666668, 1.83484375, 1.8339895833333333, 1.8460416666666666, 1.8378645833333334]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.448076416666666,
+              "batch_us_per_read": [12.633583333333334, 12.448076416666666, 12.422864583333334, 12.42984725, 12.442427083333333, 12.436732666666666, 12.451083333333333, 12.448559083333333, 12.6340625]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 12.440777833333334,
+              "batch_us_per_read": [12.44928125, 12.466850666666666, 12.42796875, 12.464041666666667, 12.440777833333334, 12.407451416666667, 12.43778475, 12.452579833333333, 12.429291666666666]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.8377014166666668,
+              "batch_us_per_read": [1.842875, 1.8332256666666666, 1.8383854166666667, 1.8377950833333334, 1.8270069166666667, 1.8377014166666668, 1.8356145833333333, 1.8331979166666668, 1.8386145833333334]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.49234025,
+              "batch_us_per_read": [12.485763833333333, 12.500875, 12.510256916666666, 12.527850666666666, 12.471052083333333, 12.520607666666667, 12.464944416666667, 12.49234025, 12.458385416666667]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.8496423333333334,
+              "batch_us_per_read": [1.872434, 1.8561979166666667, 1.8429618333333333, 1.8596423333333334, 1.8490485833333334, 1.8446354166666667, 1.8556076666666668, 1.8442326666666666, 1.8496423333333334]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.8512083333333333,
+              "batch_us_per_read": [1.84672225, 1.853684, 1.87103125, 1.849316, 1.8607881666666666, 1.8486735833333334, 1.85253475, 1.8512083333333333, 1.8498055]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 12.48184725,
+              "batch_us_per_read": [12.53972575, 12.475819416666667, 12.496427083333334, 12.465871583333334, 12.50484725, 12.56128125, 12.473770833333333, 12.48184725, 12.470024333333333]
+            }
+          ],
+          "A": {"block_medians": [12.45, 12.444427125, 12.48709375], "median": 12.45, "spread": 0.0034285728520426773},
+          "B": {"block_medians": [1.8365659583333334, 1.837783, 1.8504253333333334], "median": 1.837783, "spread": 0.007546352984010074}
+        }
+      ],
+      "rapid_exits": 50,
+      "suite_s": [
+        {
+          "warmups": [
+            {
+              "value": 1.0606092503294349,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36638708},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36627125},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36814500},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36538917},
+                {"rss": 30244864, "physical": 0, "source": "psutil", "samples": 2, "wall_ns": 41552500},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36390375},
+                {"rss": 671744, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37071667},
+                {"rss": 589824, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36797375}
+              ]
+            },
+            {
+              "value": 1.0679318327456713,
+              "records": [
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36636166},
+                {"rss": 622592, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36550084},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36345167},
+                {"rss": 458752, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36486583},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37370708},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37160458},
+                {"rss": 475136, "physical": 196704, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36364167},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36724708}
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 1.0541775841265917,
+              "records": [
+                {"rss": 606208, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37250458},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36447916},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36745750},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36521791},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37192917},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 39050125},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 38807292},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36374625}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.0654620002023876,
+              "records": [
+                {"rss": 524288, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36651709},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36812708},
+                {"rss": 606208, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36734417},
+                {"rss": 540672, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36350416},
+                {"rss": 524288, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36984792},
+                {"rss": 557056, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36596291},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36211958},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36815417}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 1,
+              "value": 1.0629542917013168,
+              "records": [
+                {"rss": 458752, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37969583},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36275666},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36226333},
+                {"rss": 491520, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36773667},
+                {"rss": 557056, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37354166},
+                {"rss": 638976, "physical": 229448, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36771334},
+                {"rss": 557056, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36838667},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36287875}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 1,
+              "value": 1.0662364172749221,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36708542},
+                {"rss": 491520, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36567875},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37639875},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 38830458},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37193250},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36538917},
+                {"rss": 606208, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36572250},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36361708}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.066162666771561,
+              "records": [
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36617792},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36833875},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36722333},
+                {"rss": 491520, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37226708},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36852458},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36692000},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37018458},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 38472958}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 1.0556999580003321,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 38948625},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36664416},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36945209},
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36532083},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37453375},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36335875},
+                {"rss": 507904, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 39004208},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36672083}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 2,
+              "value": 1.0540094580501318,
+              "records": [
+                {"rss": 573440, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36055000},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36789958},
+                {"rss": 622592, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36719792},
+                {"rss": 573440, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36461709},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37204459},
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36591666},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36620916},
+                {"rss": 393216, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36517083}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 2,
+              "value": 1.0658024167641997,
+              "records": [
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36476875},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36990083},
+                {"rss": 655360, "physical": 229448, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36498375},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36880417},
+                {"rss": 30408704, "physical": 18104848, "source": "proc_pid_rusage", "samples": 2, "wall_ns": 42102292},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36686375},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36405916},
+                {"rss": 524288, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36634417}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 1.0660180831328034,
+              "records": [
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 42266500},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36615792},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36652667},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36618875},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37530083},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36558083},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36876042},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36699708}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.0603383327834308,
+              "records": [
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36656708},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36822375},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36837834},
+                {"rss": 622592, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36438458},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36960875},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36650000},
+                {"rss": 475136, "physical": 213064, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36274250},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36866750}
+              ]
+            },
+            {
+              "arm": "B",
+              "block": 3,
+              "value": 1.0629528746940196,
+              "records": [
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36263875},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36922917},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36588709},
+                {"rss": 573440, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36947125},
+                {"rss": 475136, "physical": 196680, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37064958},
+                {"rss": 475136, "physical": 180296, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36502667},
+                {"rss": 475136, "physical": 213088, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 37174958},
+                {"rss": 540672, "physical": 229472, "source": "proc_pid_rusage", "samples": 1, "wall_ns": 36227458}
+              ]
+            },
+            {
+              "arm": "A",
+              "block": 3,
+              "value": 1.0525636672973633,
+              "records": [
+                {"rss": 655360, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36636666},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36440792},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36891542},
+                {"rss": 557056, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36012667},
+                {"rss": 458752, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 37722583},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36528375},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36762625},
+                {"rss": 475136, "physical": 0, "source": "psutil", "samples": 1, "wall_ns": 36782791}
+              ]
+            }
+          ],
+          "A": {"block_medians": [1.060207000700757, 1.054854708025232, 1.0592908752150834], "median": 1.0592908752150834, "spread": 0.005073961972966723},
+          "B": {"block_medians": [1.0642081459518522, 1.0659825417678803, 1.0616456037387252], "median": 1.0642081459518522, "spread": 0.00408510901743675}
+        }
+      ],
+      "fixture_png": "4a0de61aabb6cdf83d5fd33361629333efad9995da7cdafe313dbe7d862554b3",
+      "swap_end": 6344933376
+    },
+    "h3": [
+      {
+        "rss": 1888206848,
+        "physical": 5232709184,
+        "source": "proc_pid_rusage",
+        "samples": 416,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 15021998291,
+        "cache": "cold",
+        "modulation": "miss",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5212278312,
+        "release_samples": 402,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1418}
+      },
+      {
+        "rss": 2137505792,
+        "physical": 5135306136,
+        "source": "proc_pid_rusage",
+        "samples": 320,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 11344525500,
+        "cache": "warm",
+        "modulation": "hit",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5142318464,
+        "release_samples": 304,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1269}
+      },
+      {
+        "rss": 2158329856,
+        "physical": 5214801376,
+        "source": "proc_pid_rusage",
+        "samples": 317,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 11188757542,
+        "cache": "warm",
+        "modulation": "hit",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5187931616,
+        "release_samples": 306,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1269}
+      },
+      {
+        "rss": 2132901888,
+        "physical": 5135928800,
+        "source": "proc_pid_rusage",
+        "samples": 315,
+        "png": "6fa24b90ed429f699f8ff39b6f46361bb0a6ddba0a68bdc72ccde0f37efbf3ac",
+        "wall_ns": 11219011416,
+        "cache": "warm",
+        "modulation": "hit",
+        "latent": "f3dba5584baa22d89d16b8400ddea049741fa098aa4130d47a20cfc66b047b03",
+        "release_physical": 5176921496,
+        "release_samples": 302,
+        "swap_delta": 0,
+        "foreign_count": 0,
+        "joined": true,
+        "cache_info": {"weight_cache_budget_bytes": 0, "graph_cache_hits": 1269}
+      }
+    ],
+    "short_children": 240,
+    "invalidations": 0
+  }
+}

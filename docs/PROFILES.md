@@ -86,6 +86,11 @@ The native launcher reports `reference_vae_cache` in reference order with `hit`,
 | `numeric_equal_to` | `m5-fast` and `speed-focus` declare their tolerance to the `max-quality` output |
 | `interleaved` | Profiles rotate through the measurement order |
 
+The matrix runner uses the [replay memory sampler](VALIDATION.md#replay-peak-memory).
+Check per-run `peak_footprint_bytes` before comparing `peak_process_bytes`
+across revisions. A zero footprint selects `peak_rss_bytes`. Compare RSS
+on both sides or rerun the matrix when older rows used this fallback.
+
 The `speed-focus` speed gate uses a 3% median margin against comparable groups. A result within the margin is accepted. A slower result beyond both the margin and observed dispersion is rejected. Missing comparisons or excessive dispersion are inconclusive. Report inconclusive results explicitly.
 
 Matrices bind to the registry SHA-256, the native binary hash, and the source revision. The checker rejects a mismatched registry. A historical VAE matrix remains available for comparison of the original experiment. Run warmups per resolution and rotate profile order during measured runs. The initial fixed order biased the 4096×4096 resident comparison by 12.2%.
