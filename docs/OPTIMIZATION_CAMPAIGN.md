@@ -516,3 +516,33 @@ bytes. Storage and OS cache behavior may affect the gain.
 
 [Method and scope](../kernel-agent/contract-dit-warm-reference.md) ·
 [Measurements](../benchmarks/results/m5-max-36gb-dit-warm-reference-v1.json)
+
+## Single-reference preparation
+
+After the warm DiT change, the remaining physical peak occurred
+before denoising. Immediately after VAE encoding, MLX reported
+1.375 GiB of active buffers and 10.224 GiB of cached free buffers.
+Releasing vision weights only moved more bytes into the free cache.
+A single flush before VAE encoding still left an 11.91 GiB peak.
+
+For 1024² output and one reference on M5 Max 36 GiB, the low-memory
+worker now limits
+MLX free-buffer caching to 1,536 MiB. The 1024² teapot edit used a
+warm modulation table, one gallery teapot image and seed 42.
+
+| Median | Previous low-memory | Limited cache | Change |
+| --- | ---: | ---: | ---: |
+| Standalone worker physical peak (GiB) | 12.083 | 5.879 | −51.35% |
+| Standalone worker wall (s) | 1.589 | 2.168 | +36.46% |
+| Full edit sampled process-tree peak (GiB) | 12.156 | 6.026 | −50.43% |
+| Full edit wall (s) | 39.228 | 39.784 | +1.42% |
+
+All three interleaved blocks reduced the full peak. All 12 timed
+edits matched the conditioning, embeddings, noise, latent and PNG.
+The memory savings cost about 0.56 s per edit. Forcing this limit
+on two images added about 1.3 s in isolated checks. Multi-image
+requests retain their existing policy. On a 4096² edit the DiT peak
+exceeded 12.9 GiB, so that resolution also keeps the original worker.
+
+[Procedure and scope](../kernel-agent/contract-reference-preparation.md) ·
+[Raw measurements](../benchmarks/results/m5-max-36gb-reference-preparation-v1.json)

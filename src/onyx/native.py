@@ -37,6 +37,13 @@ VAE_NUMERIC_PATHS = {
 DIT_ATTENTION_MODES = ("dense", "block-sparse")
 
 
+def reference_worker(priority: str | None, reference_count: int, width: int, height: int) -> str:
+    # Keep the source-hashed performance cache implementation unchanged.
+    if priority == "low-memory" and reference_count == 1 and width == height == 1024:
+        return "onyx.reference.low_memory_conditioning"
+    return "onyx.reference.conditioning"
+
+
 def resolve_modulation_cache(requested: Path | None, disabled: bool) -> Path | None:
     """Return the modulation cache directory, or None to compute the tables on every request."""
     if disabled:
@@ -196,7 +203,8 @@ def generate(argv=None, *, prepared_text=None):
                 "vision_cache": str(vision_cache) if vision_cache is not None else None,
             }))
             start = time.monotonic()
-            subprocess.run([sys.executable, "-m", "onyx.reference.conditioning", str(work)], check=True)
+            module = reference_worker(args.priority, len(args.reference), args.width, args.height)
+            subprocess.run([sys.executable, "-m", module, str(work)], check=True)
             timings["references"] = time.monotonic() - start
             if vae_cache is not None:
                 reference_vae_status = json.loads((work / "reference-vae-cache.json").read_text())

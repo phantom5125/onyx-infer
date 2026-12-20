@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from onyx.native import main
+from onyx.native import main, reference_worker
 
 
 def test_native_rejects_more_than_16_references(capsys):
@@ -171,3 +171,33 @@ def test_reference_posterior_cache_reuses_parameters_before_sampling(monkeypatch
     assert new_key != identity
     assert get(key=new_key, version=new_id)[1] == "miss"
     assert conditioning.posterior_identity(new_id, {"different": 1}) != new_key
+
+
+@pytest.mark.parametrize("chip,gib,limits", [
+    ("Apple M5 Max", 36, [1536 << 20]),
+    ("Apple M5 Max", 48, []),
+    ("Apple M4 Max", 36, []),
+])
+def test_low_memory_reference_worker(monkeypatch, tmp_path, chip, gib, limits):
+    mx = pytest.importorskip("mlx.core")
+    from onyx.reference import low_memory_conditioning as worker
+
+    calls = []
+    monkeypatch.setattr(mx, "device_info", lambda: {"device_name": chip, "memory_size": gib << 30})
+    monkeypatch.setattr(mx, "set_cache_limit", calls.append)
+    monkeypatch.setattr(worker, "prepare", lambda *args: calls.append(args))
+    request = {
+        "models": str(tmp_path), "paths": ["single.jpg"],
+        "prompt_ids": [42, 7], "seed": 0, "vision_cache": None, "vae_cache": None,
+    }
+    (tmp_path / "reference-request.json").write_text(json.dumps(request))
+    worker.main(tmp_path)
+    assert calls == [*limits, (tmp_path, tmp_path, [42, 7], ["single.jpg"], 0)]
+
+
+def test_reference_worker_is_limited_to_single_low_memory_edits():
+    assert reference_worker("low-memory", 1, 1024, 1024) == "onyx.reference.low_memory_conditioning"
+    for priority, count in [("performance", 1), ("low-memory", 2), ("low-memory", 16), (None, 1)]:
+        assert reference_worker(priority, count, 1024, 1024) == "onyx.reference.conditioning"
+    for width, height in [(4096, 4096), (1024, 768), (768, 1024)]:
+        assert reference_worker("low-memory", 1, width, height) == "onyx.reference.conditioning"

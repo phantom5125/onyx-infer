@@ -50,6 +50,16 @@ On the development branch, `--reference-vae-cache DIR` opts into reuse during `-
 
 The native launcher reports `reference_vae_cache` in reference order with `hit`, `miss`, `write_failed` or `bypassed`. An empty list means no references or no option. Replay counts each status. Profiles without performance priority bypass reuse. If both conditioning flags use the same directory, their completed entries share the 256 MiB budget. The automatic 512 MiB vision cache is independent.
 
+### Low-memory reference preparation
+
+On the development branch, a 1024² edit with one reference under
+`--priority low-memory` on M5 Max 36 GiB runs preparation in a child
+with a 1,536 MiB MLX free-buffer cache limit. The allocator can reclaim excess cached bytes on a later
+allocation. Active tensors and the full process can exceed this size.
+Other output sizes, multiple references and other priorities keep their
+existing settings. The parent and native stages are unaffected. The child receives the same
+prompt tokens, image path and seed. [Measurements and tradeoffs](OPTIMIZATION_CAMPAIGN.md#single-reference-preparation)
+
 ## DiT numerical paths
 
 `--dit-attention dense` uses the default MPSGraph attention. `--dit-attention block-sparse` skips selected image K/V tiles in later denoising steps while preserving the text prefix and a grid of global tiles. It applies to text-only 4096×4096 H3 W4 with `--priority performance` on M5 Max with at least 36 GiB. Other configurations use dense attention, including 1K generation and reference edits. Replay records the observed DiT `numeric_path`. Match the request, attention option and build to reproduce a render. [Quality and timing measurements](OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
