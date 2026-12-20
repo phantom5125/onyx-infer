@@ -39,7 +39,8 @@ class RUsage(ctypes.Structure):
 
 class FootprintMonitor(ProcessMonitor):
     def __init__(self, process):
-        super().__init__(process)
+        # Preserve the release series’ best-effort sums on failed rusage reads.
+        super().__init__(process, require_complete_footprint=False)
         self.foreign = set()
         self.last_contention_check = 0.0
         self.error = None

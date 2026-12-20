@@ -129,6 +129,28 @@ Attach the JSON and Markdown files to pull requests or use the workflow artifact
 
 For every precision-sensitive change, also upload the original baseline and candidate PNGs directly to the pull request so reviewers can inspect them without running the model. Keep the request, model, seed, resolution, sampling steps, and execution profile fixed; record both revisions and output hashes beside the images. A hash proves identity, not visual quality, so it does not replace the image evidence. See [Generated-image evidence](../CONTRIBUTING.md#generated-image-evidence).
 
+### Replay peak memory
+
+Replay samples the process tree at entry, after each 20 ms wait and on
+shutdown. Each peak is the largest sampled sum across the root and its
+visible descendants. Short-lived allocations or entire processes can
+fall between polls. Separate peaks may occur at different times.
+
+- `process_peak_rss` comes from psutil. RSS can double count shared pages.
+- `process_peak_physical_footprint` uses macOS `proc_pid_rusage` v0.
+  Missing API support, a denied tree scan or a missing footprint for
+  a still-readable or inaccessible task makes this metric zero with
+  source `unavailable` for the run. A task that disappeared during the
+  read does not invalidate previous samples.
+- `peak_memory_bytes` and the CLI's `peak_bytes` select the physical
+  peak when available, otherwise the sampled RSS peak. If sampling
+  failed entirely both are zero. `memory_samples` counts nonempty polls.
+
+For older records with zero footprint, compare the RSS metric across
+both runs or remeasure. Treat either sum as a process-tree estimate.
+The separate release benchmark retains its own rusage reader and
+best-effort aggregation.
+
 ## Compare H3 runtimes on the same Mac
 
 Use the native build and W4 package from the [quickstart](QUICKSTART.md). Prepare a clean [h3-image-mlx checkout](https://github.com/Anionex/h3-image-mlx/tree/eccdf321cf009e7c636253f7a3a477f076b8314c) at that exact commit under `external/h3-image-mlx`, with its executable in `.venv/bin` inside the checkout and its pinned INT8 weights in `artifacts/models/community-int8`. The community runner checks the pin and file sizes, verifies the weights with the external CLI and validates the hardware against the target. For another Mac, supply its own target file.

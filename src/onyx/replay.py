@@ -1,4 +1,5 @@
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -61,8 +62,38 @@ def swap_bytes():
     return int(float(used) * 1024 * 1024)
 
 
+class _RUsage(ctypes.Structure):
+    """macOS sys/resource.h rusage_info_v0."""
+
+    _fields_ = [("uuid", ctypes.c_uint8 * 16)] + [
+        (name, ctypes.c_uint64)
+        for name in (
+            "user_time", "system_time", "pkg_idle_wkups", "interrupt_wkups",
+            "pageins", "wired_size", "resident_size", "phys_footprint",
+            "proc_start_abstime", "proc_exit_abstime",
+        )
+    ]
+
+
+def _load_proc_pid_rusage():
+    if sys.platform != "darwin":
+        return None
+    try:
+        query = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage
+    except (OSError, AttributeError):
+        return None
+    query.argtypes = (ctypes.c_int, ctypes.c_int, ctypes.POINTER(_RUsage))
+    query.restype = ctypes.c_int
+    return query
+
+
+_proc_pid_rusage = _load_proc_pid_rusage()
+
+
 class ProcessMonitor:
-    def __init__(self, process):
+    def __init__(self, process, *, require_complete_footprint=True):
+        self.require_complete_footprint = require_complete_footprint
+        self._footprint_complete = True
         self.process = process
         self.peak_rss = 0
         self.peak_footprint = 0
@@ -76,25 +107,44 @@ class ProcessMonitor:
             rss = process.memory_info().rss
         except psutil.Error:
             return 0, 0
-        try:
-            footprint = process.memory_full_info().phys_footprint
-        except (psutil.Error, AttributeError, OSError, RuntimeError):
-            # macOS can reject VM region queries for a child process.
-            footprint = 0
+        if _proc_pid_rusage is None:
+            return rss, 0
+        usage = _RUsage()
+        if _proc_pid_rusage(process.pid, 0, ctypes.byref(usage)) != 0:
+            return rss, 0
+        return rss, usage.phys_footprint
+
+    def _read_process(self, process):
+        rss, footprint = self.memory_bytes(process)
+        if self.require_complete_footprint and self._footprint_complete and not footprint:
+            # Recheck the task, not PID status. On macOS a torn-down task
+            # can still show up as idle before the parent reaps it.
+            try:
+                process.memory_info()
+            except psutil.NoSuchProcess:
+                return rss, 0
+            except psutil.Error:
+                pass  # A denied read cannot establish that the task exited.
+            self._footprint_complete = False
         return rss, footprint
 
     def sample(self):
-        rss, footprint = self.memory_bytes(self.process)
+        rss, footprint = self._read_process(self.process)
         try:
             children = self.process.children(recursive=True)
+        except psutil.NoSuchProcess:
+            children = ()
         except psutil.Error:
+            if self.require_complete_footprint:
+                self._footprint_complete = False
             children = ()
         for process in children:
-            child_rss, child_footprint = self.memory_bytes(process)
+            child_rss, child_footprint = self._read_process(process)
             rss += child_rss
             footprint += child_footprint
         self.peak_rss = max(self.peak_rss, rss)
-        self.peak_footprint = max(self.peak_footprint, footprint)
+        # Even an earlier complete peak can miss a larger inaccessible child.
+        self.peak_footprint = max(self.peak_footprint, footprint) if self._footprint_complete else 0
         if rss or footprint:
             self.samples += 1
 
@@ -247,8 +297,9 @@ def execute_case(case: Path, output_root: Path, command, args):
         if "token_count" in details:
             record.metrics.add(name="text_tokens", value=details["token_count"], unit="tokens", source="runner")
     record.metrics.add(name="process_peak_rss", value=peak_rss, unit="bytes", source="psutil")
-    record.metrics.add(name="process_peak_physical_footprint", value=peak_footprint, unit="bytes", source="psutil")
-    record.metrics.add(name="memory_samples", value=samples, unit="count", source="psutil")
+    record.metrics.add(name="process_peak_physical_footprint", value=peak_footprint, unit="bytes",
+                       source="proc_pid_rusage" if peak_footprint else "unavailable")
+    record.metrics.add(name="memory_samples", value=samples, unit="count", source="runner")
     record.metrics.add(name="swap_used_before", value=swap_before, unit="bytes", source="sysctl")
     record.metrics.add(name="swap_used_after", value=swap_bytes(), unit="bytes", source="sysctl")
     terminal = record.events.add()

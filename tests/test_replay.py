@@ -5,6 +5,7 @@ import sys
 import tempfile
 from contextlib import nullcontext
 from pathlib import Path
+from unittest.mock import Mock
 
 import psutil
 
@@ -62,6 +63,12 @@ def test_real_process_replay_and_output_verification(tmp_path):
     assert first["return_code"] == second["return_code"] == 0
     assert first["output_sha256"] == second["output_sha256"]
     record = trace_pb2.RunRecord.FromString(Path(second["run_record"]).read_bytes())
+    metrics = {metric.name: metric for metric in record.metrics}
+    rss = metrics["process_peak_rss"]
+    physical = metrics["process_peak_physical_footprint"]
+    assert rss.source == "psutil"
+    assert physical.source == ("proc_pid_rusage" if physical.value else "unavailable")
+    assert record.peak_memory_bytes == second["peak_bytes"] == (physical.value or rss.value)
     assert record.protocol == "onyx.trace.v1"
     assert record.replay_request.seed == 42
     assert record.rng.actual_seed == 42
@@ -135,16 +142,65 @@ def test_process_monitor_samples_live_process():
         assert monitor.peak_rss > 0
 
 
-def test_process_monitor_keeps_rss_when_vm_query_fails(monkeypatch):
+def test_process_monitor_keeps_rss_when_footprint_unavailable(monkeypatch):
     process = psutil.Process()
+    for query in (None, Mock(return_value=-1)):
+        monkeypatch.setattr("onyx.replay._proc_pid_rusage", query)
+        rss, footprint = ProcessMonitor.memory_bytes(process)
+        assert rss > 0
+        assert footprint == 0
 
-    def unavailable():
-        raise RuntimeError("mach_vm_region(VM_REGION_TOP_INFO) syscall failed")
 
-    monkeypatch.setattr(process, "memory_full_info", unavailable)
-    rss, footprint = ProcessMonitor.memory_bytes(process)
-    assert rss > 0
-    assert footprint == 0
+def test_process_monitor_peaks_are_tree_sums_and_survive_exit(monkeypatch):
+    root, child = Mock(), Mock()
+    root.children.side_effect = [[child], [child], psutil.NoSuchProcess(1)]
+    root.memory_info.side_effect = psutil.NoSuchProcess(1)
+    monitor = ProcessMonitor(root)
+    reads = Mock(side_effect=[(10, 7), (30, 5), (11, 4), (8, 12), (0, 0)])
+    monkeypatch.setattr(monitor, "memory_bytes", reads)
+    for _ in range(3):
+        monitor.sample()
+    assert (monitor.peak_rss, monitor.peak_footprint, monitor.samples) == (40, 16, 2)
+
+
+def test_process_monitor_rejects_partial_tree_even_after_recovery(monkeypatch):
+    root, child = Mock(), Mock()
+    root.children.return_value = [child]
+    monitor = ProcessMonitor(root)
+    reads = Mock(side_effect=[(10, 7), (30, 5), (11, 4), (50, 0), (10, 7), (30, 5)])
+    monkeypatch.setattr(monitor, "memory_bytes", reads)
+    for _ in range(3):
+        monitor.sample()
+    assert (monitor.peak_rss, monitor.peak_footprint, monitor.samples) == (61, 0, 3)
+
+
+def test_process_monitor_does_not_confuse_exit_with_denial(monkeypatch):
+    root, child = Mock(), Mock()
+    root.children.return_value = [child]
+    child.status.return_value = psutil.STATUS_IDLE
+    for error, expected in ((psutil.NoSuchProcess(2), 7), (psutil.AccessDenied(2), 0)):
+        child.memory_info.side_effect = error
+        monitor = ProcessMonitor(root)
+        reads = Mock(side_effect=[(10, 7), (0, 0)])
+        monkeypatch.setattr(monitor, "memory_bytes", reads)
+        monitor.sample()
+        assert monitor.peak_footprint == expected
+
+
+def test_process_monitor_reads_live_macos_footprint():
+    if sys.platform == "darwin":
+        rss, footprint = ProcessMonitor.memory_bytes(psutil.Process())
+        assert rss > 0 and footprint > 0
+
+
+def test_process_monitor_denied_enumeration_preserves_release_policy(monkeypatch):
+    root = Mock()
+    root.children.side_effect = psutil.AccessDenied(1)
+    for strict, expected in ((True, 0), (False, 7)):
+        monitor = ProcessMonitor(root, require_complete_footprint=strict)
+        monkeypatch.setattr(monitor, "memory_bytes", lambda process: (10, 7))
+        monitor.sample()
+        assert (monitor.peak_rss, monitor.peak_footprint) == (10, expected)
 
 
 def test_replay_records_selected_device_instead_of_reference_machine(tmp_path):
