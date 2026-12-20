@@ -21,6 +21,7 @@
 #include <string_view>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace onyx {
@@ -38,6 +39,20 @@ struct StageOptions {
   std::string dit_attention_capture_dir;
   bool dit_block_sparse = false;
 };
+
+using ReferenceGrid = std::pair<uint32_t, uint32_t>;
+
+// Measured conditioning bound shared by the two single-reference policies.
+inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
+  return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32} && tokens <= 1185;
+}
+
+inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
+                                    std::string_view cache_status) {
+  // Only warm reference edits qualify for serial buffer reuse.
+  if (!grids.empty()) return cache_status == "hit" && bounded_dit_reference(grids, tokens);
+  return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
+}
 
 StageOptions parse_stage_options(int argc, char** argv);
 

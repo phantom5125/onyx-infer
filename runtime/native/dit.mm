@@ -42,8 +42,7 @@ std::vector<int64_t> modulation_shape(int64_t timesteps, bool final) {
 }
 
 struct ReferenceConditioning {
-  using Grid = std::pair<uint32_t, uint32_t>;
-  std::vector<Grid> grids;
+  std::vector<ReferenceGrid> grids;
   Tensor text_tags{};
   Tensor patches{};
 };
@@ -323,7 +322,7 @@ Tensor prepare_text(GraphSession& session, WeightStore& store, const Tensor& emb
 }
 
 std::pair<Tensor, Tensor> rope_angles(WeightStore& store, int64_t text_count,
-                                       const std::vector<ReferenceConditioning::Grid>& grids) {
+                                       const std::vector<ReferenceGrid>& grids) {
   int64_t count = text_count;
   for (const auto& [rows, columns] : grids) count += rows * columns;
   Tensor frequencies = store.tensor("rope.inv_freq");
@@ -446,10 +445,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       (width == 1024 || width == 4096);
   // Only pipeline reference edits within the measured single-grid memory budget.
   // Keep gathered modulation, MPSGraph Q4, and the original read order.
-  constexpr int64_t kMaxPipelinedConditioningTokens = 1185;
   const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
-      reference_images == 1 && references.grids.front() == ReferenceConditioning::Grid{32, 32} &&
-      text_count <= kMaxPipelinedConditioningTokens;
+      bounded_dit_reference(references.grids, text_count);
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
   std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
   double mask_build_ms = 0;
@@ -482,14 +479,11 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const bool graph_pipeline = graph_batch_setting == "2";
   const bool graph_split = graph_batch_setting == "split";
   const bool graph_batch = graph_batch_setting == "1" || graph_pipeline || graph_split;
-  // With caching disabled, serial reads also finish all tables before sampling.
-  // Keep the retained-scale fallback if the cache is unavailable or saving failed.
-  const std::string_view cache_status(modulation_cache_status);
   // Re-reading scales on the five later passes trades logical reads for a lower peak.
   const bool release_block_scales = options.profile == "low-memory" && m5_max &&
-      memory == (36ULL << 30) && reference_images == 0 &&
-      width == 1024 && height == 1024 && !options.prefetch_weights && options.cache_bytes == 0 &&
-      !graph_batch && (cache_status == "hit" || cache_status == "miss" || cache_status == "disabled");
+      memory == (36ULL << 30) && width == 1024 && height == 1024 &&
+      !options.prefetch_weights && options.cache_bytes == 0 && !graph_batch &&
+      allows_serial_dit_reuse(references.grids, text_count, modulation_cache_status);
   if (graph_batch && !GraphSession::uses_mpsgraph_linears()) {
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }

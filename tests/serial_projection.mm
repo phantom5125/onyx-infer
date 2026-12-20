@@ -11,6 +11,24 @@ void check(bool ok, const char* message) {
   if (!ok) throw std::runtime_error(message);
 }
 
+void check_serial_policy() {
+  using onyx::allows_serial_dit_reuse;
+  for (const auto* status : {"hit", "miss", "disabled"}) {
+    check(allows_serial_dit_reuse({}, 69, status), "text-only reuse");
+  }
+  for (const auto* status : {"write_failed", "unavailable"}) {
+    check(!allows_serial_dit_reuse({}, 69, status), "text cache failure");
+  }
+  const std::vector<onyx::ReferenceGrid> one{{32, 32}};
+  check(allows_serial_dit_reuse(one, 1185, "hit"), "single reference at token limit");
+  check(!allows_serial_dit_reuse(one, 1186, "hit"), "long reference prompt");
+  check(!allows_serial_dit_reuse({{16, 64}}, 1100, "hit"), "different grid with equal area");
+  check(!allows_serial_dit_reuse({{32, 32}, {32, 32}}, 1100, "hit"), "two references");
+  for (const auto* status : {"miss", "disabled", "write_failed", "unavailable"}) {
+    check(!allows_serial_dit_reuse(one, 1100, status), "reference without cache hit");
+  }
+}
+
 void check_output(const onyx::Tensor& y, float expected) {
   const auto* values = static_cast<const float*>(y.data());
   for (uint64_t i = 0; i < y.elements(); ++i) check(values[i] == expected, "incorrect projection");
@@ -94,6 +112,7 @@ int main() {
     if (fd < 0) return 1;
     int status = 0;
     try {
+      check_serial_policy();
       exercise(path, fd);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "%s\n", e.what());

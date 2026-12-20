@@ -390,8 +390,10 @@ scale destination for main-block projections. This requires serial
 weight reads, zero weight cache and individual blocking MPSGraph
 submissions. It applies to cache hits, successful first fills and
 explicitly disabled caching. Each call reads both ranges again. The
-refiner, other devices and resolutions, references, unavailable caches,
-failed saves and performance mode keep their previous behavior.
+refiner, other devices and resolutions, unavailable caches, failed
+saves and performance mode keep their previous behavior. A
+[separate edit study](#low-memory-edits-with-one-warm-reference)
+covers the single-reference exception.
 
 | Seed-42 teapot, six evaluations | Wall s | DiT s | Tree peak GiB |
 | --- | ---: | ---: | ---: |
@@ -491,3 +493,26 @@ when reviewing historical records that fell back to RSS.
 
 [Procedure and rejected exit check](../kernel-agent/contract-replay-footprint.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-replay-footprint-v1.json)
+
+## Low-memory edits with one warm reference
+
+On M5 Max 36 GiB, low-memory 1024² edits with one 32×32 reference
+grid and at most 1,185 conditioning tokens can reuse the same two
+serial projection buffers on a modulation cache hit. Vision and VAE
+conditioning run for each request. The first fill, disabled caching,
+other reference shapes and multiple images keep the previous behavior.
+
+| Seed-42 teapot, one reference | Stock | Reuse | Change |
+| --- | ---: | ---: | ---: |
+| Generation wall (s) | 41.352 | 39.447 | −4.61% |
+| DiT (s) | 32.990 | 31.134 | −5.62% |
+| DiT physical peak (GiB) | 7.219 | 5.974 | −17.25% |
+| Process-tree peak (GiB) | 12.156 | 12.156 | +0.003% |
+
+Wall, DiT time and DiT peak fell in all three blocks. All 12 timed
+generations matched the reference conditioning, latent and PNG.
+Rereading the FP32 scales on five passes adds 6,021,120,000 logical
+bytes. Storage and OS cache behavior may affect the gain.
+
+[Method and scope](../kernel-agent/contract-dit-warm-reference.md) ·
+[Measurements](../benchmarks/results/m5-max-36gb-dit-warm-reference-v1.json)
