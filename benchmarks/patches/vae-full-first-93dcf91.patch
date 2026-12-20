@@ -1,0 +1,26 @@
+diff --git a/src/onyx/reference/vae_encoder.py b/src/onyx/reference/vae_encoder.py
+index 77d2283..2010abe 100644
+--- a/src/onyx/reference/vae_encoder.py
++++ b/src/onyx/reference/vae_encoder.py
+@@ -62,10 +62,9 @@ def reference_moments(w, image):
+     H, W = image.shape[0] // 16, image.shape[1] // 16
+     ys, h = tile_positions(H), min(H, 16)
+     xs, width = tile_positions(W), min(W, 16)
+-    raw = []
+-    for y in ys:
+-        row = []
+-        for i in range(0, len(xs), 4):
++    raw = [[] for _ in ys]
++    for i in range(0, len(xs), 4):
++        for row, y in zip(raw, ys, strict=True):
+             batch = mx.stack(
+                 [
+                     image[y * 16 : (y + h) * 16, x * 16 : (x + width) * 16]
+@@ -73,7 +72,6 @@ def reference_moments(w, image):
+                 ]
+             )
+             row.extend(np.asarray(moments(batch).astype(mx.float32)))
+-        raw.append(row)
+     # The encoder blends against each raw preceding tile, then discards its trailing overlap.
+     strips = []
+     for i, y in enumerate(ys):
