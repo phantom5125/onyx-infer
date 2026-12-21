@@ -81,9 +81,16 @@ For the same grid, token limit and 1024² output, `--priority performance`
 on M5 Max 36 GiB indexes modulation on a table hit with MPSGraph Q4,
 prefetch and a zero weight cache budget. Submission depth stays at
 two. Both modes report `indexed` even if vision or VAE conditioning
-needs to run again. Other performance reference edits retain gathered
-modulation. The [performance measurement](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-two-graph-submissions)
+needs to run again. The [performance measurement](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-two-graph-submissions)
 used warm vision and VAE caches as well as a warm modulation table.
+
+With the same performance settings and 1024² output, DiT can also
+index modulation for exactly two 32×32 grids with at most 2,216
+combined text and vision tokens. Both modes report `indexed` on a
+modulation hit. Submission depth remains zero. The [two-reference
+measurement](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-two-references)
+used the Moka pot followed by the teapot. Other performance
+reference edits retain gathered modulation.
 
 To try indexed reference modulation outside the managed priorities,
 omit `--priority` and prefix `onyx native-generate` with

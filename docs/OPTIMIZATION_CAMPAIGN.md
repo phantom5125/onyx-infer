@@ -612,8 +612,34 @@ The seed-42 teapot used one reference, 1,100 conditioning tokens and
 hits in the vision, VAE and modulation caches. All three paired blocks
 improved time and peak footprint. The 12 timed edits matched all
 tensor and PNG hashes. The speed comparison covers this warm workload
-only. First fills and other reference configurations retain gathered
-modulation in performance priority.
+only. First fills retain gathered modulation in performance priority.
+The following study covers two references separately.
 
 [Protocol and scope](../kernel-agent/contract-pipelined-reference.md) ·
 [Measurements](../benchmarks/results/m5-max-36gb-pipelined-reference-v1.json)
+
+## Indexed modulation for two references
+
+On M5 Max 36 GiB, performance priority now indexes the compact
+modulation table on a cache hit for 1024² edits with two 32×32
+reference grids and at most 2,216 conditioning tokens. This requires
+MPSGraph Q4, prefetch and a zero weight cache budget. Each graph
+still submits synchronously. Reference order and sampling are unchanged.
+
+| Warm edit, Moka pot then teapot | Gathered | Indexed | Change |
+| --- | ---: | ---: | ---: |
+| AdaLN, 5,203 rows (ms) | 16.426 | 10.506 | −36.04% |
+| DiT (s) | 48.727 | 46.751 | −4.05% |
+| Full edit (s) | 55.018 | 53.048 | −3.58% |
+| DiT physical peak (GiB) | 8.123 | 7.808 | −3.88% |
+| Sampled process-tree peak (GiB) | 8.140 | 7.816 | −3.98% |
+
+The seed-42 teapot request used 2,131 conditioning tokens and warm
+vision, VAE and modulation caches. All three interleaved blocks
+improved time and peak footprint. All 12 timed outputs matched
+the original conditioning, embedding, noise, latent and PNG hashes.
+Two unstable operator attempts and a cache fill with swap growth
+were excluded. The timing claim covers this request and image order.
+
+[Procedure and controls](../kernel-agent/contract-two-reference.md) ·
+[Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-v1.json)

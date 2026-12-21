@@ -180,14 +180,20 @@ int main(int argc, char* argv[]) {
       indices.buffer = [device newBufferWithLength:indices.byte_size() options:MTLResourceStorageModeShared];
       if (!indices.buffer) throw std::runtime_error("Could not allocate modality indices");
       auto* tags = static_cast<int32_t*>(indices.data());
+      // One or two 1024² references with the teapot or lettering prompt.
       const bool single_reference = rows == 3148 || rows == 3233;
-      if (single_reference) {
-        // Single 1024² reference with the teapot or lettering prompt.
+      const bool two_references = rows == 5203 || rows == 5288;
+      if (single_reference || two_references) {
         constexpr int64_t patches = 32 * 32;
-        auto* tag = std::fill_n(tags, 5, 1);  // Picture label
-        tag = std::fill_n(tag, patches + 2, 0);  // Vision and delimiters
-        tag = std::fill_n(tag, rows - 3 * patches - 7, 1);  // Prompt
-        tag = std::fill_n(tag, patches, 2);  // Reference
+        const int64_t images = two_references ? 2 : 1;
+        auto* tag = tags;
+        for (int64_t i = 0; i < images; ++i) {
+          tag = std::fill_n(tag, 5, 1);  // Picture label
+          tag = std::fill_n(tag, patches + 2, 0);  // Vision and delimiters
+        }
+        const int64_t prompt = rows - (tag - tags) - (images + 1) * patches;
+        tag = std::fill_n(tag, prompt, 1);
+        tag = std::fill_n(tag, images * patches, 2);
         std::fill_n(tag, patches, 0);  // Target
       } else if (rows == kReference16Rows) {
         constexpr int64_t square_patches = 32 * 32;
@@ -281,7 +287,7 @@ int main(int argc, char* argv[]) {
                   static_cast<long long>(rows), equal ? "true" : "false",
                   static_cast<unsigned long long>(unequal_values), max_abs_error,
                   static_cast<unsigned long long>(6 * x.byte_size()));
-      if (equal && !verify_only) print_timings(apply, single_reference ? 100 : 10);
+      if (equal && !verify_only) print_timings(apply, (single_reference || two_references) ? 100 : 10);
       std::printf("]}\n");
       return equal ? 0 : 1;
     } catch (const std::exception& error) {

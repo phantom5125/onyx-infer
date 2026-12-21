@@ -488,10 +488,12 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
   // Keep the existing submission depth and scale retention on the warm performance path.
-  const bool indexed_pipeline = pipeline_reference && memory == (36ULL << 30) &&
-      options.prefetch_weights && options.cache_bytes == 0 && std::string_view(modulation_cache_status) == "hit";
+  const bool indexed_performance = performance_m5 && memory == (36ULL << 30) &&
+      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0 &&
+      std::string_view(modulation_cache_status) == "hit" &&
+      (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
   const bool indexed_modulation = reference_images &&
-      (release_block_scales || indexed_pipeline ||
+      (release_block_scales || indexed_performance ||
        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
   const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
   const bool text_indexed_norm = !reference_images && indexed_norm_env &&

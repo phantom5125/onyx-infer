@@ -47,6 +47,12 @@ inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64
   return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32} && tokens <= 1185;
 }
 
+// This bound applies to indexed modulation only. Two images still submit synchronously.
+inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
+  return grids.size() == 2 && grids[0] == ReferenceGrid{32, 32} &&
+      grids[1] == ReferenceGrid{32, 32} && tokens <= 2216;
+}
+
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                     std::string_view cache_status) {
   // Only warm reference edits qualify for serial buffer reuse.

@@ -13,6 +13,15 @@ void check(bool ok, const char* message) {
 
 void check_serial_policy() {
   using onyx::allows_serial_dit_reuse;
+  using onyx::bounded_dit_reference_pair;
+  const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
+  check(bounded_dit_reference_pair(pair, 2216), "two references at token limit");
+  check(!bounded_dit_reference_pair(pair, 2217), "long two-reference prompt");
+  check(!bounded_dit_reference_pair({{32, 32}}, 1100), "single reference is not a pair");
+  check(!bounded_dit_reference_pair({{32, 32}, {32, 32}, {32, 32}}, 2131), "third grid");
+  check(!bounded_dit_reference_pair({{16, 64}, {32, 32}}, 2131), "wrong first grid");
+  check(!bounded_dit_reference_pair({{32, 32}, {64, 16}}, 2131), "wrong second grid");
+  check(!onyx::bounded_dit_reference(pair, 1100), "two grids must not pipeline");
   for (const auto* status : {"hit", "miss", "disabled"}) {
     check(allows_serial_dit_reuse({}, 69, status), "text-only reuse");
   }
