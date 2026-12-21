@@ -30,7 +30,7 @@ Tensor bf16_tensor(id<MTLDevice> device, std::vector<int64_t> shape, uint32_t se
 }
 
 template <typename Apply>
-void print_timings(const Apply& apply, uint32_t repeats = 10) {
+void print_timings(const Apply& apply, uint32_t repeats = 10, const char* candidate = "indexed") {
   // Settle the allocator and GPU clock before starting the alternating samples.
   for (uint32_t warmup = 0; warmup < 12; ++warmup) {
     @autoreleasepool {
@@ -50,12 +50,12 @@ void print_timings(const Apply& apply, uint32_t repeats = 10) {
     for (uint32_t repeat = 0; repeat < repeats; ++repeat) {
       for (size_t i = 0; i < order.size(); ++i) {
         // Rotate ABBA to BAAB in the middle block to balance position.
-        const bool indexed = order[i] != (block == 1);
+        const bool use_candidate = order[i] != (block == 1);
         const auto start = Clock::now();
-        @autoreleasepool { apply(indexed); }
+        @autoreleasepool { apply(use_candidate); }
         const double ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
         std::printf("%s{\"variant\":\"%s\",\"ms\":%.6f}", (repeat || i) ? "," : "",
-                    indexed ? "indexed" : "baseline", ms);
+                    use_candidate ? candidate : "baseline", ms);
       }
     }
     std::printf("]");
@@ -149,24 +149,23 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--block|--split]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
-      bool text_only = false;
-      bool pipeline = false;
+      std::string_view mode;
       for (int i = 2; i < argc; ++i) {
         const std::string_view option(argv[i]);
         if (option == "--verify-only" && !verify_only) verify_only = true;
-        else if (option == "--text-only" && !text_only && !pipeline) text_only = true;
-        else if (option == "--pipeline" && !pipeline && !text_only) pipeline = true;
+        else if (mode.empty() && (option == "--text-only" || option == "--pipeline" ||
+                                  option == "--block" || option == "--split")) mode = option;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
       id<MTLDevice> device = MTLCreateSystemDefaultDevice();
       if (!device) throw std::runtime_error("Metal device unavailable");
       onyx::GraphSession session(device);
-      if (text_only) {
+      if (mode == "--text-only") {
         verify_text_modulation(device, session, rows, verify_only);
         return 0;
       }
@@ -228,7 +227,7 @@ int main(int argc, char* argv[]) {
 
       // Submit two different tables and carry the first residual into the second batch.
       // A synchronous gathered pair is the reference for both deferred variants.
-      if (pipeline) {
+      if (mode == "--pipeline") {
         const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
         const auto pair = [&](bool indexed, bool defer) {
           if (defer) session.begin_graph_batch();
@@ -259,6 +258,40 @@ int main(int argc, char* argv[]) {
         std::printf("{\"rows\":%lld,\"bitwise_equal\":true,\"blocks_per_sample\":2,\"timings_ms\":[",
                     static_cast<long long>(rows));
         if (!verify_only) print_timings([&](bool indexed) { pair(indexed, true); }, 100);
+        std::printf("]}\n");
+        return 0;
+      }
+
+      // A production block ends with the next block's first norm. Supply
+      // precomputed attention and MLP values to isolate the four submissions.
+      if (mode == "--block" || mode == "--split") {
+        const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
+        const auto submit = [&](bool batch) {
+          if (batch) session.begin_graph_batch();
+          auto r = session.indexed_gated_residual(x, attended, table, indices, 2);
+          auto b = session.indexed_modulated_rms_norm(r, norm2, table, indices, 3, 1e-5);
+          if (batch && mode == "--split") {
+            session.finish_graph_batch(false);
+            session.begin_graph_batch();
+          }
+          auto y = session.indexed_gated_residual(r, mlp, table, indices, 5);
+          auto a = session.indexed_modulated_rms_norm(y, norm1, next_table, indices, 0, 1e-5);
+          if (batch) session.finish_graph_batch(false);
+          return std::array{r, b, y, a};
+        };
+        @autoreleasepool {
+          const auto baseline = submit(false);
+          const auto candidate = submit(true);
+          for (size_t i = 0; i < baseline.size(); ++i) {
+            if (std::memcmp(baseline[i].data(), candidate[i].data(), baseline[i].byte_size())) {
+              throw std::runtime_error("Submission mismatch at output " + std::to_string(i));
+            }
+          }
+        }
+        const char* label = mode == "--split" ? "split" : "block";
+        std::printf("{\"rows\":%lld,\"bitwise_equal\":true,\"submission\":\"%s\",\"timings_ms\":[",
+                    static_cast<long long>(rows), label);
+        if (!verify_only) print_timings(submit, 100, label);
         std::printf("]}\n");
         return 0;
       }

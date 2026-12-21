@@ -643,3 +643,24 @@ were excluded. The timing claim covers this request and image order.
 
 [Procedure and controls](../kernel-agent/contract-two-reference.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-v1.json)
+
+## Submission boundaries for two references
+
+Performance priority retains individual submissions for two references.
+After [indexing modulation](#indexed-modulation-for-two-references), two
+experiments grouped more operations in each submission. Both retained
+the 1024² teapot request with the Moka pot first, seed 42, warm caches
+and the same MPSGraph projections on M5 Max 36 GiB.
+
+| Experimental boundary | Full edit (s) | DiT (s) | Sampled tree peak (GiB) |
+| --- | ---: | ---: | ---: |
+| Wait after each block | 53.132 → 47.835 | 46.805 → 41.509 | 7.832 → 9.176 |
+| Also wait before the MLP | 53.133 → 49.895 | 46.790 → 43.540 | 7.811 → 8.873 |
+
+Both comparisons used separate interleaved baselines. The wall time
+reductions of 9.97% and 6.10% came with 17.15% and 13.59% higher
+tree peaks. Every block exceeded the 1% memory allowance. The
+experimental patches remain separate from runtime code.
+
+[Probe, decision and reproduction](../kernel-agent/contract-two-reference-submission.md) ·
+[Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-submission-v1.json)
