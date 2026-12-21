@@ -444,7 +444,6 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const bool fast_dit = performance_m5 && reference_images == 0 && width == height &&
       (width == 1024 || width == 4096);
   // Only pipeline reference edits within the measured single-grid memory budget.
-  // Keep gathered modulation, MPSGraph Q4, and the original read order.
   const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
       bounded_dit_reference(references.grids, text_count);
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
@@ -488,9 +487,12 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
-  // Warm single-reference edits on the serial path can index the compact table directly.
+  // Keep the existing submission depth and scale retention on the warm performance path.
+  const bool indexed_pipeline = pipeline_reference && memory == (36ULL << 30) &&
+      options.prefetch_weights && options.cache_bytes == 0 && std::string_view(modulation_cache_status) == "hit";
   const bool indexed_modulation = reference_images &&
-      (release_block_scales || (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
+      (release_block_scales || indexed_pipeline ||
+       (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
   const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
   const bool text_indexed_norm = !reference_images && indexed_norm_env &&
       std::string_view(indexed_norm_env) == "1";

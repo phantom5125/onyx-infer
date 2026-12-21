@@ -589,3 +589,31 @@ to earlier measurements from different builds.
 
 [Procedure and limits](../kernel-agent/contract-indexed-reference.md) ·
 [Measurements](../benchmarks/results/m5-max-36gb-indexed-reference-v1.json)
+
+## Indexed modulation with two graph submissions
+
+The [single-reference submission study](#single-reference-dit-submission)
+used gathered modulation in both arms. With submission depth held at
+two, the performance priority now indexes the compact AdaLN table on
+a modulation cache hit for the measured M5 Max 36 GiB configuration.
+This requires a single 32×32 reference grid, 1024² output, at most
+1,185 text and vision tokens, MPSGraph projections, prefetch and a
+zero weight cache budget.
+
+| Warm teapot edit | Gathered | Indexed | Change |
+| --- | ---: | ---: | ---: |
+| Two AdaLN blocks, 3,148 rows (ms) | 13.491 | 7.056 | −47.70% |
+| DiT (s) | 23.290 | 22.849 | −1.89% |
+| Full edit (s) | 28.356 | 27.854 | −1.77% |
+| DiT physical peak (GiB) | 10.149 | 9.734 | −4.09% |
+| Sampled process-tree peak (GiB) | 10.198 | 9.758 | −4.31% |
+
+The seed-42 teapot used one reference, 1,100 conditioning tokens and
+hits in the vision, VAE and modulation caches. All three paired blocks
+improved time and peak footprint. The 12 timed edits matched all
+tensor and PNG hashes. The speed comparison covers this warm workload
+only. First fills and other reference configurations retain gathered
+modulation in performance priority.
+
+[Protocol and scope](../kernel-agent/contract-pipelined-reference.md) ·
+[Measurements](../benchmarks/results/m5-max-36gb-pipelined-reference-v1.json)

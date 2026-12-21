@@ -74,8 +74,16 @@ or with modulation caching disabled. This optimization does not cache reference 
 On the same warm single-reference path, DiT now looks up the compact
 table inside the normalization and residual graphs. Both `norm_mode`
 and `gate_mode` report `indexed`. The [paired comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits)
-measured 40.908 → 39.688 s per edit. Other reference edits in low-memory
-or performance priority retain gathered modulation.
+measured 40.908 → 39.688 s per edit. Other low-memory reference
+edits retain gathered modulation.
+
+For the same grid, token limit and 1024² output, `--priority performance`
+on M5 Max 36 GiB indexes modulation on a table hit with MPSGraph Q4,
+prefetch and a zero weight cache budget. Submission depth stays at
+two. Both modes report `indexed` even if vision or VAE conditioning
+needs to run again. Other performance reference edits retain gathered
+modulation. The [performance measurement](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-two-graph-submissions)
+used warm vision and VAE caches as well as a warm modulation table.
 
 To try indexed reference modulation outside the managed priorities,
 omit `--priority` and prefix `onyx native-generate` with
