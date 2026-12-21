@@ -1,0 +1,32 @@
+diff --git a/runtime/native/dit.mm b/runtime/native/dit.mm
+index d1a34f7..d84815f 100644
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -471,9 +471,14 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+   }
+   const char* metal_gate_env = managed ? nullptr : std::getenv("ONYX_DIT_METAL_GATE");
+   const bool metal_gate = fast_dit || (metal_gate_env && std::string_view(metal_gate_env) == "1");
++  const bool indexed_performance = performance_m5 && memory == (36ULL << 30) &&
++      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0 &&
++      std::string_view(modulation_cache_status) == "hit" &&
++      (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
++  const bool batch_pair = indexed_performance && !pipeline_reference;
+   const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
+   const std::string_view graph_batch_setting = managed
+-      ? (fast_dit || pipeline_reference ? "2" : "0")
++      ? (fast_dit || pipeline_reference ? "2" : batch_pair ? "split" : "0")
+       : (graph_batch_env ? graph_batch_env : "0");
+   const bool graph_pipeline = graph_batch_setting == "2";
+   const bool graph_split = graph_batch_setting == "split";
+@@ -487,11 +492,6 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
+   }
+   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
+-  // Keep the existing submission depth and scale retention on the warm performance path.
+-  const bool indexed_performance = performance_m5 && memory == (36ULL << 30) &&
+-      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0 &&
+-      std::string_view(modulation_cache_status) == "hit" &&
+-      (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
+   const bool indexed_modulation = reference_images &&
+       (release_block_scales || indexed_performance ||
+        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
