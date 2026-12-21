@@ -561,3 +561,31 @@ tested outputs. Encoder time fell 6.61% and standalone preparation
 fell 4.68% on M5 Max 36 GiB. Full 1024² edits took 40.774 vs 40.620 s.
 The 0.377% change was smaller than the observed 0.436% spread. The
 original order remains in use. [Measured blocks and hashes](../benchmarks/results/m5-max-36gb-reference-vae-batches-v1.json)
+
+## Indexed modulation for low-memory reference edits
+
+After [bounding the preparation cache](#single-reference-preparation),
+the low-memory single-reference edit spent about 78% of its time in
+DiT. On M5 Max 36 GiB, edits eligible for [serial buffer reuse](#low-memory-edits-with-one-warm-reference)
+now index the compact modulation table inside both RMSNorm and gated
+residual graphs. This avoids six separate expanded BF16 outputs per
+main block. The 1024² seed-42 teapot test used one 32×32 reference
+grid, 1,100 conditioning tokens and a warm modulation cache.
+
+| Median | Gathered | Indexed | Change |
+| --- | ---: | ---: | ---: |
+| AdaLN at 3,148 rows (ms) | 12.240 | 7.892 | −35.52% |
+| DiT (s) | 31.985 | 30.718 | −3.96% |
+| Full edit (s) | 40.908 | 39.688 | −2.98% |
+| DiT physical peak (GiB) | 5.972 | 5.773 | −3.33% |
+| Sampled process-tree peak (GiB) | 6.024 | 5.832 | −3.19% |
+
+All three interleaved blocks improved time and physical peaks. All
+12 timed edits matched conditioning, embedding, noise, latent and
+PNG hashes. The first five short probe runs exceeded 5% spread.
+Longer blocks passed at both tested lengths. The full-edit timing
+covers only the warm teapot workload. Do not add these percentages
+to earlier measurements from different builds.
+
+[Procedure and limits](../kernel-agent/contract-indexed-reference.md) ·
+[Measurements](../benchmarks/results/m5-max-36gb-indexed-reference-v1.json)

@@ -30,7 +30,7 @@ Tensor bf16_tensor(id<MTLDevice> device, std::vector<int64_t> shape, uint32_t se
 }
 
 template <typename Apply>
-void print_timings(const Apply& apply) {
+void print_timings(const Apply& apply, uint32_t repeats = 10) {
   // Settle the allocator and GPU clock before starting the alternating samples.
   for (uint32_t warmup = 0; warmup < 12; ++warmup) {
     @autoreleasepool {
@@ -38,7 +38,6 @@ void print_timings(const Apply& apply) {
       apply(true);
     }
   }
-  constexpr uint32_t repeats = 10;
   for (uint32_t block = 0; block < 3; ++block) {
     for (uint32_t warmup = 0; warmup < 3; ++warmup) {
       @autoreleasepool {
@@ -179,7 +178,16 @@ int main(int argc, char* argv[]) {
       indices.buffer = [device newBufferWithLength:indices.byte_size() options:MTLResourceStorageModeShared];
       if (!indices.buffer) throw std::runtime_error("Could not allocate modality indices");
       auto* tags = static_cast<int32_t*>(indices.data());
-      if (rows == kReference16Rows) {
+      const bool single_reference = rows == 3148 || rows == 3233;
+      if (single_reference) {
+        // Single 1024² reference with the teapot or lettering prompt.
+        constexpr int64_t patches = 32 * 32;
+        auto* tag = std::fill_n(tags, 5, 1);  // Picture label
+        tag = std::fill_n(tag, patches + 2, 0);  // Vision and delimiters
+        tag = std::fill_n(tag, rows - 3 * patches - 7, 1);  // Prompt
+        tag = std::fill_n(tag, patches, 2);  // Reference
+        std::fill_n(tag, patches, 0);  // Target
+      } else if (rows == kReference16Rows) {
         constexpr int64_t square_patches = 32 * 32;
         auto* tag = tags;
         for (int image = 0; image < 16; ++image) {
@@ -233,7 +241,7 @@ int main(int argc, char* argv[]) {
                   static_cast<long long>(rows), equal ? "true" : "false",
                   static_cast<unsigned long long>(unequal_values), max_abs_error,
                   static_cast<unsigned long long>(6 * x.byte_size()));
-      if (equal && !verify_only) print_timings(apply);
+      if (equal && !verify_only) print_timings(apply, single_reference ? 100 : 10);
       std::printf("]}\n");
       return equal ? 0 : 1;
     } catch (const std::exception& error) {

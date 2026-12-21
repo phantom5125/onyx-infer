@@ -488,8 +488,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
-  const bool indexed_modulation = reference_images && indexed_modulation_env &&
-      std::string_view(indexed_modulation_env) == "1";
+  // Warm single-reference edits on the serial path can index the compact table directly.
+  const bool indexed_modulation = reference_images &&
+      (release_block_scales || (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
   const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
   const bool text_indexed_norm = !reference_images && indexed_norm_env &&
       std::string_view(indexed_norm_env) == "1";
