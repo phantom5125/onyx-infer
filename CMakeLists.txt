@@ -168,6 +168,7 @@ set_tests_properties(onyx_native_version PROPERTIES PASS_REGULAR_EXPRESSION "ony
 add_test(NAME onyx_dit_modulation_single COMMAND onyx-dit-modulation-probe 1 --verify-only)
 add_test(NAME onyx_dit_modulation_ragged COMMAND onyx-dit-modulation-probe 17 --verify-only)
 add_test(NAME onyx_dit_modulation_reference COMMAND onyx-dit-modulation-probe 3148 --verify-only)
+add_test(NAME onyx_dit_modulation_pipeline COMMAND onyx-dit-modulation-probe 17 --pipeline --verify-only)
 add_test(NAME onyx_dit_modulation_text_offsets COMMAND onyx-dit-modulation-probe 17 --text-only --verify-only)
 add_test(NAME onyx_dit_metal_gate_single COMMAND onyx-dit-gate-probe 1 --verify-only)
 add_test(NAME onyx_dit_metal_gate_ragged COMMAND onyx-dit-gate-probe 17 --verify-only --references)

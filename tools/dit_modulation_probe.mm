@@ -149,15 +149,17 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
       bool text_only = false;
+      bool pipeline = false;
       for (int i = 2; i < argc; ++i) {
         const std::string_view option(argv[i]);
         if (option == "--verify-only" && !verify_only) verify_only = true;
-        else if (option == "--text-only" && !text_only) text_only = true;
+        else if (option == "--text-only" && !text_only && !pipeline) text_only = true;
+        else if (option == "--pipeline" && !pipeline && !text_only) pipeline = true;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
@@ -201,23 +203,61 @@ int main(int argc, char* argv[]) {
         for (int64_t row = 0; row < rows; ++row) tags[row] = (row + 2) % 3;
       }
 
-      const auto apply = [&](bool indexed) -> std::array<Tensor, 4> {
+      const auto block = [&](bool indexed, const Tensor& input, const Tensor& modulation) -> std::array<Tensor, 4> {
         constexpr double epsilon = 1e-5;
         if (indexed) {
-          auto a = session.indexed_modulated_rms_norm(x, norm1, table, indices, 0, epsilon);
-          auto r = session.indexed_gated_residual(x, attended, table, indices, 2);
-          auto b = session.indexed_modulated_rms_norm(r, norm2, table, indices, 3, epsilon);
-          auto y = session.indexed_gated_residual(r, mlp, table, indices, 5);
+          auto a = session.indexed_modulated_rms_norm(input, norm1, modulation, indices, 0, epsilon);
+          auto r = session.indexed_gated_residual(input, attended, modulation, indices, 2);
+          auto b = session.indexed_modulated_rms_norm(r, norm2, modulation, indices, 3, epsilon);
+          auto y = session.indexed_gated_residual(r, mlp, modulation, indices, 5);
           return {a, r, b, y};
         }
-        const auto parts = session.modulation_parts(table, indices);
-        auto a = session.modulated_rms_norm(x, norm1, parts[1], parts[0], epsilon);
-        auto r = session.gated_residual(x, attended, parts[2]);
+        const auto parts = session.modulation_parts(modulation, indices);
+        auto a = session.modulated_rms_norm(input, norm1, parts[1], parts[0], epsilon);
+        auto r = session.gated_residual(input, attended, parts[2]);
         auto b = session.modulated_rms_norm(r, norm2, parts[4], parts[3], epsilon);
         auto y = session.gated_residual(r, mlp, parts[5]);
         return {a, r, b, y};
       };
 
+      // Submit two different tables and carry the first residual into the second batch.
+      // A synchronous gathered pair is the reference for both deferred variants.
+      if (pipeline) {
+        const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
+        const auto pair = [&](bool indexed, bool defer) {
+          if (defer) session.begin_graph_batch();
+          auto first = block(indexed, x, table);
+          if (defer) {
+            session.finish_graph_batch(true);
+            session.begin_graph_batch();
+          }
+          auto second = block(indexed, first.back(), next_table);
+          if (defer) session.finish_graph_batch(false);
+          return std::array{first, second};
+        };
+        @autoreleasepool {
+          const auto expected = pair(false, false);
+          for (bool indexed : {false, true}) {
+            const auto actual = pair(indexed, true);
+            for (size_t i = 0; i < expected.size(); ++i) {
+              for (size_t j = 0; j < expected[i].size(); ++j) {
+                const auto& ref = expected[i][j];
+                if (std::memcmp(ref.data(), actual[i][j].data(), ref.byte_size())) {
+                  throw std::runtime_error(std::string(indexed ? "Indexed" : "Gathered") +
+                      " pipeline mismatch at block " + std::to_string(i) + ", output " + std::to_string(j));
+                }
+              }
+            }
+          }
+        }
+        std::printf("{\"rows\":%lld,\"bitwise_equal\":true,\"blocks_per_sample\":2,\"timings_ms\":[",
+                    static_cast<long long>(rows));
+        if (!verify_only) print_timings([&](bool indexed) { pair(indexed, true); }, 100);
+        std::printf("]}\n");
+        return 0;
+      }
+
+      const auto apply = [&](bool indexed) { return block(indexed, x, table); };
       uint64_t unequal_values = 0;
       float max_abs_error = 0;
       @autoreleasepool {
