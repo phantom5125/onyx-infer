@@ -86,6 +86,30 @@ int main() {
     write_store(store_path, packed, scales, n, k);
     onyx::WeightStore store(store_path, false);
 
+    // Both two-reference sequences end in partial 64-row tiles. Compare the
+    // entire synchronous output, including the last row, before timing other cases.
+    if (fp32_nax && n == 5376) {
+      for (const int64_t rows : {5203, 5288}) {
+        @autoreleasepool {
+          auto buffer = [device newBufferWithLength:rows * k * 2 options:MTLResourceStorageModeShared];
+          if (!buffer) return 2;
+          auto* values = static_cast<uint16_t*>(buffer.contents);
+          for (int64_t i = 0; i < rows * k; ++i) {
+            values[i] = onyx::float_to_bf16(float(i % 127 - 63) / 128.0f);
+          }
+          const onyx::Tensor x{buffer, {rows, k}, MPSDataTypeBFloat16};
+          onyx::GraphSession reference(device);
+          const auto expected = reference.linear(store, "w", x);
+          const auto actual = session.linear(store, "w", x);
+          ++expected_dispatches;
+          if (std::memcmp(actual.data(), expected.data(), expected.byte_size()) != 0) {
+            std::fprintf(stderr, "Two-reference FP32-scale projection differs from MPSGraph\n");
+            return 2;
+          }
+        }
+      }
+    }
+
     // FP16 cases cover the optional FP16 backends. m69 covers the multi-row-tile regime of
     // the small-m dispatch bucket. BF16 is the production activation type, with the row
     // counts of a DiT block and of the text encoder.
@@ -199,8 +223,8 @@ int main() {
     if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10]) {
       const auto& dispatches = session.q4_dispatches();
       auto exact = dispatches.find("q4.nax.fp32-scale");
-      if (exact == dispatches.end() || exact->second != 13) {
-        std::fprintf(stderr, "Expected thirteen exact NAX dispatches on the aligned BF16 case\n");
+      if (exact == dispatches.end() || exact->second != 15) {
+        std::fprintf(stderr, "Expected fifteen exact NAX dispatches on the aligned BF16 cases\n");
         return 2;
       }
     }

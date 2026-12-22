@@ -2,18 +2,23 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // Compare the Q4 linear paths on real packed weights through the engine entry point.
 //
-//   onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact]
+//   onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact]
 //
+// --paired-exact compares the staged FP32-scale kernel with MPSGraph in rotating
+// blocks and writes JSON. The other modes print a three-way comparison.
 // For MPSGraph with the FP32 dequantization, MPSGraph with the transpose moved off the
 // weight (ONYX_Q4_GRAPH=f32-t), and the neural-accelerator kernel (ONYX_Q4_LINEAR=nax), it
 // prints the median call time, whether the outputs match the first path bit for bit, and
@@ -31,35 +36,132 @@ double median_milliseconds(std::vector<double> samples) {
   return samples[samples.size() / 2];
 }
 
+// Compare synchronous engine calls on the same resident projection. An unsupported
+// shape or device must not silently time MPSGraph against itself.
+int paired_exact(onyx::GraphSession& session, onyx::WeightStore& store, const std::string& prefix,
+                 const onyx::Tensor& x, uint32_t n, uint32_t k) {
+  setenv("ONYX_Q4_LINEAR", "mpsgraph", 1);
+  unsetenv("ONYX_Q4_GRAPH");
+  const auto run = [&](bool nax) {
+    session.enable_q4_nax_fp32(nax);
+    return session.linear(store, prefix, x);
+  };
+  double max_error = 0;
+  @autoreleasepool {
+    const auto a = run(false);
+    const auto b = run(true);
+    if (session.q4_nax_fp32_calls() != 1 || !session.q4_dispatches().contains("q4.mpsgraph.f32")) {
+      std::fprintf(stderr, "Paired comparison requires MPSGraph and FP32-scale NAX dispatch\n");
+      return 1;
+    }
+    if (a.dtype != MPSDataTypeBFloat16 || b.dtype != a.dtype || a.shape != b.shape ||
+        a.shape != std::vector<int64_t>{x.shape[0], n} || std::memcmp(a.data(), b.data(), a.byte_size())) {
+      std::fprintf(stderr, "FP32-scale NAX output differs from MPSGraph\n");
+      return 1;
+    }
+    const auto weight = store.tensor(prefix + ".weight");
+    const auto scales = store.scale(prefix + ".weight");
+    const auto* packed = static_cast<const uint8_t*>(weight.data());
+    const auto* scale = static_cast<const float*>(scales.data());
+    const auto* input = static_cast<const uint16_t*>(x.data());
+    const auto* output = static_cast<const uint16_t*>(b.data());
+    std::mt19937 rng(42);
+    std::uniform_int_distribution<size_t> pick(0, b.elements() - 1);
+    for (int sample = 0; sample < 96; ++sample) {
+      const size_t index = pick(rng);
+      const size_t row = index / n, column = index % n;
+      double expected = 0;
+      for (size_t j = 0; j < k; ++j) {
+        const size_t offset = column * k + j;
+        const uint8_t byte = packed[offset / 2];
+        const int code = offset % 2 ? byte >> 4 : byte & 15;
+        const auto w = onyx::float_to_bf16((code - 8) * scale[offset / 64]);
+        expected += double(onyx::bf16_to_float(input[row * k + j])) * onyx::bf16_to_float(w);
+      }
+      const double error = std::abs(onyx::bf16_to_float(output[index]) - expected);
+      if (!std::isfinite(error) || error > 0.05 + 0.005 * std::abs(expected)) {
+        std::fprintf(stderr, "CPU reference mismatch at %zu, absolute error %g\n", index, error);
+        return 1;
+      }
+      max_error = std::max(max_error, error);
+    }
+  }
+
+  for (int i = 0; i < 8; ++i) {
+    @autoreleasepool { run(i % 2); }
+  }
+  std::printf("{\"rows\":%lld,\"n\":%u,\"k\":%u,\"bitwise_equal\":true,"
+              "\"cpu_samples\":96,\"max_abs_error\":%.9g,\"timings_ms\":[",
+              static_cast<long long>(x.shape[0]), n, k, max_error);
+  bool first = true;
+  for (const std::string_view order : {"ABBA", "BAAB", "ABBA"}) {
+    std::printf("%s{\"order\":\"%s\",\"samples\":[", first ? "" : ",", order.data());
+    first = false;
+    for (int rep = 0; rep < 12; ++rep) {
+      for (size_t i = 0; i < order.size(); ++i) {
+        @autoreleasepool {
+          const auto begin = std::chrono::steady_clock::now();
+          const auto result = run(order[i] == 'B');
+          const auto elapsed = std::chrono::steady_clock::now() - begin;
+          std::printf("%s%.6f", rep || i ? "," : "", std::chrono::duration<double, std::milli>(elapsed).count());
+        }
+      }
+    }
+    std::printf("]}");
+  }
+  std::printf("],\"nax_calls\":%u}\n", session.q4_nax_fp32_calls());
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   @autoreleasepool {
     const bool exact = argc == 5 && std::string_view(argv[4]) == "--exact";
-    if (argc < 3 || argc > 5 || (argc == 5 && !exact)) {
-      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact]\n");
+    const bool paired = argc == 5 && std::string_view(argv[4]) == "--paired-exact";
+    if (argc < 3 || argc > 5 || (argc == 5 && !exact && !paired)) {
+      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact]\n");
       return 2;
     }
     const std::string pack = argv[1];
     const std::string prefix = argv[2];
-    const uint32_t rows = argc > 3 ? uint32_t(std::atoi(argv[3])) : 1093;
+    uint32_t rows = 1093;
+    if (argc > 3) {
+      const auto end = argv[3] + std::strlen(argv[3]);
+      const auto parsed = std::from_chars(argv[3], end, rows);
+      if (parsed.ec != std::errc{} || parsed.ptr != end || !rows) return 2;
+    }
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     onyx::GraphSession session(device);
     // Cache the selected real projection when isolating exact-kernel latency.
-    onyx::WeightStore store(pack, exact);
-    const uint32_t n = uint32_t(store.shape(prefix + ".weight")[0]);
-    const uint32_t k = uint32_t(store.shape(prefix + ".weight")[1]);
+    onyx::WeightStore store(pack, exact || paired);
+    if (paired && (store.dtype(prefix + ".weight") != "Q4S64" || store.has(prefix + ".bias"))) {
+      std::fprintf(stderr, "Paired comparison requires an unbiased Q4S64 weight\n");
+      return 2;
+    }
+    const auto shape = store.shape(prefix + ".weight");
+    if (shape.size() != 2 || shape[0] <= 0 || shape[1] <= 0 ||
+        shape[0] > INT32_MAX || shape[1] > INT32_MAX || rows > INT32_MAX ||
+        size_t(rows) * std::max(shape[0], shape[1]) > device.maxBufferLength / sizeof(uint16_t)) {
+      std::fprintf(stderr, "Projection dimensions exceed the supported matrix or buffer size\n");
+      return 2;
+    }
+    const uint32_t n = uint32_t(shape[0]), k = uint32_t(shape[1]);
 
     std::mt19937 rng(11);
     std::normal_distribution<float> normal(0.0f, 1.0f);
-    std::vector<uint16_t> activation(rows * k);
-    std::vector<double> activation_value(rows * k);
+    const size_t count = size_t(rows) * k;
+    std::vector<uint16_t> activation(count);
+    std::vector<double> activation_value(paired ? 0 : count);
     for (size_t index = 0; index < activation.size(); ++index) {
       activation[index] = onyx::float_to_bf16(normal(rng));
-      activation_value[index] = onyx::bf16_to_float(activation[index]);
+      if (!paired) activation_value[index] = onyx::bf16_to_float(activation[index]);
     }
     auto buffer = [device newBufferWithBytes:activation.data() length:activation.size() * 2 options:MTLResourceStorageModeShared];
+    if (!buffer) return 1;
     const onyx::Tensor x{buffer, {rows, k}, MPSDataTypeBFloat16};
+
+    if (paired) return paired_exact(session, store, prefix, x, n, k);
 
     const Config configs[] = {{"mpsgraph", ""}, {"mpsgraph", "f32-t"}, {exact ? "mpsgraph" : "nax", "", exact}};
     std::vector<std::vector<uint16_t>> outputs;
@@ -69,7 +171,7 @@ int main(int argc, char** argv) {
       session.enable_q4_nax_fp32(config.exact);
       setenv("ONYX_Q4_LINEAR", config.mode, 1);
       setenv("ONYX_Q4_GRAPH", config.graph, 1);
-      outputs.emplace_back(rows * n);
+      outputs.emplace_back(size_t(rows) * n);
       std::copy_n(static_cast<const uint16_t*>(session.linear(store, prefix, x).buffer.contents), size_t(rows) * n, outputs.back().data());
       std::vector<double> samples;
       for (int call = 0; call < repetitions; ++call) {
