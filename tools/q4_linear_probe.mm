@@ -3,6 +3,7 @@
 #import <Foundation/Foundation.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
@@ -36,6 +37,31 @@ void write_store(const std::string& path, const std::vector<uint8_t>& packed,
   out.write(static_cast<const char*>(json.bytes), json.length);
   out.write(reinterpret_cast<const char*>(packed.data()), packed.size());
   out.write(reinterpret_cast<const char*>(scales.data()), scales.size() * 4);
+}
+
+// The second command buffer consumes the first graph result. Drain the queue
+// before comparing either output to its synchronous MPSGraph counterpart.
+bool check_pipeline(onyx::GraphSession& session, onyx::GraphSession& reference,
+                    onyx::WeightStore& store, const onyx::Tensor& input) {
+  std::array<onyx::Tensor, 2> expected, actual;
+  for (size_t i = 0; i < expected.size(); ++i) {
+    const auto y = reference.linear(store, "w", i ? expected[i - 1] : input);
+    expected[i] = reference.add(y, y);
+  }
+  for (size_t i = 0; i < actual.size(); ++i) {
+    session.begin_graph_batch();
+    const auto y = session.linear(store, "w", i ? actual[i - 1] : input);
+    actual[i] = session.add(y, y);
+    session.finish_graph_batch(true);
+  }
+  session.wait_for_graph_batch();
+  for (size_t i = 0; i < actual.size(); ++i) {
+    if (std::memcmp(actual[i].data(), expected[i].data(), expected[i].byte_size()) != 0) {
+      std::fprintf(stderr, "Batched Q4 projection %zu differs from synchronous MPSGraph\n", i);
+      return false;
+    }
+  }
+  return true;
 }
 
 }  // namespace
@@ -86,10 +112,10 @@ int main() {
     write_store(store_path, packed, scales, n, k);
     onyx::WeightStore store(store_path, false);
 
-    // Both two-reference sequences end in partial 64-row tiles. Compare the
-    // entire synchronous output, including the last row, before timing other cases.
+    // Cover partial 64-row tiles for one and two references. Only the
+    // single-reference edits use the two-block pipeline.
     if (fp32_nax && n == 5376) {
-      for (const int64_t rows : {5203, 5288}) {
+      for (const int64_t rows : {3148, 3233, 5203, 5288}) {
         @autoreleasepool {
           auto buffer = [device newBufferWithLength:rows * k * 2 options:MTLResourceStorageModeShared];
           if (!buffer) return 2;
@@ -99,6 +125,11 @@ int main() {
           }
           const onyx::Tensor x{buffer, {rows, k}, MPSDataTypeBFloat16};
           onyx::GraphSession reference(device);
+          if (rows == 3148 || rows == 3233) {
+            if (!check_pipeline(session, reference, store, x)) return 2;
+            expected_dispatches += 2;
+            continue;
+          }
           const auto expected = reference.linear(store, "w", x);
           const auto actual = session.linear(store, "w", x);
           ++expected_dispatches;
@@ -146,25 +177,8 @@ int main() {
           std::fprintf(stderr, "FP32-scale projection differs from MPSGraph\n");
           return 2;
         }
-        // Run two dependent Q4 -> graph blocks, then read the result after draining.
-        onyx::Tensor batched = x;
-        onyx::Tensor synchronous = x;
-        for (int block = 0; block < 2; ++block) {
-          synchronous = reference.linear(store, "w", synchronous);
-          synchronous = reference.add(synchronous, synchronous);
-        }
-        for (int block = 0; block < 2; ++block) {
-          session.begin_graph_batch();
-          batched = session.linear(store, "w", batched);
-          batched = session.add(batched, batched);
-          session.finish_graph_batch(true);
-          ++expected_dispatches;
-        }
-        session.wait_for_graph_batch();
-        if (std::memcmp(batched.data(), synchronous.data(), batched.byte_size()) != 0) {
-          std::fprintf(stderr, "Batched Q4 projections differ from synchronous MPSGraph\n");
-          return 2;
-        }
+        if (!check_pipeline(session, reference, store, x)) return 2;
+        expected_dispatches += 2;
       }
       // The first case uses FP16, so the BF16 NAX path must report its fallback.
       const char* mode = std::getenv("ONYX_Q4_LINEAR");
@@ -223,8 +237,8 @@ int main() {
     if (fp32_nax && [device supportsFamily:MTLGPUFamilyApple10]) {
       const auto& dispatches = session.q4_dispatches();
       auto exact = dispatches.find("q4.nax.fp32-scale");
-      if (exact == dispatches.end() || exact->second != 15) {
-        std::fprintf(stderr, "Expected fifteen exact NAX dispatches on the aligned BF16 cases\n");
+      if (exact == dispatches.end() || exact->second != 19) {
+        std::fprintf(stderr, "Expected 19 exact NAX dispatches on the aligned BF16 cases\n");
         return 2;
       }
     }

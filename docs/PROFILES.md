@@ -8,10 +8,19 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 | Priority | H3 single-image behavior |
 | --- | --- |
-| `performance` | Uses exact FP32-scale Q4 NAX projections, an in-place Metal gate and two-block DiT submission for text-only 1024² or 4096² generation on M5 Max with at least 36 GiB. Reference edits can reuse up to 512 MiB of local vision features with this priority. Single-reference edits on the same hardware use two-block submission with MPSGraph Q4 for a 1024² output, one 32×32 reference patch grid and at most 1,185 combined text and vision tokens. With exactly 36 GiB, prefetch and a zero weight cache budget, this pipeline [indexes modulation on a cache hit](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-two-graph-submissions). Otherwise the pipeline uses gathered modulation. Other reference edits submit individually. On M5 Max 36 GiB, 1024² edits with two 32×32 grids and up to 2,216 conditioning tokens use [indexed modulation and FP32-scale NAX projections](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) on a modulation cache hit with prefetch and zero weight cache budget. Other reference requests and unsupported projections use MPSGraph Q4. |
+| `performance` | Uses exact FP32-scale Q4 NAX projections, an in-place Metal gate and two-block DiT submission for text-only 1024² or 4096² generation on M5 Max with at least 36 GiB. Reference edits can reuse up to 512 MiB of local vision features with this priority. The reference submission and projection rules are below. |
 | `low-memory` | Uses the memory-min plan, with streamed VAE weights, serial weight reads and individual graph submissions. On the development branch, the encoder [releases scales after each layer](OPTIMIZATION_CAMPAIGN.md#low-memory-text-scale-lifetime). On M5 Max with 36 GiB, text-only 1024² generation [reuses a bounded pair of DiT weight and scale buffers](OPTIMIZATION_CAMPAIGN.md#serial-dit-read-buffers) on the serial MPSGraph path after loading or successfully saving modulation tables, or when [caching is explicitly disabled](OPTIMIZATION_CAMPAIGN.md#serial-dit-without-a-modulation-cache). On that same device, a [single 1024² edit](OPTIMIZATION_CAMPAIGN.md#low-memory-edits-with-one-warm-reference) can also reuse the pair and [index modulation in both norms and residuals](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits) on a modulation cache hit with one 32×32 reference grid and at most 1,185 combined text and vision tokens. An unavailable cache or failed write keeps the original scale retention policy. |
 | `batch` | Requires a backend that schedules multiple requests together. H3 native-generate accepts one image per request and rejects this priority up front. |
 | `ttft` | Targets time to first output token. H3 returns an image and rejects this priority up front. |
+
+On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. Other reference edits submit individually.
+
+With exactly 36 GiB on M5 Max, 1024² output, prefetch, a zero weight cache budget and a modulation cache hit, two cases use indexed modulation and FP32-scale NAX for eligible projections.
+
+- [One 32×32 grid](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) with at most 1,185 conditioning tokens keeps depth two.
+- [Two 32×32 grids](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) with at most 2,216 conditioning tokens keep depth zero.
+
+These paths require the MPSGraph linear backend. Unsupported projections stay on MPSGraph. First fills and other performance reference edits use gathered modulation and MPSGraph Q4.
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 

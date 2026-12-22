@@ -78,11 +78,14 @@ measured 40.908 → 39.688 s per edit. Other low-memory reference
 edits retain gathered modulation.
 
 For the same grid, token limit and 1024² output, `--priority performance`
-on M5 Max 36 GiB indexes modulation on a table hit with MPSGraph Q4,
-prefetch and a zero weight cache budget. Submission depth stays at
-two. Both modes report `indexed` even if vision or VAE conditioning
-needs to run again. The [performance measurement](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-two-graph-submissions)
-used warm vision and VAE caches as well as a warm modulation table.
+on M5 Max 36 GiB uses indexed modulation and FP32-scale NAX on a
+modulation table hit with prefetch, a zero weight cache budget and
+the MPSGraph linear backend. Submission depth stays at two. The
+[warm single-reference edit](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference)
+recorded 1,200 `q4.nax.fp32-scale` calls and eight `q4.mpsgraph.f32`
+calls. Both modulation modes report `indexed` even when vision and VAE
+conditioning run again. First fills keep gathered modulation and
+MPSGraph Q4 at depth two.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed

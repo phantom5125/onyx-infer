@@ -214,7 +214,7 @@ On M5 Max 36 GiB, the H3 W4 1024² teapot edit with one gallery teapot reference
 | Synchronous | 35.491 s | 29.555 s | 7.30 GiB | 10.84 GiB |
 | Depth two | 29.421 s | 23.489 s | 10.15 GiB | 10.84 GiB |
 
-These are medians of three paired block medians after warming both arms. Wall time fell 17.10% and DiT time fell 20.52%. Wall spreads were 0.16% and 0.25%. The higher DiT peak limits the scope of this change. All samples matched the original tensor and image hashes. Larger and multi-image cases have no speed claim. [Contract](../kernel-agent/contract-reference-graph.md) · [Measurements and holdouts](../benchmarks/results/m5-max-36gb-reference-graph-v1.json)
+These are medians of three paired block medians after warming both arms. Wall time fell 17.10% and DiT time fell 20.52%. Wall spreads were 0.16% and 0.25%. This comparison used MPSGraph projections. See the [warm NAX measurements](#fp32-scale-nax-for-one-reference) for current performance on a modulation cache hit. All samples matched the original tensor and image hashes. Larger and multi-image cases have no speed claim. [Contract](../kernel-agent/contract-reference-graph.md) · [Measurements and holdouts](../benchmarks/results/m5-max-36gb-reference-graph-v1.json)
 
 ## Q/K normalization read order
 
@@ -593,12 +593,12 @@ to earlier measurements from different builds.
 ## Indexed modulation with two graph submissions
 
 The [single-reference submission study](#single-reference-dit-submission)
-used gathered modulation in both arms. With submission depth held at
-two, the performance priority now indexes the compact AdaLN table on
-a modulation cache hit for the measured M5 Max 36 GiB configuration.
-This requires a single 32×32 reference grid, 1024² output, at most
-1,185 text and vision tokens, MPSGraph projections, prefetch and a
-zero weight cache budget.
+used gathered modulation in both arms. This experiment compared
+gathered and indexed modulation on a table hit at depth two. Both
+arms used MPSGraph projections on M5 Max 36 GiB with one 32×32
+reference grid, 1024² output, at most 1,185 text and vision tokens,
+prefetch and a zero weight cache budget. The [later NAX study](#fp32-scale-nax-for-one-reference)
+kept the indexed path and changed the projections.
 
 | Warm teapot edit | Gathered | Indexed | Change |
 | --- | ---: | ---: | ---: |
@@ -710,3 +710,30 @@ The sampled process-tree peak can miss short-lived allocations.
 
 [Operator comparisons and controls](../kernel-agent/contract-two-reference-nax.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-nax-v1.json)
+
+## FP32-scale NAX for one reference
+
+On M5 Max 36 GiB, H3 W4 performance priority now uses the staged
+FP32-scale NAX kernel for eligible single-reference block projections.
+The path requires one 32×32 grid, at most 1,185 conditioning tokens,
+1024² output, a modulation cache hit, prefetch and a zero weight cache
+budget. Both builds used indexed modulation, two-block submission
+and the same compiled Metal library.
+
+| Warm teapot edit | MPSGraph | NAX with fallback | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 27.705 | 24.086 | −13.06% |
+| DiT (s) | 22.767 | 19.123 | −16.01% |
+| Sampled process-tree peak (GiB) | 9.788 | 6.241 | −36.24% |
+| DiT physical peak (GiB) | 9.763 | 6.231 | −36.18% |
+
+All three interleaved blocks improved both latency and physical
+peaks. All 12 timed edits matched the pinned hashes. The candidate
+used 1,200 NAX projections and eight MPSGraph Q4 calls. This
+comparison covers the seed-42 teapot request with one gallery
+teapot image, 1,100 conditioning tokens and warm vision, VAE and
+modulation caches. First fills retain MPSGraph Q4 and gathered
+modulation. The warm memory figures do not cover initial setup.
+
+[Operator comparisons and controls](../kernel-agent/contract-single-reference-nax.md) ·
+[Raw samples](../benchmarks/results/m5-max-36gb-single-reference-nax-v1.json)
