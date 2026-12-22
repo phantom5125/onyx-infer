@@ -487,11 +487,13 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
-  // Keep the existing submission depth and scale retention on the warm performance path.
-  const bool indexed_performance = performance_m5 && memory == (36ULL << 30) &&
-      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0 &&
-      std::string_view(modulation_cache_status) == "hit" &&
+  const bool performance_1k = performance_m5 && memory == (36ULL << 30) &&
+      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0;
+  const bool indexed_performance = performance_1k && std::string_view(modulation_cache_status) == "hit" &&
       (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
+  // Successful single-reference fills keep gathered modulation and depth two.
+  const bool nax_fill = performance_1k &&
+      allows_dit_nax_fill(references.grids, text_count, modulation_cache_status);
   const bool indexed_modulation = reference_images &&
       (release_block_scales || indexed_performance ||
        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
@@ -517,7 +519,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   patches = session.transpose(patches, {1, 3, 0, 2, 4});
   patches = session.reshape(patches, {static_cast<int64_t>(image_count), 96});
   const char* nax_fp32_env = std::getenv("ONYX_DIT_Q4_NAX_FP32");
-  session.enable_q4_nax_fp32(managed ? fast_dit || indexed_performance
+  session.enable_q4_nax_fp32(managed ? fast_dit || indexed_performance || nax_fill
                                      : nax_fp32_env && std::string_view(nax_fp32_env) == "1");
   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
   // where the next step's patch projection and block 0 follow the last block.

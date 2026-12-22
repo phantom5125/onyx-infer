@@ -84,8 +84,13 @@ the MPSGraph linear backend. Submission depth stays at two. The
 [warm single-reference edit](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference)
 recorded 1,200 `q4.nax.fp32-scale` calls and eight `q4.mpsgraph.f32`
 calls. Both modulation modes report `indexed` even when vision and VAE
-conditioning run again. First fills keep gathered modulation and
-MPSGraph Q4 at depth two.
+conditioning run again.
+
+With the same settings, a [successful cache fill](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills)
+uses the same projection split at depth two. The DiT stage reports
+`miss` only after it saves the modulation tables. Both `norm_mode`
+and `gate_mode` stay `gathered` on that request. Disabled caching,
+an unavailable cache or a failed write keeps MPSGraph Q4.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed

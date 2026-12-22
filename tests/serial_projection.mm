@@ -11,6 +11,19 @@ void check(bool ok, const char* message) {
   if (!ok) throw std::runtime_error(message);
 }
 
+void check_nax_fill_policy() {
+  using onyx::allows_dit_nax_fill;
+  const std::vector<onyx::ReferenceGrid> one{{32, 32}};
+  check(allows_dit_nax_fill(one, 1185, "miss"), "saved single-reference fill at token limit");
+  check(!allows_dit_nax_fill(one, 1186, "miss"), "long single-reference fill");
+  check(!allows_dit_nax_fill({}, 69, "miss"), "text-only fill");
+  check(!allows_dit_nax_fill({{16, 64}}, 1100, "miss"), "different fill grid with equal area");
+  check(!allows_dit_nax_fill({{32, 32}, {32, 32}}, 2131, "miss"), "two-reference fill");
+  for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
+    check(!allows_dit_nax_fill(one, 1100, status), "only successful saves are fills");
+  }
+}
+
 void check_serial_policy() {
   using onyx::allows_serial_dit_reuse;
   using onyx::bounded_dit_reference_pair;
@@ -122,6 +135,7 @@ int main() {
     int status = 0;
     try {
       check_serial_policy();
+      check_nax_fill_policy();
       exercise(path, fd);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "%s\n", e.what());

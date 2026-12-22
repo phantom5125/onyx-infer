@@ -715,7 +715,7 @@ The sampled process-tree peak can miss short-lived allocations.
 
 On M5 Max 36 GiB, H3 W4 performance priority now uses the staged
 FP32-scale NAX kernel for eligible single-reference block projections.
-The path requires one 32×32 grid, at most 1,185 conditioning tokens,
+The warm comparison used one 32×32 grid, at most 1,185 conditioning tokens,
 1024² output, a modulation cache hit, prefetch and a zero weight cache
 budget. Both builds used indexed modulation, two-block submission
 and the same compiled Metal library.
@@ -732,8 +732,35 @@ peaks. All 12 timed edits matched the pinned hashes. The candidate
 used 1,200 NAX projections and eight MPSGraph Q4 calls. This
 comparison covers the seed-42 teapot request with one gallery
 teapot image, 1,100 conditioning tokens and warm vision, VAE and
-modulation caches. First fills retain MPSGraph Q4 and gathered
-modulation. The warm memory figures do not cover initial setup.
+modulation caches. The [first-fill study](#single-reference-modulation-cache-fills)
+covers successful writes separately.
 
 [Operator comparisons and controls](../kernel-agent/contract-single-reference-nax.md) ·
 [Raw samples](../benchmarks/results/m5-max-36gb-single-reference-nax-v1.json)
+
+## Single-reference modulation cache fills
+
+On M5 Max 36 GiB, performance priority enables FP32-scale NAX for
+eligible Q4 projections after successfully saving the modulation
+table for a single reference. The path requires one 32×32 grid,
+at most 1,185 conditioning tokens, 1024² output, prefetch, a zero
+weight cache budget and the MPSGraph linear backend. Fills retain
+gathered modulation and two-block submission. The next cache hit
+uses indexed modulation as before.
+
+| First modulation fill | MPSGraph | NAX with fallback | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 32.271 | 28.040 | −13.11% |
+| DiT (s) | 27.148 | 22.999 | −15.28% |
+| Sampled process-tree peak (GiB) | 10.262 | 6.771 | −34.02% |
+| DiT physical peak (GiB) | 10.225 | 6.752 | −33.97% |
+
+All three interleaved blocks improved on time and memory. All 12
+timed fills produced the same modulation payload, conditioning,
+embedding, initial noise, latent and PNG hashes. Each used an empty
+modulation directory and warm vision and VAE caches. The results
+cover this seed-42 teapot edit with one gallery teapot image and
+1,100 conditioning tokens. Fully cold launches were excluded.
+
+[Operator comparisons and controls](../kernel-agent/contract-single-reference-fill-nax.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-single-reference-fill-nax-v1.json)

@@ -53,6 +53,12 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
       grids[1] == ReferenceGrid{32, 32} && tokens <= 2216;
 }
 
+// get_modulations reports "miss" only after saving the freshly computed tables.
+inline bool allows_dit_nax_fill(const std::vector<ReferenceGrid>& grids, int64_t tokens,
+                                std::string_view cache_status) {
+  return cache_status == "miss" && bounded_dit_reference(grids, tokens);
+}
+
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                     std::string_view cache_status) {
   // Only warm reference edits qualify for serial buffer reuse.
