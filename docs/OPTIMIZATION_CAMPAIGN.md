@@ -620,11 +620,12 @@ The following study covers two references separately.
 
 ## Indexed modulation for two references
 
-On M5 Max 36 GiB, performance priority now indexes the compact
+On M5 Max 36 GiB, performance priority indexes the compact
 modulation table on a cache hit for 1024² edits with two 32×32
-reference grids and at most 2,216 conditioning tokens. This requires
-MPSGraph Q4, prefetch and a zero weight cache budget. Each graph
-still submits synchronously. Reference order and sampling are unchanged.
+reference grids and at most 2,216 conditioning tokens. This study
+used MPSGraph Q4, prefetch and a zero weight cache budget. The
+[later NAX study](#fp32-scale-nax-for-two-references) changed the
+projection path while keeping individual submissions.
 
 | Warm edit, Moka pot then teapot | Gathered | Indexed | Change |
 | --- | ---: | ---: | ---: |
@@ -682,3 +683,30 @@ The runtime retains individual submissions for two references.
 
 [Decision and reproduction](../kernel-agent/contract-two-reference-resnorm.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-two-reference-resnorm-v1.json)
+
+## FP32-scale NAX for two references
+
+On M5 Max 36 GiB, H3 W4 performance priority uses the existing staged
+NAX kernel for eligible block projections when two 32×32 reference
+grids fit the 2,216-token conditioning limit. The path requires a
+1024² output, prefetch, zero weight cache budget and a modulation
+cache hit. Indexed modulation and individual submissions remain in
+place. The warm edit used 1,200 FP32-scale NAX projections and eight
+MPSGraph Q4 calls. Both builds read 59,516,883,008 logical weight bytes.
+
+| Warm teapot edit | MPSGraph | NAX with fallback | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 53.333 | 50.401 | −5.50% |
+| DiT (s) | 46.979 | 44.051 | −6.23% |
+| Sampled process-tree peak (GiB) | 7.810 | 5.676 | −27.32% |
+| DiT physical peak (GiB) | 7.798 | 5.699 | −26.92% |
+
+All three interleaved blocks improved on both time and peak memory.
+All 12 timed edits matched the pinned conditioning, embedding, noise,
+latent and PNG hashes. The timing comparison covers the seed-42
+teapot request with the Moka pot first, teapot second, 2,131
+conditioning tokens and warm vision, VAE and modulation caches.
+The sampled process-tree peak can miss short-lived allocations.
+
+[Operator comparisons and controls](../kernel-agent/contract-two-reference-nax.md) ·
+[Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-nax-v1.json)
