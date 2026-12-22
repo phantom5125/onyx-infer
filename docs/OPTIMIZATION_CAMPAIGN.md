@@ -664,3 +664,21 @@ experimental patches remain separate from runtime code.
 
 [Probe, decision and reproduction](../kernel-agent/contract-two-reference-submission.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-two-reference-submission-v1.json)
+
+## Pairing residuals and norms for two references
+
+A narrower experiment left attention and MLP projections synchronous.
+It grouped each indexed residual with the following norm, including
+the next table concatenation when crossing a block boundary. On M5
+Max 36 GiB, the four operations alone took 7.959 → 6.654 ms at
+5,203 rows with identical BF16 outputs.
+
+For the warm 1024² two-reference teapot edit, wall time moved from
+53.371 to 53.104 s (−0.50%) and DiT from 47.028 to 46.763 s (−0.56%).
+Both gains fell within the observed block spreads of 1.11% and 1.15%.
+DiT peak rose from 7.779 to 7.860 GiB (+1.03%), slightly above the
+1% allowance. All 12 accepted edits matched the pinned hashes.
+The runtime retains individual submissions for two references.
+
+[Decision and reproduction](../kernel-agent/contract-two-reference-resnorm.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-two-reference-resnorm-v1.json)
