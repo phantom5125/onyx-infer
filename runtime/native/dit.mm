@@ -492,8 +492,6 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0 &&
       std::string_view(modulation_cache_status) == "hit" &&
       (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
-  // The single-reference pipeline keeps MPSGraph projections.
-  const bool nax_reference_pair = indexed_performance && !pipeline_reference;
   const bool indexed_modulation = reference_images &&
       (release_block_scales || indexed_performance ||
        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
@@ -519,7 +517,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   patches = session.transpose(patches, {1, 3, 0, 2, 4});
   patches = session.reshape(patches, {static_cast<int64_t>(image_count), 96});
   const char* nax_fp32_env = std::getenv("ONYX_DIT_Q4_NAX_FP32");
-  session.enable_q4_nax_fp32(managed ? fast_dit || nax_reference_pair
+  session.enable_q4_nax_fp32(managed ? fast_dit || indexed_performance
                                      : nax_fp32_env && std::string_view(nax_fp32_env) == "1");
   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
   // where the next step's patch projection and block 0 follow the last block.
