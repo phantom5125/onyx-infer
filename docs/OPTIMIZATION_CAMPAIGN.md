@@ -822,3 +822,29 @@ can miss short peaks.
 
 [Operator comparisons and controls](../kernel-agent/contract-two-reference-fill-indexed.md) ·
 [Raw measurements and exclusions](../benchmarks/results/m5-max-36gb-two-reference-fill-indexed-v1.json)
+
+## Single-reference fill at depth two
+
+The performance path keeps gathered modulation on a successful
+single-reference fill and indexed modulation on a hit. Reading the
+freshly saved table by index reduced the isolated 3,148-row pair
+from 12.541 to 6.781 ms. Both builds used FP32-scale NAX and two
+in-flight submissions on M5 Max 36 GiB.
+
+| Metric | A gathered | B indexed | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 28.126 | 28.033 | −0.33% |
+| DiT (s) | 22.983 | 22.949 | −0.15% |
+| Sampled process-tree peak (GiB) | 6.762 | 6.282 | −7.10% |
+| DiT physical peak (GiB) | 6.735 | 6.320 | −6.16% |
+
+The experimental variant used less peak memory in all three blocks.
+Wall time improved in two of three blocks and the DiT change fell
+within the observed spread. This comparison does not establish a
+repeatable speedup. All 12 timed 1024² edits matched the pinned
+hashes for the seed-42 teapot prompt with one gallery reference,
+warm vision and VAE caches and a new modulation directory per edit.
+
+[Decision and operator timings](../kernel-agent/contract-single-reference-fill-indexed.md) ·
+[Reproduction patch](../benchmarks/patches/single-reference-fill-indexed-4a51bae.patch) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-single-reference-fill-indexed-v1.json)
