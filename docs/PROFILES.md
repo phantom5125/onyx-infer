@@ -20,7 +20,9 @@ With exactly 36 GiB on M5 Max, 1024² output, prefetch, a zero weight cache budg
 - [One 32×32 grid](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) with at most 1,185 conditioning tokens keeps depth two.
 - [Two 32×32 grids](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) with at most 2,216 conditioning tokens keep depth zero.
 
-These paths require the MPSGraph linear backend. Unsupported projections stay on MPSGraph. First fills and other performance reference edits use gathered modulation and MPSGraph Q4.
+With the same device, resolution and weight settings, the one-grid case also uses NAX after a [successful modulation cache fill](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills). It keeps gathered modulation and depth two on that request. The two-grid case uses MPSGraph Q4 on a fill.
+
+These paths require the MPSGraph linear backend. Unsupported projections stay on MPSGraph. Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4.
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 
