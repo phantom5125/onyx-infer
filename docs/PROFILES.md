@@ -20,7 +20,7 @@ With exactly 36 GiB on M5 Max, 1024² output, prefetch, a zero weight cache budg
 - [One 32×32 grid](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) with at most 1,185 conditioning tokens keeps depth two.
 - [Two 32×32 grids](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) with at most 2,216 conditioning tokens keep depth zero.
 
-With the same device, resolution and weight settings, the one-grid case also uses NAX after a [successful modulation cache fill](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills). It keeps gathered modulation and depth two on that request. The two-grid case uses MPSGraph Q4 on a fill.
+With the same settings, a successful modulation cache fill also enables NAX for [one grid](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) or [two grids](OPTIMIZATION_CAMPAIGN.md#two-reference-modulation-cache-fills). Both keep gathered modulation on that request and use the same submission depths as on hits.
 
 These paths require the MPSGraph linear backend. Unsupported projections stay on MPSGraph. Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4.
 

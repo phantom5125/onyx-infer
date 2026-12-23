@@ -47,7 +47,7 @@ inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64
   return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32} && tokens <= 1185;
 }
 
-// Warm two-image edits share this bound for indexed modulation and FP32-scale NAX.
+// Both successful fills and hits use this bound for two-reference projections.
 inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
   return grids.size() == 2 && grids[0] == ReferenceGrid{32, 32} &&
       grids[1] == ReferenceGrid{32, 32} && tokens <= 2216;
@@ -56,7 +56,8 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
 // get_modulations reports "miss" only after saving the freshly computed tables.
 inline bool allows_dit_nax_fill(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                 std::string_view cache_status) {
-  return cache_status == "miss" && bounded_dit_reference(grids, tokens);
+  return cache_status == "miss" &&
+      (bounded_dit_reference(grids, tokens) || bounded_dit_reference_pair(grids, tokens));
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

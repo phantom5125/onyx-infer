@@ -95,7 +95,7 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
-使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。符合条件的单参考图 1K 编辑还会并行提交两个 DiT 块。M5 Max 36 GiB 上符合条件的 1K 编辑在命中调制缓存时会使用 FP32 缩放系数的 NAX 投影。单参考图编辑在[首次成功写入调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills)时也会启用 NAX。[单参考图实测](docs/OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) · [双参考图实测](docs/OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references)
+使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。符合条件的单参考图 1K 编辑还会并行提交两个 DiT 块。M5 Max 36 GiB 上符合条件的[单参考图](docs/OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills)和[双参考图](docs/OPTIMIZATION_CAMPAIGN.md#two-reference-modulation-cache-fills) 1K 编辑在命中调制缓存或首次成功写入时，都会使用 FP32 缩放系数的 NAX 投影。[单参考图实测](docs/OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) · [双参考图实测](docs/OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references)
 
 [参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 
