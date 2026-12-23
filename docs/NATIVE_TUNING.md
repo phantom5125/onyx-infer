@@ -101,8 +101,10 @@ activation of this path does not depend on a vision or VAE cache hit.
 Both modulation modes report `indexed`. Submission depth stays zero.
 The [warm two-reference edit](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references)
 recorded 1,200 `q4.nax.fp32-scale` and eight `q4.mpsgraph.f32`
-calls. First fills, larger prompts and other out-of-scope pairs keep
-gathered modulation and MPSGraph projections.
+calls. A [successful two-reference fill](OPTIMIZATION_CAMPAIGN.md#two-reference-modulation-cache-fills)
+uses the same projection split at depth zero with gathered modulation.
+Larger prompts, failed saves, disabled caching and other out-of-scope
+pairs retain gathered modulation and MPSGraph projections.
 
 To try indexed reference modulation outside the managed priorities,
 omit `--priority` and prefix `onyx native-generate` with

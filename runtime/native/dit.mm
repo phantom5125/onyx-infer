@@ -491,7 +491,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0;
   const bool indexed_performance = performance_1k && std::string_view(modulation_cache_status) == "hit" &&
       (pipeline_reference || bounded_dit_reference_pair(references.grids, text_count));
-  // Successful single-reference fills keep gathered modulation and depth two.
+  // Fills keep gathered modulation and the existing submission depth for each grid count.
   const bool nax_fill = performance_1k &&
       allows_dit_nax_fill(references.grids, text_count, modulation_cache_status);
   const bool indexed_modulation = reference_images &&

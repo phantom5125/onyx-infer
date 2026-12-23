@@ -688,11 +688,13 @@ The runtime retains individual submissions for two references.
 
 On M5 Max 36 GiB, H3 W4 performance priority uses the existing staged
 NAX kernel for eligible block projections when two 32×32 reference
-grids fit the 2,216-token conditioning limit. The path requires a
-1024² output, prefetch, zero weight cache budget and a modulation
-cache hit. Indexed modulation and individual submissions remain in
-place. The warm edit used 1,200 FP32-scale NAX projections and eight
-MPSGraph Q4 calls. Both builds read 59,516,883,008 logical weight bytes.
+grids fit the 2,216-token conditioning limit. The warm comparison
+used 1024² output, prefetch, zero weight cache budget and a modulation
+cache hit. Both builds kept indexed modulation and individual submissions.
+The [first-fill study](#two-reference-modulation-cache-fills) covers
+successful writes separately. The warm edit used 1,200 FP32-scale NAX
+projections and eight MPSGraph Q4 calls. Both builds read
+59,516,883,008 logical weight bytes.
 
 | Warm teapot edit | MPSGraph | NAX with fallback | Change |
 | --- | ---: | ---: | ---: |
@@ -764,3 +766,30 @@ cover this seed-42 teapot edit with one gallery teapot image and
 
 [Operator comparisons and controls](../kernel-agent/contract-single-reference-fill-nax.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-single-reference-fill-nax-v1.json)
+
+## Two-reference modulation cache fills
+
+On M5 Max 36 GiB, H3 W4 performance priority now uses FP32-scale
+NAX for eligible projections after a successful modulation cache
+write with two 32×32 reference grids. This requires 1024² output,
+at most 2,216 conditioning tokens, the MPSGraph linear backend,
+prefetch and a zero weight cache budget. Fills keep gathered
+modulation and individual submissions. Hits keep indexed modulation.
+
+| Metric | A MPSGraph | B NAX with fallback | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 60.117 | 56.537 | −5.96% |
+| DiT (s) | 53.707 | 50.142 | −6.64% |
+| Sampled process-tree peak (GiB) | 8.208 | 6.112 | −25.54% |
+| DiT physical peak (GiB) | 8.308 | 6.089 | −26.72% |
+
+All three interleaved blocks improved time and physical peaks.
+The 12 timed fills matched the same modulation payload, conditioning,
+embedding, noise, latent and PNG hashes. Each used an empty modulation
+directory and warm vision and VAE caches. The measured gain covers
+the 2,131-token teapot request with seed 42, Moka pot first and
+teapot second. Fully cold launches were excluded. Sampling can miss
+brief process-tree peaks.
+
+[Checks and operator measurements](../kernel-agent/contract-two-reference-fill-nax.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-two-reference-fill-nax-v1.json)

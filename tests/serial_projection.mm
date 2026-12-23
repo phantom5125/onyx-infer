@@ -18,9 +18,14 @@ void check_nax_fill_policy() {
   check(!allows_dit_nax_fill(one, 1186, "miss"), "long single-reference fill");
   check(!allows_dit_nax_fill({}, 69, "miss"), "text-only fill");
   check(!allows_dit_nax_fill({{16, 64}}, 1100, "miss"), "different fill grid with equal area");
-  check(!allows_dit_nax_fill({{32, 32}, {32, 32}}, 2131, "miss"), "two-reference fill");
+  const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
+  check(allows_dit_nax_fill(pair, 2216, "miss"), "two-reference fill at token limit");
+  check(!allows_dit_nax_fill(pair, 2217, "miss"), "long two-reference fill");
+  check(!allows_dit_nax_fill({{32, 32}, {16, 64}}, 2131, "miss"), "different second grid");
+  check(!allows_dit_nax_fill({{32, 32}, {32, 32}, {32, 32}}, 2131, "miss"), "third fill grid");
   for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
     check(!allows_dit_nax_fill(one, 1100, status), "only successful saves are fills");
+    check(!allows_dit_nax_fill(pair, 2131, status), "two-reference fill requires a successful save");
   }
 }
 
