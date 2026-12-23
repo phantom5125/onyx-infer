@@ -53,11 +53,19 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
       grids[1] == ReferenceGrid{32, 32} && tokens <= 2216;
 }
 
+struct PerformanceReferencePolicy {
+  bool nax = false;
+  bool indexed = false;
+};
+
 // get_modulations reports "miss" only after saving the freshly computed tables.
-inline bool allows_dit_nax_fill(const std::vector<ReferenceGrid>& grids, int64_t tokens,
-                                std::string_view cache_status) {
-  return cache_status == "miss" &&
-      (bounded_dit_reference(grids, tokens) || bounded_dit_reference_pair(grids, tokens));
+inline PerformanceReferencePolicy performance_reference_policy(
+    const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
+  if (cache_status != "hit" && cache_status != "miss") return {};
+  if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
+  // Single-reference fills keep gathered modulation at submission depth two.
+  if (bounded_dit_reference(grids, tokens)) return {true, cache_status == "hit"};
+  return {};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

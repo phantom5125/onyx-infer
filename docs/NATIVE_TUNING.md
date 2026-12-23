@@ -95,14 +95,14 @@ an unavailable cache or a failed write keeps MPSGraph Q4.
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed
 modulation and FP32-scale NAX for eligible Q4 block projections.
-This requires 1024² output, a modulation cache hit, prefetch, a
-zero weight cache budget and the MPSGraph linear backend. The
-activation of this path does not depend on a vision or VAE cache hit.
-Both modulation modes report `indexed`. Submission depth stays zero.
-The [warm two-reference edit](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references)
-recorded 1,200 `q4.nax.fp32-scale` and eight `q4.mpsgraph.f32`
-calls. A [successful two-reference fill](OPTIMIZATION_CAMPAIGN.md#two-reference-modulation-cache-fills)
-uses the same projection split at depth zero with gathered modulation.
+This requires 1024² output, prefetch, a zero weight cache budget,
+the MPSGraph linear backend and either a modulation cache hit or a
+[successful fill](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills).
+Vision and VAE cache hits are optional. Both `norm_mode` and
+`gate_mode` report `indexed` at submission depth zero. The
+[warm two-reference edit](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references)
+and the successful fill each recorded 1,200 `q4.nax.fp32-scale`
+and eight `q4.mpsgraph.f32` calls.
 Larger prompts, failed saves, disabled caching and other out-of-scope
 pairs retain gathered modulation and MPSGraph projections.
 

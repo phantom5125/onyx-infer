@@ -612,7 +612,7 @@ The seed-42 teapot used one reference, 1,100 conditioning tokens and
 hits in the vision, VAE and modulation caches. All three paired blocks
 improved time and peak footprint. The 12 timed edits matched all
 tensor and PNG hashes. The speed comparison covers this warm workload
-only. First fills retain gathered modulation in performance priority.
+only. Single-reference fills retain gathered modulation in performance priority.
 The following study covers two references separately.
 
 [Protocol and scope](../kernel-agent/contract-pipelined-reference.md) ·
@@ -773,8 +773,10 @@ On M5 Max 36 GiB, H3 W4 performance priority now uses FP32-scale
 NAX for eligible projections after a successful modulation cache
 write with two 32×32 reference grids. This requires 1024² output,
 at most 2,216 conditioning tokens, the MPSGraph linear backend,
-prefetch and a zero weight cache budget. Fills keep gathered
-modulation and individual submissions. Hits keep indexed modulation.
+prefetch and a zero weight cache budget. Both builds in this study
+used gathered modulation and individual submissions. The
+[later study](#indexed-modulation-on-two-reference-fills) changed
+how fills read the table while keeping NAX enabled.
 
 | Metric | A MPSGraph | B NAX with fallback | Change |
 | --- | ---: | ---: | ---: |
@@ -793,3 +795,30 @@ brief process-tree peaks.
 
 [Checks and operator measurements](../kernel-agent/contract-two-reference-fill-nax.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-two-reference-fill-nax-v1.json)
+
+## Indexed modulation on two-reference fills
+
+On M5 Max 36 GiB the eligible two-reference performance path now
+reads the compact modulation table directly in both norms and
+residuals after a successful save. The [NAX fill requirements](#two-reference-modulation-cache-fills)
+still apply. Both arms used individual submissions, 1,200 FP32-scale
+NAX projections, eight MPSGraph Q4 calls and the same weight reads.
+
+| Metric | A gathered | B indexed | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 56.397 | 54.588 | −3.21% |
+| DiT (s) | 49.924 | 48.116 | −3.62% |
+| Sampled process-tree peak (GiB) | 6.138 | 5.731 | −6.63% |
+| DiT physical peak (GiB) | 6.157 | 5.723 | −7.05% |
+
+All three interleaved blocks improved time and physical peaks.
+The 12 timed edits matched the pinned conditioning, embedding, noise,
+latent and PNG hashes and saved the same table payload. Each used
+a fresh modulation directory and warm vision and VAE caches. These
+measurements cover the 1024² teapot prompt with seed 42, Moka pot
+first, teapot second and 2,131 conditioning tokens. Two partial
+blocks with swap growth were excluded and repeated. Tree sampling
+can miss short peaks.
+
+[Operator comparisons and controls](../kernel-agent/contract-two-reference-fill-indexed.md) ·
+[Raw measurements and exclusions](../benchmarks/results/m5-max-36gb-two-reference-fill-indexed-v1.json)
