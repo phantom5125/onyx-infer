@@ -11,21 +11,28 @@ void check(bool ok, const char* message) {
   if (!ok) throw std::runtime_error(message);
 }
 
-void check_nax_fill_policy() {
-  using onyx::allows_dit_nax_fill;
+void check_performance_reference_policy() {
+  using onyx::performance_reference_policy;
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
-  check(allows_dit_nax_fill(one, 1185, "miss"), "saved single-reference fill at token limit");
-  check(!allows_dit_nax_fill(one, 1186, "miss"), "long single-reference fill");
-  check(!allows_dit_nax_fill({}, 69, "miss"), "text-only fill");
-  check(!allows_dit_nax_fill({{16, 64}}, 1100, "miss"), "different fill grid with equal area");
   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
-  check(allows_dit_nax_fill(pair, 2216, "miss"), "two-reference fill at token limit");
-  check(!allows_dit_nax_fill(pair, 2217, "miss"), "long two-reference fill");
-  check(!allows_dit_nax_fill({{32, 32}, {16, 64}}, 2131, "miss"), "different second grid");
-  check(!allows_dit_nax_fill({{32, 32}, {32, 32}, {32, 32}}, 2131, "miss"), "third fill grid");
-  for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
-    check(!allows_dit_nax_fill(one, 1100, status), "only successful saves are fills");
-    check(!allows_dit_nax_fill(pair, 2131, status), "two-reference fill requires a successful save");
+  const auto fallback = [](onyx::PerformanceReferencePolicy policy) {
+    return !policy.nax && !policy.indexed;
+  };
+  for (const std::string_view status : {"hit", "miss"}) {
+    const auto single = performance_reference_policy(one, 1185, status);
+    check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
+    const auto both = performance_reference_policy(pair, 2216, status);
+    check(both.nax && both.indexed, "two references index on hit and successful save");
+    check(fallback(performance_reference_policy(one, 1186, status)), "long single-reference prompt");
+    check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
+    check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
+    check(fallback(performance_reference_policy({{16, 64}}, 1100, status)), "different grid of equal area");
+    check(fallback(performance_reference_policy({{32, 32}, {16, 64}}, 2131, status)), "different second grid");
+    check(fallback(performance_reference_policy({{32, 32}, {32, 32}, {32, 32}}, 2131, status)), "third grid");
+  }
+  for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+    check(fallback(performance_reference_policy(one, 1100, status)), "single reference requires saved tables");
+    check(fallback(performance_reference_policy(pair, 2131, status)), "pair requires saved tables");
   }
 }
 
@@ -140,7 +147,7 @@ int main() {
     int status = 0;
     try {
       check_serial_policy();
-      check_nax_fill_policy();
+      check_performance_reference_policy();
       exercise(path, fd);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "%s\n", e.what());
