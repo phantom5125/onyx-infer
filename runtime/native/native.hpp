@@ -42,9 +42,13 @@ struct StageOptions {
 
 using ReferenceGrid = std::pair<uint32_t, uint32_t>;
 
-// Measured conditioning bound shared by the two single-reference policies.
+inline bool single_dit_reference_grid(const std::vector<ReferenceGrid>& grids) {
+  return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32};
+}
+
+// Keep the pipeline and serial buffer limits independent of NAX fill eligibility.
 inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
-  return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32} && tokens <= 1185;
+  return single_dit_reference_grid(grids) && tokens <= 1185;
 }
 
 // Both successful fills and hits use this bound for two-reference projections.
@@ -63,8 +67,9 @@ inline PerformanceReferencePolicy performance_reference_policy(
     const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
   if (cache_status != "hit" && cache_status != "miss") return {};
   if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
-  // Single-reference fills keep gathered modulation at submission depth two.
-  if (bounded_dit_reference(grids, tokens)) return {true, cache_status == "hit"};
+  // Longer fills use individual submissions and gathered modulation.
+  if (cache_status == "miss" && single_dit_reference_grid(grids) && tokens <= 1280) return {true, false};
+  if (cache_status == "hit" && bounded_dit_reference(grids, tokens)) return {true, true};
   return {};
 }
 

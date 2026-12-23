@@ -744,11 +744,12 @@ covers successful writes separately.
 
 On M5 Max 36 GiB, performance priority enables FP32-scale NAX for
 eligible Q4 projections after successfully saving the modulation
-table for a single reference. The path requires one 32×32 grid,
+table for a single reference. This comparison used one 32×32 grid,
 at most 1,185 conditioning tokens, 1024² output, prefetch, a zero
-weight cache budget and the MPSGraph linear backend. Fills retain
-gathered modulation and two-block submission. The next cache hit
-uses indexed modulation as before.
+weight cache budget and the MPSGraph linear backend. Both builds
+used gathered modulation and two-block submission. The next cache
+hit uses indexed modulation within this bound. The [longer fill
+study](#longer-single-reference-fills) covers individual submissions.
 
 | First modulation fill | MPSGraph | NAX with fallback | Change |
 | --- | ---: | ---: | ---: |
@@ -825,7 +826,7 @@ can miss short peaks.
 
 ## Single-reference fill at depth two
 
-The performance path keeps gathered modulation on a successful
+At depth two, performance priority keeps gathered modulation on a
 single-reference fill and indexed modulation on a hit. Reading the
 freshly saved table by index reduced the isolated 3,148-row pair
 from 12.541 to 6.781 ms. Both builds used FP32-scale NAX and two
@@ -848,3 +849,33 @@ warm vision and VAE caches and a new modulation directory per edit.
 [Decision and operator timings](../kernel-agent/contract-single-reference-fill-indexed.md) ·
 [Reproduction patch](../benchmarks/patches/single-reference-fill-indexed-4a51bae.patch) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-single-reference-fill-indexed-v1.json)
+
+## Longer single-reference fills
+
+In H3 W4 performance priority on M5 Max 36 GiB, one 32×32 grid
+with 1,186–1,280 conditioning tokens now uses FP32-scale NAX after
+a successful modulation cache save. This requires 1024² output,
+MPSGraph linears, prefetch and zero weight cache budget. A later
+cache hit keeps MPSGraph Q4. Both submit individually with gathered
+modulation. The two-block limit stays at 1,185 tokens.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 39.553 | 37.315 | −5.66% |
+| 1,186 | DiT (s) | 34.472 | 32.305 | −6.29% |
+| 1,186 | Sampled tree peak (GiB) | 7.434 | 5.236 | −29.57% |
+| 1,186 | DiT physical peak (GiB) | 7.416 | 5.241 | −29.34% |
+| 1,280 | Full edit (s) | 40.394 | 38.191 | −5.45% |
+| 1,280 | DiT (s) | 35.242 | 33.014 | −6.32% |
+| 1,280 | Sampled tree peak (GiB) | 7.468 | 5.292 | −29.13% |
+| 1,280 | DiT physical peak (GiB) | 7.453 | 5.280 | −29.15% |
+
+All six interleaved blocks improved time and physical peaks. The
+24 timed edits used one gallery teapot, seed 777, lettering prompts,
+warm vision and VAE caches and fresh modulation directories. The
+table payload and all tensor and PNG hashes matched between builds.
+The 1,229-token control verified dispatch and output only. The
+sampled tree peak can miss brief allocations.
+
+[Operator measurements and controls](../kernel-agent/contract-long-reference-fill-nax.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-fill-nax-v1.json)

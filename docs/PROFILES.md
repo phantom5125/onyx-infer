@@ -15,14 +15,15 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 
 On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. Other reference edits submit individually.
 
-With exactly 36 GiB on M5 Max, 1024² output, prefetch, a zero weight cache budget and a modulation cache hit, two cases use indexed modulation and FP32-scale NAX for eligible projections.
+For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 1024² edits with 32×32 grids, MPSGraph linears, prefetch and zero weight cache budget. Tokens count text and vision together. A fill means the DiT stage successfully saved the modulation table. NAX uses FP32 scales and falls back to MPSGraph for unsupported projections.
 
-- [One 32×32 grid](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) with at most 1,185 conditioning tokens keeps depth two.
-- [Two 32×32 grids](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) with at most 2,216 conditioning tokens keep depth zero.
+| References | Conditioning tokens | Successful fill | Cache hit | Submission depth |
+| --- | ---: | --- | --- | ---: |
+| One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 |
+| One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | MPSGraph Q4, gathered | 0 |
+| Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 |
 
-With the same settings, a successful modulation cache fill also enables NAX for [one grid](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) or [two grids](OPTIMIZATION_CAMPAIGN.md#two-reference-modulation-cache-fills). One grid keeps gathered modulation on that request. Two grids [index the freshly saved table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills). Submission depths stay the same as on hits.
-
-These paths require the MPSGraph linear backend. Unsupported projections stay on MPSGraph. Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4.
+Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4. The submission rule above still applies.
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 

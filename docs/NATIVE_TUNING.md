@@ -92,6 +92,13 @@ uses the same projection split at depth two. The DiT stage reports
 and `gate_mode` stay `gathered` on that request. Disabled caching,
 an unavailable cache or a failed write keeps MPSGraph Q4.
 
+For [1,186 through 1,280 conditioning tokens](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills)
+with one 32×32 grid and the same device, resolution and weight
+settings, a successful save enables the same NAX projections.
+A later modulation hit uses MPSGraph Q4. Both paths report
+`gathered` for norms and gates and submit individually at depth
+zero. Above 1,280 tokens both paths use MPSGraph Q4.
+
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed
 modulation and FP32-scale NAX for eligible Q4 block projections.
