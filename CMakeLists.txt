@@ -173,6 +173,8 @@ add_test(NAME onyx_dit_modulation_pair_split COMMAND onyx-dit-modulation-probe 5
 add_test(NAME onyx_dit_modulation_block COMMAND onyx-dit-modulation-probe 17 --block --verify-only)
 add_test(NAME onyx_dit_modulation_split COMMAND onyx-dit-modulation-probe 17 --split --verify-only)
 add_test(NAME onyx_dit_modulation_pipeline COMMAND onyx-dit-modulation-probe 17 --pipeline --verify-only)
+# At the 1,185-token limit, check both dependent blocks with the single-reference tag layout.
+add_test(NAME onyx_dit_modulation_reference_pipeline COMMAND onyx-dit-modulation-probe 3233 --pipeline --verify-only)
 add_test(NAME onyx_dit_modulation_text_offsets COMMAND onyx-dit-modulation-probe 17 --text-only --verify-only)
 add_test(NAME onyx_dit_metal_gate_single COMMAND onyx-dit-gate-probe 1 --verify-only)
 add_test(NAME onyx_dit_metal_gate_ragged COMMAND onyx-dit-gate-probe 17 --verify-only --references)

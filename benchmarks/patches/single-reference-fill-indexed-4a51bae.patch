@@ -1,0 +1,93 @@
+diff --git a/runtime/native/dit.mm b/runtime/native/dit.mm
+index 572b4f1..8ce1dd9 100644
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -490,9 +490,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+   const bool performance_1k = performance_m5 && memory == (36ULL << 30) &&
+       width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0;
+-  const auto reference_policy = performance_1k
+-      ? performance_reference_policy(references.grids, text_count, modulation_cache_status)
+-      : PerformanceReferencePolicy{};
++  const bool indexed_nax_reference = performance_1k &&
++      allows_indexed_nax_reference(references.grids, text_count, modulation_cache_status);
+   const bool indexed_modulation = reference_images &&
+-      (release_block_scales || reference_policy.indexed ||
++      (release_block_scales || indexed_nax_reference ||
+        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
+   const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
+@@ -518,5 +517,5 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+   patches = session.reshape(patches, {static_cast<int64_t>(image_count), 96});
+   const char* nax_fp32_env = std::getenv("ONYX_DIT_Q4_NAX_FP32");
+-  session.enable_q4_nax_fp32(managed ? fast_dit || reference_policy.nax
++  session.enable_q4_nax_fp32(managed ? fast_dit || indexed_nax_reference
+                                      : nax_fp32_env && std::string_view(nax_fp32_env) == "1");
+   // Keep the reader one block ahead. The pipeline stays full across sampling-step boundaries,
+diff --git a/runtime/native/native.hpp b/runtime/native/native.hpp
+index b66b3d5..cad9a99 100644
+--- a/runtime/native/native.hpp
++++ b/runtime/native/native.hpp
+@@ -54,17 +54,10 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids,
+ }
+
+-struct PerformanceReferencePolicy {
+-  bool nax = false;
+-  bool indexed = false;
+-};
+-
++// Performance reference edits use indexed modulation and NAX together.
+ // get_modulations reports "miss" only after saving the freshly computed tables.
+-inline PerformanceReferencePolicy performance_reference_policy(
+-    const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
+-  if (cache_status != "hit" && cache_status != "miss") return {};
+-  if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
+-  // Single-reference fills keep gathered modulation at submission depth two.
+-  if (bounded_dit_reference(grids, tokens)) return {true, cache_status == "hit"};
+-  return {};
++inline bool allows_indexed_nax_reference(const std::vector<ReferenceGrid>& grids,
++                                         int64_t tokens, std::string_view cache_status) {
++  return (cache_status == "hit" || cache_status == "miss") &&
++      (bounded_dit_reference(grids, tokens) || bounded_dit_reference_pair(grids, tokens));
+ }
+
+diff --git a/tests/serial_projection.mm b/tests/serial_projection.mm
+index fd80eca..bd58d31 100644
+--- a/tests/serial_projection.mm
++++ b/tests/serial_projection.mm
+@@ -13,25 +13,20 @@ void check(bool ok, const char* message) {
+
+ void check_performance_reference_policy() {
+-  using onyx::performance_reference_policy;
++  using onyx::allows_indexed_nax_reference;
+   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
+   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
+-  const auto fallback = [](onyx::PerformanceReferencePolicy policy) {
+-    return !policy.nax && !policy.indexed;
+-  };
+-  for (const std::string_view status : {"hit", "miss"}) {
+-    const auto single = performance_reference_policy(one, 1185, status);
+-    check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
+-    const auto both = performance_reference_policy(pair, 2216, status);
+-    check(both.nax && both.indexed, "two references index on hit and successful save");
+-    check(fallback(performance_reference_policy(one, 1186, status)), "long single-reference prompt");
+-    check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
+-    check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
+-    check(fallback(performance_reference_policy({{16, 64}}, 1100, status)), "different grid of equal area");
+-    check(fallback(performance_reference_policy({{32, 32}, {16, 64}}, 2131, status)), "different second grid");
+-    check(fallback(performance_reference_policy({{32, 32}, {32, 32}, {32, 32}}, 2131, status)), "third grid");
++  for (const auto* status : {"hit", "miss"}) {
++    check(allows_indexed_nax_reference(one, 1185, status), "single reference at token limit");
++    check(allows_indexed_nax_reference(pair, 2216, status), "two references at token limit");
++    check(!allows_indexed_nax_reference(one, 1186, status), "long single-reference prompt");
++    check(!allows_indexed_nax_reference(pair, 2217, status), "long two-reference prompt");
++    check(!allows_indexed_nax_reference({}, 69, status), "text-only request");
++    check(!allows_indexed_nax_reference({{16, 64}}, 1100, status), "different grid of equal area");
++    check(!allows_indexed_nax_reference({{32, 32}, {16, 64}}, 2131, status), "different second grid");
++    check(!allows_indexed_nax_reference({{32, 32}, {32, 32}, {32, 32}}, 2131, status), "third grid");
+   }
+   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+-    check(fallback(performance_reference_policy(one, 1100, status)), "single reference requires saved tables");
+-    check(fallback(performance_reference_policy(pair, 2131, status)), "pair requires saved tables");
++    check(!allows_indexed_nax_reference(one, 1100, status), "single reference requires saved tables");
++    check(!allows_indexed_nax_reference(pair, 2131, status), "pair requires saved tables");
+   }
+ }
