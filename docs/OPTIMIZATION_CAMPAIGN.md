@@ -391,9 +391,9 @@ weight reads, zero weight cache and individual blocking MPSGraph
 submissions. It applies to cache hits, successful first fills and
 explicitly disabled caching. Each call reads both ranges again. The
 refiner, other devices and resolutions, unavailable caches, failed
-saves and performance mode keep their previous behavior. A
-[separate edit study](#low-memory-edits-with-one-warm-reference)
-covers the single-reference exception.
+saves and performance mode keep their previous behavior. Separate studies cover single-reference
+[hits](#low-memory-edits-with-one-warm-reference) and
+[successful saves](#serial-buffers-on-single-reference-fills).
 
 | Seed-42 teapot, six evaluations | Wall s | DiT s | Tree peak GiB |
 | --- | ---: | ---: | ---: |
@@ -499,8 +499,9 @@ when reviewing historical records that fell back to RSS.
 On M5 Max 36 GiB, low-memory 1024² edits with one 32×32 reference
 grid and at most 1,185 conditioning tokens can reuse the same two
 serial projection buffers on a modulation cache hit. Vision and VAE
-conditioning run for each request. The first fill, disabled caching,
-other reference shapes and multiple images keep the previous behavior.
+conditioning run for each request. A [later study](#serial-buffers-on-single-reference-fills)
+extends reuse to successful first fills. Disabled caching, other
+reference shapes and multiple images retain scales.
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
 | --- | ---: | ---: | ---: |
@@ -566,7 +567,7 @@ original order remains in use. [Measured blocks and hashes](../benchmarks/result
 
 After [bounding the preparation cache](#single-reference-preparation),
 the low-memory single-reference edit spent about 78% of its time in
-DiT. On M5 Max 36 GiB, edits eligible for [serial buffer reuse](#low-memory-edits-with-one-warm-reference)
+DiT. On M5 Max 36 GiB, cache hits eligible for [serial buffer reuse](#low-memory-edits-with-one-warm-reference)
 now index the compact modulation table inside both RMSNorm and gated
 residual graphs. This avoids six separate expanded BF16 outputs per
 main block. The 1024² seed-42 teapot test used one 32×32 reference
@@ -879,3 +880,33 @@ sampled tree peak can miss brief allocations.
 
 [Operator measurements and controls](../kernel-agent/contract-long-reference-fill-nax.md) ·
 [Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-fill-nax-v1.json)
+
+## Serial buffers on single-reference fills
+
+On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
+grid and at most 1,185 combined tokens now reuse the main DiT
+weight and scale buffers after saving a modulation table. Fills
+keep gathered modulation. [Hits](#indexed-modulation-for-low-memory-reference-edits)
+continue to index the table.
+
+| Metric | A retained scales | B serial buffers | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 48.352 | 45.553 | −5.79% |
+| DiT (s) | 39.336 | 36.492 | −7.23% |
+| Sampled tree peak (GiB) | 7.331 | 6.112 | −16.63% |
+| DiT physical peak (GiB) | 7.351 | 6.130 | −16.61% |
+
+The seed-42 gallery teapot edit used 1,100 tokens and a fresh
+modulation directory per run. Both arms recomputed vision and VAE
+conditioning. All four metrics fell in all three interleaved blocks.
+All 12 timed edits matched the pinned conditioning, embedding,
+noise, latent and PNG hashes. Tree sampling can miss short peaks.
+
+The five later passes reread 6,021,120,000 logical scale bytes in
+total. File cache and storage performance may affect latency. The
+timings cover one edit on this machine. Disabled caching, failed or
+unavailable writes, longer prompts, multiple references, other grids
+and higher resolutions retain the previous behavior.
+
+[Method and projections](../kernel-agent/contract-serial-reference-fill.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-serial-reference-fill-v1.json)

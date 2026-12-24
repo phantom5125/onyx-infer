@@ -68,8 +68,15 @@ read 6,021,120,000 additional logical bytes and finished 4.61% faster.
 The process-tree peak stayed near 12.16 GiB in that DiT study.
 [Limiting MLX buffer retention](PROFILES.md#low-memory-reference-preparation)
 in a subsequent experiment reduced the single-reference preparation
-peak. Low-memory reference edits still retain scales on a first fill
-or with modulation caching disabled. This optimization does not cache reference features.
+peak.
+
+A [successful first write](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-reference-fills)
+under the same limits also permits buffer reuse. DiT still gathers
+modulation values on this path. Rereading scales adds 6,021,120,000
+logical bytes per edit. The effect on latency depends on storage
+and the OS file cache. Disabled or unavailable caching and failed
+saves retain scales for reference edits. Vision and VAE conditioning
+still run on each low-memory request.
 
 On the same warm single-reference path, DiT now looks up the compact
 table inside the normalization and residual graphs. Both `norm_mode`
