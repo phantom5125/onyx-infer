@@ -101,8 +101,8 @@ an unavailable cache or a failed write keeps MPSGraph Q4.
 
 For [1,186 through 1,280 conditioning tokens](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills)
 with one 32×32 grid and the same device, resolution and weight
-settings, a successful save enables the same NAX projections.
-A later modulation hit uses MPSGraph Q4. Both paths report
+settings, both successful saves and [cache hits](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits)
+enable the same NAX projections. Both paths report
 `gathered` for norms and gates and submit individually at depth
 zero. Above 1,280 tokens both paths use MPSGraph Q4.
 
