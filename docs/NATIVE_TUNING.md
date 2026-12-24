@@ -71,18 +71,20 @@ in a subsequent experiment reduced the single-reference preparation
 peak.
 
 A [successful first write](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-reference-fills)
-under the same limits also permits buffer reuse. DiT still gathers
-modulation values on this path. Rereading scales adds 6,021,120,000
+under the same limits also permits buffer reuse.
+Rereading scales adds 6,021,120,000
 logical bytes per edit. The effect on latency depends on storage
 and the OS file cache. Disabled or unavailable caching and failed
 saves retain scales for reference edits. Vision and VAE conditioning
 still run on each low-memory request.
 
-On the same warm single-reference path, DiT now looks up the compact
-table inside the normalization and residual graphs. Both `norm_mode`
-and `gate_mode` report `indexed`. The [paired comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits)
-measured 40.908 → 39.688 s per edit. Other low-memory reference
-edits retain gathered modulation.
+For these low-memory edits, DiT looks up the compact table inside
+both normalization and residual graphs. The reported `norm_mode`
+and `gate_mode` are `indexed`. The [hit comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits)
+measured 40.908 → 39.688 s per edit. The independent
+[successful write comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills)
+measured 45.472 → 44.070 s with serial buffers on both sides.
+Other low-memory reference edits keep gathered modulation.
 
 For the same grid, token limit and 1024² output, `--priority performance`
 on M5 Max 36 GiB uses indexed modulation and FP32-scale NAX on a

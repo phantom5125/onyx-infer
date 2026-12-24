@@ -886,9 +886,10 @@ sampled tree peak can miss brief allocations.
 
 On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
 grid and at most 1,185 combined tokens now reuse the main DiT
-weight and scale buffers after saving a modulation table. Fills
-keep gathered modulation. [Hits](#indexed-modulation-for-low-memory-reference-edits)
-continue to index the table.
+weight and scale buffers after saving a modulation table. Both
+builds in this study used gathered modulation. A [later comparison](#indexed-modulation-on-low-memory-fills)
+extended indexed modulation from [hits](#indexed-modulation-for-low-memory-reference-edits)
+to successful saves.
 
 | Metric | A retained scales | B serial buffers | Change |
 | --- | ---: | ---: | ---: |
@@ -941,3 +942,32 @@ endpoints support timing claims.
 
 [Operator measurements and controls](../kernel-agent/contract-long-reference-hit-nax.md) ·
 [Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-hit-nax-v1.json)
+
+## Indexed modulation on low-memory fills
+
+On M5 Max 36 GiB, H3 W4 low-memory 1024² edits eligible for
+[serial buffer reuse](#serial-buffers-on-single-reference-fills)
+now index the table inside both norms and residuals after a
+successful save. This requires one 32×32 reference grid and at
+most 1,185 conditioning tokens. The [hit path](#indexed-modulation-for-low-memory-reference-edits)
+is unchanged.
+
+| Metric | A gathered | B indexed | Change |
+| --- | ---: | ---: | ---: |
+| Full edit (s) | 45.472 | 44.070 | −3.08% |
+| DiT (s) | 36.419 | 35.082 | −3.67% |
+| Sampled tree peak (GiB) | 6.101 | 5.903 | −3.25% |
+| DiT physical peak (GiB) | 6.089 | 5.859 | −3.78% |
+
+The seed-42 teapot request used one gallery teapot reference,
+1,100 tokens and a fresh modulation directory for each edit.
+Both arms bypassed vision and VAE caches, reused serial buffers
+and read the same logical weight bytes. All three interleaved
+blocks improved time and physical peaks. All 12 timed edits
+matched pinned tensor, table payload and PNG hashes. Tree
+sampling can miss short peaks. Timing applies to this fill
+workload. The [performance experiment](#single-reference-fill-at-depth-two)
+uses a separate submission policy.
+
+[Procedure and controls](../kernel-agent/contract-low-memory-fill-indexed.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-low-memory-fill-indexed-v1.json)
