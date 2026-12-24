@@ -23,7 +23,7 @@ void check_performance_reference_policy() {
     check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
     const auto both = performance_reference_policy(pair, 2216, status);
     check(both.nax && both.indexed, "two references index on hit and successful save");
-    check(fallback(performance_reference_policy(one, 1281, status)), "above single-reference fill limit");
+    check(fallback(performance_reference_policy(one, 1281, status)), "above single-reference NAX limit");
     check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
     check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
     check(fallback(performance_reference_policy({{16, 64}}, 1100, status)), "different grid of equal area");
@@ -31,12 +31,14 @@ void check_performance_reference_policy() {
     check(fallback(performance_reference_policy({{32, 32}, {32, 32}, {32, 32}}, 2131, status)), "third grid");
   }
   for (const auto tokens : {1186, 1229, 1280}) {
-    const auto fill = performance_reference_policy(one, tokens, "miss");
-    check(fill.nax && !fill.indexed, "long fill uses NAX with gathered modulation");
-    check(!onyx::bounded_dit_reference(one, tokens), "long fill must not pipeline");
-    check(!onyx::allows_serial_dit_reuse(one, tokens, "hit"), "long hit must not reuse serial buffers");
-    for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
-      check(fallback(performance_reference_policy(one, tokens, status)), "long NAX path needs a saved fill");
+    for (const auto* status : {"hit", "miss"}) {
+      const auto policy = performance_reference_policy(one, tokens, status);
+      check(policy.nax && !policy.indexed, "long reference uses NAX with gathered modulation");
+      check(!onyx::allows_serial_dit_reuse(one, tokens, status), "long reference must not reuse serial buffers");
+    }
+    check(!onyx::bounded_dit_reference(one, tokens), "long reference must not pipeline");
+    for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "long NAX path requires saved tables");
     }
   }
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {

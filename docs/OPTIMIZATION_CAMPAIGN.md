@@ -856,9 +856,10 @@ warm vision and VAE caches and a new modulation directory per edit.
 In H3 W4 performance priority on M5 Max 36 GiB, one 32×32 grid
 with 1,186–1,280 conditioning tokens now uses FP32-scale NAX after
 a successful modulation cache save. This requires 1024² output,
-MPSGraph linears, prefetch and zero weight cache budget. A later
-cache hit keeps MPSGraph Q4. Both submit individually with gathered
-modulation. The two-block limit stays at 1,185 tokens.
+MPSGraph linears, prefetch and zero weight cache budget. The
+[hit study](#longer-single-reference-hits) extends NAX to warm
+tables. Both paths submit individually with gathered modulation.
+The two-block limit stays at 1,185 tokens.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -910,3 +911,33 @@ and higher resolutions retain the previous behavior.
 
 [Method and projections](../kernel-agent/contract-serial-reference-fill.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-serial-reference-fill-v1.json)
+
+## Longer single-reference hits
+
+On M5 Max 36 GiB, H3 W4 performance priority now uses FP32-scale
+NAX on modulation cache hits at 1,186–1,280 combined tokens with
+the same [requirements as successful saves](#longer-single-reference-fills).
+Both paths gather modulation and submit individually. Indexed
+single-reference hits and two-block submission stop at 1,185 tokens.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 35.201 | 33.100 | −5.97% |
+| 1,186 | DiT (s) | 30.254 | 28.153 | −6.95% |
+| 1,186 | Sampled tree peak (GiB) | 7.330 | 5.165 | −29.54% |
+| 1,186 | DiT physical peak (GiB) | 7.410 | 5.219 | −29.56% |
+| 1,280 | Full edit (s) | 36.037 | 33.892 | −5.95% |
+| 1,280 | DiT (s) | 30.981 | 28.837 | −6.92% |
+| 1,280 | Sampled tree peak (GiB) | 7.396 | 5.207 | −29.59% |
+| 1,280 | DiT physical peak (GiB) | 7.377 | 5.226 | −29.15% |
+
+The two lettering prompts used the gallery teapot, seed 777,
+1024² output and warm vision, VAE and modulation caches. Each
+endpoint improved in all three rotating blocks. All 24 timed
+edits matched the pinned tensors and PNGs. Neither build rewrote
+its modulation file. Both read the same logical weight bytes.
+The sampled process tree can miss brief peaks. Only the two
+endpoints support timing claims.
+
+[Operator measurements and controls](../kernel-agent/contract-long-reference-hit-nax.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-hit-nax-v1.json)
