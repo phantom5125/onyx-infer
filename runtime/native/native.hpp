@@ -68,8 +68,8 @@ inline PerformanceReferencePolicy performance_reference_policy(
   if (cache_status != "hit" && cache_status != "miss") return {};
   if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
-  // Longer hits and all single-reference fills still gather modulation.
-  return {true, cache_status == "hit" && bounded_dit_reference(grids, tokens)};
+  // Hits can index the table even above the two-block submission limit.
+  return {true, cache_status == "hit"};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

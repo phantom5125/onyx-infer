@@ -169,6 +169,7 @@ add_test(NAME onyx_dit_modulation_single COMMAND onyx-dit-modulation-probe 1 --v
 add_test(NAME onyx_dit_modulation_ragged COMMAND onyx-dit-modulation-probe 17 --verify-only)
 add_test(NAME onyx_dit_modulation_reference COMMAND onyx-dit-modulation-probe 3148 --verify-only)
 add_test(NAME onyx_dit_modulation_reference_limit COMMAND onyx-dit-modulation-probe 3233 --verify-only)
+add_test(NAME onyx_dit_modulation_long_reference COMMAND onyx-dit-modulation-probe 3328 --verify-only)
 add_test(NAME onyx_dit_modulation_pair COMMAND onyx-dit-modulation-probe 5203 --verify-only)
 add_test(NAME onyx_dit_modulation_pair_split COMMAND onyx-dit-modulation-probe 5203 --split --verify-only)
 add_test(NAME onyx_dit_modulation_block COMMAND onyx-dit-modulation-probe 17 --block --verify-only)

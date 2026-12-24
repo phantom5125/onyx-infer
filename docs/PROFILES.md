@@ -20,7 +20,7 @@ For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 10
 | References | Conditioning tokens | Successful fill | Cache hit | Submission depth |
 | --- | ---: | --- | --- | ---: |
 | One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 |
-| One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits) | 0 |
+| One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) | 0 |
 | Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 |
 
 Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4. The submission rule above still applies.
