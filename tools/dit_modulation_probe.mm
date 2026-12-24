@@ -180,7 +180,7 @@ int main(int argc, char* argv[]) {
       if (!indices.buffer) throw std::runtime_error("Could not allocate modality indices");
       auto* tags = static_cast<int32_t*>(indices.data());
       // One or two 1024² references with the teapot or lettering prompt.
-      const bool single_reference = rows == 3148 || rows == 3233;
+      const bool single_reference = rows == 3148 || (rows >= 3233 && rows <= 3328);
       const bool two_references = rows == 5203 || rows == 5288;
       if (single_reference || two_references) {
         constexpr int64_t patches = 32 * 32;

@@ -858,7 +858,7 @@ with 1,186–1,280 conditioning tokens now uses FP32-scale NAX after
 a successful modulation cache save. This requires 1024² output,
 MPSGraph linears, prefetch and zero weight cache budget. The
 [hit study](#longer-single-reference-hits) extends NAX to warm
-tables. Both paths submit individually with gathered modulation.
+tables. Both paths submit individually. Saves gather modulation.
 The two-block limit stays at 1,185 tokens.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
@@ -918,8 +918,10 @@ and higher resolutions retain the previous behavior.
 On M5 Max 36 GiB, H3 W4 performance priority now uses FP32-scale
 NAX on modulation cache hits at 1,186–1,280 combined tokens with
 the same [requirements as successful saves](#longer-single-reference-fills).
-Both paths gather modulation and submit individually. Indexed
-single-reference hits and two-block submission stop at 1,185 tokens.
+Both arms in this comparison gathered modulation and submitted
+individually. A [later study](#indexed-modulation-on-longer-single-reference-hits)
+extended indexing to longer hits. Two-block submission still stops
+at 1,185 tokens.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -971,3 +973,33 @@ uses a separate submission policy.
 
 [Procedure and controls](../kernel-agent/contract-low-memory-fill-indexed.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-low-memory-fill-indexed-v1.json)
+
+## Indexed modulation on longer single-reference hits
+
+H3 W4 performance priority now indexes the compact table in
+norms and gated residuals on [eligible NAX hits](#longer-single-reference-hits)
+with 1,186–1,280 combined tokens. This applies to M5 Max 36 GiB,
+1024² output and one 32×32 reference grid. Successful writes
+retain gathered modulation. Both paths submit individually.
+
+| Tokens | Metric | A gathered | B indexed | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 33.415 | 32.026 | −4.16% |
+| 1,186 | DiT (s) | 28.358 | 26.967 | −4.91% |
+| 1,186 | Sampled tree peak (GiB) | 5.201 | 4.986 | −4.13% |
+| 1,186 | DiT physical peak (GiB) | 5.259 | 5.044 | −4.10% |
+| 1,280 | Full edit (s) | 34.138 | 32.665 | −4.31% |
+| 1,280 | DiT (s) | 29.012 | 27.537 | −5.08% |
+| 1,280 | Sampled tree peak (GiB) | 5.281 | 5.005 | −5.24% |
+| 1,280 | DiT physical peak (GiB) | 5.244 | 5.003 | −4.60% |
+
+All six interleaved blocks reduced both times and physical peaks.
+All 24 accepted edits matched the pinned tensors and PNGs with
+unchanged table files. Both builds used the same NAX projections,
+weight traffic and depth zero. The sampled tree can miss short
+peaks. Timings cover two seed-777 lettering prompts with a gallery
+teapot reference and warm vision, VAE and modulation caches.
+The 1,229-token control checked dispatch and correctness only.
+
+[Operator measurements and controls](../kernel-agent/contract-long-reference-hit-indexed.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-hit-indexed-v1.json)
