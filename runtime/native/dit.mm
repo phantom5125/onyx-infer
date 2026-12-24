@@ -492,8 +492,10 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const auto reference_policy = performance_1k
       ? performance_reference_policy(references.grids, text_count, modulation_cache_status)
       : PerformanceReferencePolicy{};
+  // Serial fills reuse projection buffers but still gather the modulation values.
+  const bool indexed_serial_hit = release_block_scales && std::string_view(modulation_cache_status) == "hit";
   const bool indexed_modulation = reference_images &&
-      (release_block_scales || reference_policy.indexed ||
+      (indexed_serial_hit || reference_policy.indexed ||
        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));
   const char* indexed_norm_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_NORM");
   const bool text_indexed_norm = !reference_images && indexed_norm_env &&

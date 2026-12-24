@@ -63,12 +63,14 @@ void check_serial_policy() {
     check(!allows_serial_dit_reuse({}, 69, status), "text cache failure");
   }
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
-  check(allows_serial_dit_reuse(one, 1185, "hit"), "single reference at token limit");
-  check(!allows_serial_dit_reuse(one, 1186, "hit"), "long reference prompt");
-  check(!allows_serial_dit_reuse({{16, 64}}, 1100, "hit"), "different grid with equal area");
-  check(!allows_serial_dit_reuse({{32, 32}, {32, 32}}, 1100, "hit"), "two references");
-  for (const auto* status : {"miss", "disabled", "write_failed", "unavailable"}) {
-    check(!allows_serial_dit_reuse(one, 1100, status), "reference without cache hit");
+  for (const auto* status : {"hit", "miss"}) {
+    check(allows_serial_dit_reuse(one, 1185, status), "single reference at token limit");
+    check(!allows_serial_dit_reuse(one, 1186, status), "long reference prompt");
+    check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
+    check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
+  }
+  for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+    check(!allows_serial_dit_reuse(one, 1100, status), "reference without saved tables");
   }
 }
 

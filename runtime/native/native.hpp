@@ -75,8 +75,10 @@ inline PerformanceReferencePolicy performance_reference_policy(
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                     std::string_view cache_status) {
-  // Only warm reference edits qualify for serial buffer reuse.
-  if (!grids.empty()) return cache_status == "hit" && bounded_dit_reference(grids, tokens);
+  // Reference edits need a loaded or successfully saved modulation table.
+  if (!grids.empty()) {
+    return (cache_status == "hit" || cache_status == "miss") && bounded_dit_reference(grids, tokens);
+  }
   return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
 }
 

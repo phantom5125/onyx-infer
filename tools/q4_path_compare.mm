@@ -15,10 +15,12 @@
 
 // Compare the Q4 linear paths on real packed weights through the engine entry point.
 //
-//   onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact]
+//   onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact|--paired-serial]
 //
 // --paired-exact compares the staged FP32-scale kernel with MPSGraph in rotating
-// blocks and writes JSON. The other modes print a three-way comparison.
+// blocks and writes JSON. --paired-serial compares streaming MPSGraph reads
+// with retained scales against reuse of the serial weight and scale buffers.
+// The other modes print a three-way comparison.
 // For MPSGraph with the FP32 dequantization, MPSGraph with the transpose moved off the
 // weight (ONYX_Q4_GRAPH=f32-t), and the neural-accelerator kernel (ONYX_Q4_LINEAR=nax), it
 // prints the median call time, whether the outputs match the first path bit for bit, and
@@ -36,27 +38,28 @@ double median_milliseconds(std::vector<double> samples) {
   return samples[samples.size() / 2];
 }
 
-// Compare synchronous engine calls on the same resident projection. An unsupported
-// shape or device must not silently time MPSGraph against itself.
+// Use separate streaming stores so A's cached scales cannot prevent B's
+// serial reads. The NAX comparison instead shares a resident projection.
 int paired_exact(onyx::GraphSession& session, onyx::WeightStore& store, const std::string& prefix,
-                 const onyx::Tensor& x, uint32_t n, uint32_t k) {
+                 const onyx::Tensor& x, uint32_t n, uint32_t k, onyx::WeightStore* serial = nullptr) {
   setenv("ONYX_Q4_LINEAR", "mpsgraph", 1);
   unsetenv("ONYX_Q4_GRAPH");
-  const auto run = [&](bool nax) {
-    session.enable_q4_nax_fp32(nax);
+  const auto run = [&](bool candidate) {
+    if (serial && candidate) return session.linear(*serial, prefix, x, true);
+    session.enable_q4_nax_fp32(candidate);
     return session.linear(store, prefix, x);
   };
   double max_error = 0;
   @autoreleasepool {
     const auto a = run(false);
     const auto b = run(true);
-    if (session.q4_nax_fp32_calls() != 1 || !session.q4_dispatches().contains("q4.mpsgraph.f32")) {
-      std::fprintf(stderr, "Paired comparison requires MPSGraph and FP32-scale NAX dispatch\n");
+    if (session.q4_nax_fp32_calls() != (serial ? 0u : 1u) || !session.q4_dispatches().contains("q4.mpsgraph.f32")) {
+      std::fprintf(stderr, "Unexpected Q4 dispatch in paired comparison\n");
       return 1;
     }
     if (a.dtype != MPSDataTypeBFloat16 || b.dtype != a.dtype || a.shape != b.shape ||
         a.shape != std::vector<int64_t>{x.shape[0], n} || std::memcmp(a.data(), b.data(), a.byte_size())) {
-      std::fprintf(stderr, "FP32-scale NAX output differs from MPSGraph\n");
+      std::fprintf(stderr, "Candidate output differs from MPSGraph\n");
       return 1;
     }
     const auto weight = store.tensor(prefix + ".weight");
@@ -87,9 +90,20 @@ int paired_exact(onyx::GraphSession& session, onyx::WeightStore& store, const st
     }
   }
 
-  for (int i = 0; i < 8; ++i) {
+  const auto reads_before = store.read_calls();
+  // Short streamed projections need a longer warmup to stabilize read latency.
+  const uint64_t warmups = serial ? 256 : 8;
+  for (uint64_t i = 0; i < warmups; ++i) {
     @autoreleasepool { run(i % 2); }
   }
+  // After the first call A reads just the weight. B must read both payloads
+  // every time. A fallback that cached B's scale would fail this check.
+  if (serial && (store.read_calls() - reads_before != warmups / 2 || serial->read_calls() != warmups + 2)) {
+    std::fprintf(stderr, "Expected retained scales on A and serial rereads on B\n");
+    return 1;
+  }
+  const auto a_bytes = store.bytes_read();
+  const auto b_bytes = serial ? serial->bytes_read() : 0;
   std::printf("{\"rows\":%lld,\"n\":%u,\"k\":%u,\"bitwise_equal\":true,"
               "\"cpu_samples\":96,\"max_abs_error\":%.9g,\"timings_ms\":[",
               static_cast<long long>(x.shape[0]), n, k, max_error);
@@ -109,7 +123,19 @@ int paired_exact(onyx::GraphSession& session, onyx::WeightStore& store, const st
     }
     std::printf("]}");
   }
-  std::printf("],\"nax_calls\":%u}\n", session.q4_nax_fp32_calls());
+  if (serial) {
+    const uint64_t a = store.bytes_read() - a_bytes;
+    const uint64_t b = serial->bytes_read() - b_bytes;
+    const uint64_t elements = uint64_t(n) * k;
+    if (a != 72 * (elements / 2) || b != a + 72 * (elements / 64 * sizeof(float))) {
+      std::fprintf(stderr, "Unexpected timed stream byte counts\n");
+      return 1;
+    }
+    std::printf("],\"retained_bytes\":%llu,\"serial_bytes\":%llu}\n",
+                static_cast<unsigned long long>(a), static_cast<unsigned long long>(b));
+  } else {
+    std::printf("],\"nax_calls\":%u}\n", session.q4_nax_fp32_calls());
+  }
   return 0;
 }
 
@@ -118,9 +144,10 @@ int paired_exact(onyx::GraphSession& session, onyx::WeightStore& store, const st
 int main(int argc, char** argv) {
   @autoreleasepool {
     const bool exact = argc == 5 && std::string_view(argv[4]) == "--exact";
-    const bool paired = argc == 5 && std::string_view(argv[4]) == "--paired-exact";
+    const bool serial = argc == 5 && std::string_view(argv[4]) == "--paired-serial";
+    const bool paired = serial || (argc == 5 && std::string_view(argv[4]) == "--paired-exact");
     if (argc < 3 || argc > 5 || (argc == 5 && !exact && !paired)) {
-      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact]\n");
+      std::fprintf(stderr, "usage: onyx-q4-path-compare <pack> <layer prefix> [rows] [--exact|--paired-exact|--paired-serial]\n");
       return 2;
     }
     const std::string pack = argv[1];
@@ -134,7 +161,7 @@ int main(int argc, char** argv) {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     onyx::GraphSession session(device);
     // Cache the selected real projection when isolating exact-kernel latency.
-    onyx::WeightStore store(pack, exact || paired);
+    onyx::WeightStore store(pack, exact || (paired && !serial));
     if (paired && (store.dtype(prefix + ".weight") != "Q4S64" || store.has(prefix + ".bias"))) {
       std::fprintf(stderr, "Paired comparison requires an unbiased Q4S64 weight\n");
       return 2;
@@ -161,6 +188,10 @@ int main(int argc, char** argv) {
     if (!buffer) return 1;
     const onyx::Tensor x{buffer, {rows, k}, MPSDataTypeBFloat16};
 
+    if (serial) {
+      onyx::WeightStore candidate(pack);
+      return paired_exact(session, store, prefix, x, n, k, &candidate);
+    }
     if (paired) return paired_exact(session, store, prefix, x, n, k);
 
     const Config configs[] = {{"mpsgraph", ""}, {"mpsgraph", "f32-t"}, {exact ? "mpsgraph" : "nax", "", exact}};

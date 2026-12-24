@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32 reference grid and up to 1,185 conditioning tokens [reuse DiT projection buffers on successful modulation saves](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-reference-fills). This reduces peak memory at the cost of rereading scales.
+
 - A failed background weight read can be queued again on the same `WeightStore` after `finish_prefetch()` reports its error. The caller still decides whether to retry.
 - H3 W4 `--priority performance` reuses local vision features for repeated edits. On M5 Max 36 GiB, eligible 1K edits with one reference now use FP32-scale NAX projections on [successful modulation writes through 1,280 conditioning tokens](docs/OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills). The [cache hit](docs/OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) and two-block limits remain at 1,185. [Two references](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) keep individual submissions, indexed modulation and NAX on both hits and successful fills. Text-only 1K requests on the verified M5 Max path [queue FC1 earlier](docs/NATIVE_TUNING.md#first-step-read-order).
 - The native runtime can be [packaged with its Metal library](docs/QUICKSTART.md#using-a-runtime-archive). An installer supports [verified preconverted bundles](docs/QUICKSTART.md#install-an-existing-preconverted-bundle) from a trusted provider. Neither change publishes binaries or model weights.
