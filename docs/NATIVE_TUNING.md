@@ -72,8 +72,8 @@ peak.
 
 A [successful first write](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-reference-fills)
 under the same limits also permits buffer reuse.
-Rereading scales adds 6,021,120,000
-logical bytes per edit. The effect on latency depends on storage
+Rereading scales adds 6,021,120,000 logical bytes per edit.
+The effect on latency depends on storage
 and the OS file cache. Disabled or unavailable caching and failed
 saves retain scales for reference edits. Vision and VAE conditioning
 still run on each low-memory request.
@@ -86,7 +86,14 @@ measured 40.908 → 39.688 s per edit. The independent
 measured 45.472 → 44.070 s with serial buffers on both sides.
 Other low-memory reference edits keep gathered modulation.
 
-For the same grid, token limit and 1024² output, `--priority performance`
+With the same device, output and reference grid at
+[1,186–1,280 combined tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills),
+a successful write still enables serial buffer reuse with the
+same extra scale reads. A cache hit retains scales. Above 1,280
+tokens both paths retain scales. These low-memory paths use
+blocking MPSGraph projections and bypass conditioning caches.
+
+For one 32×32 grid, up to 1,185 tokens and 1024² output, `--priority performance`
 on M5 Max 36 GiB uses indexed modulation and FP32-scale NAX on a
 modulation table hit with prefetch, a zero weight cache budget and
 the MPSGraph linear backend. Submission depth stays at two. The

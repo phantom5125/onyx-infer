@@ -46,7 +46,7 @@ inline bool single_dit_reference_grid(const std::vector<ReferenceGrid>& grids) {
   return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32};
 }
 
-// Keep the pipeline and serial buffer limits independent of NAX eligibility.
+// Two-block submission and low-memory indexing share the shorter bound.
 inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
   return single_dit_reference_grid(grids) && tokens <= 1185;
 }
@@ -76,7 +76,8 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
                                     std::string_view cache_status) {
   // Reference edits need a loaded or successfully saved modulation table.
   if (!grids.empty()) {
-    return (cache_status == "hit" || cache_status == "miss") && bounded_dit_reference(grids, tokens);
+    if (cache_status == "miss") return single_dit_reference_grid(grids) && tokens <= 1280;
+    return cache_status == "hit" && bounded_dit_reference(grids, tokens);
   }
   return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
 }
