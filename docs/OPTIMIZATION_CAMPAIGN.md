@@ -907,8 +907,9 @@ noise, latent and PNG hashes. Tree sampling can miss short peaks.
 The five later passes reread 6,021,120,000 logical scale bytes in
 total. File cache and storage performance may affect latency. The
 timings cover one edit on this machine. Disabled caching, failed or
-unavailable writes, longer prompts, multiple references, other grids
-and higher resolutions retain the previous behavior.
+unavailable writes, multiple references, other grids and higher
+resolutions retain the previous behavior. A [separate study](#serial-buffers-on-longer-low-memory-fills)
+covers successful saves at 1,186–1,280 tokens.
 
 [Method and projections](../kernel-agent/contract-serial-reference-fill.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-serial-reference-fill-v1.json)
@@ -947,11 +948,11 @@ endpoints support timing claims.
 
 ## Indexed modulation on low-memory fills
 
-On M5 Max 36 GiB, H3 W4 low-memory 1024² edits eligible for
-[serial buffer reuse](#serial-buffers-on-single-reference-fills)
-now index the table inside both norms and residuals after a
-successful save. This requires one 32×32 reference grid and at
-most 1,185 conditioning tokens. The [hit path](#indexed-modulation-for-low-memory-reference-edits)
+On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
+reference grid and at most 1,185 conditioning tokens use
+[serial buffers](#serial-buffers-on-single-reference-fills) and
+index the table inside both norms and residuals after a successful
+save. The [hit path](#indexed-modulation-for-low-memory-reference-edits)
 is unchanged.
 
 | Metric | A gathered | B indexed | Change |
@@ -1003,3 +1004,36 @@ The 1,229-token control checked dispatch and correctness only.
 
 [Operator measurements and controls](../kernel-agent/contract-long-reference-hit-indexed.md) ·
 [Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-hit-indexed-v1.json)
+
+## Serial buffers on longer low-memory fills
+
+On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
+reference grid at 1,186–1,280 combined tokens now reuse the
+[serial projection buffers](#serial-buffers-on-single-reference-fills)
+after a successful modulation save. Hits in this range retain
+scales. Both paths use gathered modulation and blocking MPSGraph
+projections. The [indexing limit](#indexed-modulation-on-low-memory-fills)
+stays at 1,185 tokens.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 49.057 | 46.343 | −5.53% |
+| 1,186 | DiT (s) | 39.735 | 37.109 | −6.61% |
+| 1,186 | Sampled tree peak (GiB) | 7.338 | 6.131 | −16.46% |
+| 1,186 | DiT physical peak (GiB) | 7.324 | 6.173 | −15.72% |
+| 1,280 | Full edit (s) | 49.568 | 46.658 | −5.87% |
+| 1,280 | DiT (s) | 40.288 | 37.383 | −7.21% |
+| 1,280 | Sampled tree peak (GiB) | 7.415 | 6.187 | −16.56% |
+| 1,280 | DiT physical peak (GiB) | 7.445 | 6.224 | −16.40% |
+
+All six paired blocks lowered both times and physical peaks. All
+24 timed edits matched the pinned tensors, table payload and PNG.
+The sampled tree can miss brief peaks. Each fill rereads an extra
+6,021,120,000 logical scale bytes. Latency depends on storage and
+file cache state. The timings cover two seed-777 lettering requests
+with the gallery teapot, bypassed conditioning caches and a fresh
+modulation directory per edit. The 1,229-token control checked
+dispatch and correctness only.
+
+[Procedure and projection measurements](../kernel-agent/contract-long-serial-fill.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-serial-fill-v1.json)

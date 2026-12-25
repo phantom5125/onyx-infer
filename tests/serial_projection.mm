@@ -34,7 +34,6 @@ void check_performance_reference_policy() {
     for (const std::string_view status : {"hit", "miss"}) {
       const auto policy = performance_reference_policy(one, tokens, status);
       check(policy.nax && policy.indexed == (status == "hit"), "long reference indexes only on hit");
-      check(!onyx::allows_serial_dit_reuse(one, tokens, status), "long reference must not reuse serial buffers");
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference must not pipeline");
     for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
@@ -67,9 +66,16 @@ void check_serial_policy() {
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   for (const auto* status : {"hit", "miss"}) {
     check(allows_serial_dit_reuse(one, 1185, status), "single reference at token limit");
-    check(!allows_serial_dit_reuse(one, 1186, status), "long reference prompt");
+    check(!allows_serial_dit_reuse(one, 1281, status), "above serial fill limit");
     check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
     check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
+  }
+  for (const auto tokens : {1186, 1229, 1280}) {
+    check(allows_serial_dit_reuse(one, tokens, "miss"), "long serial fill");
+    check(!onyx::bounded_dit_reference(one, tokens), "long serial fill must gather modulation");
+    for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
+      check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a successful save");
+    }
   }
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
     check(!allows_serial_dit_reuse(one, 1100, status), "reference without saved tables");
