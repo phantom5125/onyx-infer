@@ -111,8 +111,10 @@ an unavailable cache or a failed write keeps MPSGraph Q4.
 For [1,186 through 1,280 conditioning tokens](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills)
 with one 32×32 grid and the same device, resolution and weight
 settings, both successful saves and [cache hits](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits)
-enable the same NAX projections at depth zero. Norms and gates
-report `gathered` on saves and [`indexed` on hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits).
+enable the same NAX projections. Saves use gathered modulation at
+depth zero. Hits use [indexed modulation](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits)
+and [depth two](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits).
+The extra block in flight increases peak memory and reduces latency.
 Above 1,280 tokens both paths use MPSGraph Q4 and gathered modulation.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
