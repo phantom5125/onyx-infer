@@ -69,15 +69,16 @@ void check_serial_policy() {
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   for (const auto* status : {"hit", "miss"}) {
     check(allows_serial_dit_reuse(one, 1185, status), "single reference at token limit");
-    check(!allows_serial_dit_reuse(one, 1281, status), "above serial fill limit");
+    check(!allows_serial_dit_reuse(one, 1281, status), "above serial reuse limit");
     check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
     check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
   }
   for (const auto tokens : {1186, 1229, 1280}) {
     check(allows_serial_dit_reuse(one, tokens, "miss"), "long serial fill");
-    check(!onyx::bounded_dit_reference(one, tokens), "long serial fill must gather modulation");
-    for (const auto* status : {"hit", "disabled", "write_failed", "unavailable"}) {
-      check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a successful save");
+    check(allows_serial_dit_reuse(one, tokens, "hit"), "long serial hit");
+    check(!onyx::bounded_dit_reference(one, tokens), "long serial edit must gather modulation");
+    for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+      check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a loaded or saved table");
     }
   }
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {

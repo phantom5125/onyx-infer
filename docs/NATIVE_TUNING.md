@@ -88,9 +88,10 @@ Other low-memory reference edits keep gathered modulation.
 
 With the same device, output and reference grid at
 [1,186–1,280 combined tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills),
-a successful write still enables serial buffer reuse with the
-same extra scale reads. A cache hit retains scales. Above 1,280
-tokens both paths retain scales. These low-memory paths use
+successful writes and [cache hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits)
+reuse the serial buffers with gathered modulation. Both reread the
+same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
+both paths retain scales. These low-memory paths use
 blocking MPSGraph projections and bypass conditioning caches.
 
 For one 32×32 grid, up to 1,185 tokens and 1024² output, `--priority performance`

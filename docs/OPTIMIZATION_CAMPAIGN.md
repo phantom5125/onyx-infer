@@ -500,7 +500,8 @@ On M5 Max 36 GiB, low-memory 1024² edits with one 32×32 reference
 grid and at most 1,185 conditioning tokens can reuse the same two
 serial projection buffers on a modulation cache hit. Vision and VAE
 conditioning run for each request. A [later study](#serial-buffers-on-single-reference-fills)
-extends reuse to successful first fills. Disabled caching, other
+extends reuse to successful first fills. [Longer hits](#serial-buffers-on-longer-low-memory-hits)
+also reuse buffers through 1,280 tokens. Disabled caching, other
 reference shapes and multiple images retain scales.
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
@@ -567,8 +568,8 @@ original order remains in use. [Measured blocks and hashes](../benchmarks/result
 
 After [bounding the preparation cache](#single-reference-preparation),
 the low-memory single-reference edit spent about 78% of its time in
-DiT. On M5 Max 36 GiB, cache hits eligible for [serial buffer reuse](#low-memory-edits-with-one-warm-reference)
-now index the compact modulation table inside both RMSNorm and gated
+DiT. On M5 Max 36 GiB, [eligible low-memory hits](#low-memory-edits-with-one-warm-reference)
+through 1,185 tokens index the compact table inside both RMSNorm and gated
 residual graphs. This avoids six separate expanded BF16 outputs per
 main block. The 1024² seed-42 teapot test used one 32×32 reference
 grid, 1,100 conditioning tokens and a warm modulation cache.
@@ -1012,8 +1013,8 @@ The 1,229-token control checked dispatch and correctness only.
 On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
 reference grid at 1,186–1,280 combined tokens now reuse the
 [serial projection buffers](#serial-buffers-on-single-reference-fills)
-after a successful modulation save. Hits in this range retain
-scales. Both paths use gathered modulation and blocking MPSGraph
+after a successful modulation save. [A later study](#serial-buffers-on-longer-low-memory-hits)
+extended reuse to hits in this range. Both paths use gathered modulation and blocking MPSGraph
 projections. The [indexing limit](#indexed-modulation-on-low-memory-fills)
 stays at 1,185 tokens.
 
@@ -1081,3 +1082,36 @@ covers dispatch and correctness only.
 
 [Protocol and controls](../kernel-agent/contract-long-reference-depth.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-depth-v1.json)
+
+## Serial buffers on longer low-memory hits
+
+On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
+reference grid at 1,186–1,280 combined tokens now reuse the
+[serial projection buffers](#serial-buffers-on-single-reference-fills)
+on modulation cache hits, as on [successful saves](#serial-buffers-on-longer-low-memory-fills).
+Both paths use gathered modulation and blocking MPSGraph
+projections. The [indexing limit](#indexed-modulation-on-low-memory-fills)
+stays at 1,185 tokens.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 44.561 | 41.895 | −5.98% |
+| 1,186 | DiT (s) | 35.374 | 32.767 | −7.37% |
+| 1,186 | Sampled tree peak (GiB) | 7.269 | 6.069 | −16.51% |
+| 1,186 | DiT physical peak (GiB) | 7.308 | 6.055 | −17.15% |
+| 1,280 | Full edit (s) | 45.148 | 42.677 | −5.47% |
+| 1,280 | DiT (s) | 35.888 | 33.386 | −6.97% |
+| 1,280 | Sampled tree peak (GiB) | 7.317 | 6.107 | −16.54% |
+| 1,280 | DiT physical peak (GiB) | 7.368 | 6.226 | −15.50% |
+
+All six paired blocks lowered both times and physical peaks. All
+24 timed edits matched the pinned tensors, table payload and PNG.
+The sampled tree can miss brief peaks. Each hit rereads an extra
+6,021,120,000 logical scale bytes. Latency depends on storage and
+file cache state. The timings cover two seed-777 lettering requests
+with the gallery teapot, bypassed conditioning caches and a primed
+modulation directory per build. The 1,229-token control checked
+dispatch and correctness only.
+
+[Procedure and projection measurements](../kernel-agent/contract-long-serial-hit.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-serial-hit-v1.json)
