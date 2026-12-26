@@ -60,7 +60,7 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
 struct PerformanceReferencePolicy {
   bool nax = false;
   bool indexed = false;
-  bool pipeline_long_hit = false;
+  bool pipeline_long_reference = false;
 };
 
 // get_modulations reports "miss" only after saving the freshly computed tables.
@@ -69,8 +69,7 @@ inline PerformanceReferencePolicy performance_reference_policy(
   if (cache_status != "hit" && cache_status != "miss") return {};
   if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
-  const bool hit = cache_status == "hit";
-  return {true, hit, hit && !bounded_dit_reference(grids, tokens)};
+  return {true, cache_status == "hit", !bounded_dit_reference(grids, tokens)};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

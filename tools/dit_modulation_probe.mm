@@ -149,7 +149,7 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--block|--split]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--gathered-depth|--block|--split]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
@@ -158,8 +158,8 @@ int main(int argc, char* argv[]) {
         const std::string_view option(argv[i]);
         if (option == "--verify-only" && !verify_only) verify_only = true;
         else if (mode.empty() && (option == "--text-only" || option == "--pipeline" ||
-                                  option == "--indexed-depth" || option == "--block" ||
-                                  option == "--split")) mode = option;
+                                  option == "--indexed-depth" || option == "--gathered-depth" ||
+                                  option == "--block" || option == "--split")) mode = option;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
@@ -227,7 +227,7 @@ int main(int argc, char* argv[]) {
       };
 
       // Submit two different tables and carry the first residual into the second batch.
-      const bool compare_depth = mode == "--indexed-depth";
+      const bool compare_depth = mode == "--indexed-depth" || mode == "--gathered-depth";
       if (mode == "--pipeline" || compare_depth) {
         const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
         const auto pair = [&](bool indexed, bool defer) {
@@ -242,7 +242,7 @@ int main(int argc, char* argv[]) {
           return std::array{first, second};
         };
         const auto run = [&](bool candidate) {
-          if (compare_depth) return pair(true, candidate);
+          if (compare_depth) return pair(mode == "--indexed-depth", candidate);
           return pair(candidate, true);
         };
         @autoreleasepool {
