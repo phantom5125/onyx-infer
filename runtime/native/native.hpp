@@ -77,8 +77,8 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
                                     std::string_view cache_status) {
   // Reference edits need a loaded or successfully saved modulation table.
   if (!grids.empty()) {
-    if (cache_status == "miss") return single_dit_reference_grid(grids) && tokens <= 1280;
-    return cache_status == "hit" && bounded_dit_reference(grids, tokens);
+    return (cache_status == "hit" || cache_status == "miss") &&
+        single_dit_reference_grid(grids) && tokens <= 1280;
   }
   return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
 }
