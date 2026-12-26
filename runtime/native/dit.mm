@@ -450,7 +450,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       : PerformanceReferencePolicy{};
   // The short path also covers other memory sizes, cache states and prefetch settings.
   const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
-      (bounded_dit_reference(references.grids, text_count) || reference_policy.pipeline_long_hit);
+      (bounded_dit_reference(references.grids, text_count) || reference_policy.pipeline_long_reference);
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
   std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
   double mask_build_ms = 0;

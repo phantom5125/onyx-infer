@@ -16,15 +16,15 @@ void check_performance_reference_policy() {
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
   const auto fallback = [](onyx::PerformanceReferencePolicy policy) {
-    return !policy.nax && !policy.indexed && !policy.pipeline_long_hit;
+    return !policy.nax && !policy.indexed && !policy.pipeline_long_reference;
   };
   for (const std::string_view status : {"hit", "miss"}) {
     const auto single = performance_reference_policy(one, 1185, status);
-    check(onyx::bounded_dit_reference(one, 1185) && !single.pipeline_long_hit,
+    check(onyx::bounded_dit_reference(one, 1185) && !single.pipeline_long_reference,
           "short reference uses the original pipeline bound");
     check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
     const auto both = performance_reference_policy(pair, 2216, status);
-    check(both.nax && both.indexed && !both.pipeline_long_hit, "two references index on hit and successful save");
+    check(both.nax && both.indexed && !both.pipeline_long_reference, "two references index on hit and successful save");
     check(fallback(performance_reference_policy(one, 1281, status)), "above single-reference NAX limit");
     check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
     check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
@@ -35,7 +35,7 @@ void check_performance_reference_policy() {
   for (const auto tokens : {1186, 1229, 1280}) {
     for (const std::string_view status : {"hit", "miss"}) {
       const auto policy = performance_reference_policy(one, tokens, status);
-      check(policy.pipeline_long_hit == (status == "hit"), "long reference pipelines only on hit");
+      check(policy.pipeline_long_reference, "long reference pipelines on hit and successful save");
       check(policy.nax && policy.indexed == (status == "hit"), "long reference indexes only on hit");
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");

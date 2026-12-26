@@ -859,8 +859,9 @@ with 1,186–1,280 conditioning tokens now uses FP32-scale NAX after
 a successful modulation cache save. This requires 1024² output,
 MPSGraph linears, prefetch and zero weight cache budget. The
 [hit study](#longer-single-reference-hits) extends NAX to warm
-tables. Longer saves gather modulation and submit individually.
-The two-block limit for saves stays at 1,185 tokens.
+tables. Both arms gathered modulation and submitted individually
+in this study. [Later measurements](#two-block-submission-on-longer-single-reference-fills)
+cover two-block submission on these saves.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1047,7 +1048,8 @@ H3 W4 performance priority now pipelines two DiT blocks on
 [eligible indexed hits](#indexed-modulation-on-longer-single-reference-hits)
 at 1,186–1,280 combined tokens. This requires M5 Max 36 GiB,
 1024² output, one 32×32 grid, MPSGraph linears, prefetch and zero
-weight cache budget. Longer fills still submit individually.
+weight cache budget. [Longer fills](#two-block-submission-on-longer-single-reference-fills)
+were evaluated separately.
 A submitted individually and B used depth two.
 
 | Tokens | Metric | A | B | Change |
@@ -1115,3 +1117,46 @@ dispatch and correctness only.
 
 [Procedure and projection measurements](../kernel-agent/contract-long-serial-hit.md) ·
 [Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-serial-hit-v1.json)
+
+## Two-block submission on longer single-reference fills
+
+H3 W4 performance priority now pipelines two DiT blocks on
+[eligible successful saves](#longer-single-reference-fills)
+at 1,186–1,280 combined tokens. This requires M5 Max 36 GiB,
+1024² output, one 32×32 grid, MPSGraph linears, prefetch and zero
+weight cache budget. Longer hits keep indexed modulation at depth two.
+A submitted individually and B used depth two.
+
+| Tokens | Metric | A | B | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 37.655 | 28.763 | −23.62% |
+| 1,186 | DiT (s) | 32.419 | 23.527 | −27.43% |
+| 1,186 | Sampled tree peak (GiB) | 5.235 | 6.845 | +30.75% |
+| 1,186 | DiT physical peak (GiB) | 5.284 | 6.786 | +28.42% |
+| 1,280 | Full edit (s) | 38.453 | 29.278 | −23.86% |
+| 1,280 | DiT (s) | 33.139 | 23.976 | −27.65% |
+| 1,280 | Sampled tree peak (GiB) | 5.356 | 6.917 | +29.14% |
+| 1,280 | DiT physical peak (GiB) | 5.349 | 6.865 | +28.35% |
+
+All six long-prompt blocks reduced both wall and DiT times.
+Both gains exceeded the larger spread at each endpoint. Each timed
+fill used gathered modulation, 1,200 FP32-scale NAX calls, eight
+MPSGraph Q4 calls and 85,658,962,496 logical weight bytes.
+
+Median sampled tree peaks rose by 1.610 and 1.561 GiB over
+individual submissions. Against B at 1,185 tokens (6.847 GiB sampled
+tree, 6.793 GiB DiT), tree peaks changed by −0.03% and +1.02% and
+DiT peaks by −0.11% and +1.06%. All four medians met the 7.25 GiB
+and +5% limits. Sampling can miss short peaks. Median prefetch wait
+including drain rose from 3.151 to 3.210 s and 3.170 to 3.213 s,
+already included in DiT time.
+
+The comparison used two lettering prompts, seed 777, one gallery
+teapot, warm vision and VAE caches and an empty modulation directory
+per edit. All 24 timed edits
+and 12 shorter control edits matched pinned tensors and PNGs.
+Five block attempts were repeated after swap growth. The 1,229-token check
+covers dispatch and correctness only.
+
+[Protocol and controls](../kernel-agent/contract-long-reference-fill-depth.md) ·
+[Raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-fill-depth-v1.json)
