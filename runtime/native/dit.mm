@@ -492,8 +492,8 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
-  // Longer serial reference edits reuse projection buffers but still gather modulation.
-  const bool indexed_serial = release_block_scales && bounded_dit_reference(references.grids, text_count);
+  const bool indexed_serial = release_block_scales &&
+      allows_serial_reference_indexing(references.grids, text_count, modulation_cache_status);
   const bool indexed_modulation = reference_images &&
       (indexed_serial || reference_policy.indexed ||
        (indexed_modulation_env && std::string_view(indexed_modulation_env) == "1"));

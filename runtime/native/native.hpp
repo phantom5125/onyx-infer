@@ -82,6 +82,13 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
   return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
 }
 
+inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
+                                              int64_t tokens, std::string_view cache_status) {
+  // Hits can index across the full reuse range. Longer fills still gather modulation.
+  if (cache_status == "hit") return !grids.empty() && allows_serial_dit_reuse(grids, tokens, cache_status);
+  return cache_status == "miss" && bounded_dit_reference(grids, tokens);
+}
+
 StageOptions parse_stage_options(int argc, char** argv);
 
 void require_streaming_weights(const StageOptions& options, const char* stage, const char* reason);
