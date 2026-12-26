@@ -51,6 +51,7 @@ void check_performance_reference_policy() {
 
 void check_serial_policy() {
   using onyx::allows_serial_dit_reuse;
+  using onyx::allows_serial_reference_indexing;
   using onyx::bounded_dit_reference_pair;
   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
   check(bounded_dit_reference_pair(pair, 2216), "two references at token limit");
@@ -68,7 +69,12 @@ void check_serial_policy() {
   }
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   for (const auto* status : {"hit", "miss"}) {
-    check(allows_serial_dit_reuse(one, 1185, status), "single reference at token limit");
+    check(allows_serial_dit_reuse(one, 1185, status), "short single reference");
+    check(allows_serial_reference_indexing(one, 1185, status), "short hits and fills index");
+    check(!allows_serial_reference_indexing(one, 1281, status), "above serial indexing limit");
+    check(!allows_serial_reference_indexing({}, 69, status), "no reference");
+    check(!allows_serial_reference_indexing({{16, 64}}, 1186, status), "different grid");
+    check(!allows_serial_reference_indexing(pair, 2131, status), "two references gather");
     check(!allows_serial_dit_reuse(one, 1281, status), "above serial reuse limit");
     check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
     check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
@@ -76,12 +82,15 @@ void check_serial_policy() {
   for (const auto tokens : {1186, 1229, 1280}) {
     check(allows_serial_dit_reuse(one, tokens, "miss"), "long serial fill");
     check(allows_serial_dit_reuse(one, tokens, "hit"), "long serial hit");
-    check(!onyx::bounded_dit_reference(one, tokens), "long serial edit must gather modulation");
+    check(allows_serial_reference_indexing(one, tokens, "hit"), "long serial hit indexes");
+    check(!allows_serial_reference_indexing(one, tokens, "miss"), "long serial fill gathers");
     for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+      check(!allows_serial_reference_indexing(one, tokens, status), "long indexing requires a hit");
       check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a loaded or saved table");
     }
   }
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+    check(!allows_serial_reference_indexing(one, 1100, status), "short indexing requires a table");
     check(!allows_serial_dit_reuse(one, 1100, status), "reference without saved tables");
   }
 }

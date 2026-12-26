@@ -1015,9 +1015,8 @@ On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
 reference grid at 1,186–1,280 combined tokens now reuse the
 [serial projection buffers](#serial-buffers-on-single-reference-fills)
 after a successful modulation save. [A later study](#serial-buffers-on-longer-low-memory-hits)
-extended reuse to hits in this range. Both paths use gathered modulation and blocking MPSGraph
-projections. The [indexing limit](#indexed-modulation-on-low-memory-fills)
-stays at 1,185 tokens.
+extended reuse to hits in this range. These fills still gather
+modulation. A [separate experiment](#indexed-modulation-on-longer-low-memory-hits) covers indexed hits.
 
 | Tokens | Metric | A retained scales | B serial buffers | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1091,9 +1090,9 @@ On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32
 reference grid at 1,186–1,280 combined tokens now reuse the
 [serial projection buffers](#serial-buffers-on-single-reference-fills)
 on modulation cache hits, as on [successful saves](#serial-buffers-on-longer-low-memory-fills).
-Both paths use gathered modulation and blocking MPSGraph
-projections. The [indexing limit](#indexed-modulation-on-low-memory-fills)
-stays at 1,185 tokens.
+Both arms in this comparison used gathered modulation and blocking
+MPSGraph projections. [A later study](#indexed-modulation-on-longer-low-memory-hits)
+extended indexing to these hits.
 
 | Tokens | Metric | A retained scales | B serial buffers | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1160,3 +1159,34 @@ covers dispatch and correctness only.
 
 [Protocol and controls](../kernel-agent/contract-long-reference-fill-depth.md) ·
 [Raw samples and exclusions](../benchmarks/results/m5-max-36gb-long-reference-fill-depth-v1.json)
+
+## Indexed modulation on longer low-memory hits
+
+H3 W4 low-memory priority now indexes the compact table in
+norms and gated residuals on [eligible serial hits](#serial-buffers-on-longer-low-memory-hits)
+with 1,186–1,280 combined tokens. This applies to M5 Max 36 GiB,
+1024² output and one 32×32 reference grid. Successful writes
+retain gathered modulation. Both paths submit individually.
+
+| Tokens | Metric | A gathered | B indexed | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 41.711 | 40.368 | −3.22% |
+| 1,186 | DiT (s) | 32.573 | 31.245 | −4.08% |
+| 1,186 | Sampled tree peak (GiB) | 6.074 | 5.865 | −3.45% |
+| 1,186 | DiT physical peak (GiB) | 6.146 | 5.819 | −5.32% |
+| 1,280 | Full edit (s) | 42.377 | 41.010 | −3.23% |
+| 1,280 | DiT (s) | 33.169 | 31.763 | −4.24% |
+| 1,280 | Sampled tree peak (GiB) | 6.107 | 5.902 | −3.35% |
+| 1,280 | DiT physical peak (GiB) | 6.100 | 5.860 | −3.92% |
+
+All six interleaved blocks reduced both times and physical peaks.
+All 24 accepted edits matched the pinned tensors and PNGs with
+unchanged table files. Both builds used the same serial buffers,
+weight traffic and depth zero. The sampled tree can miss short
+peaks. Timings cover two seed-777 lettering prompts with a gallery
+teapot reference, a warm modulation cache and bypassed vision
+and VAE caches.
+The 1,229-token control checked dispatch and correctness only.
+
+[Operator measurements and controls](../kernel-agent/contract-low-memory-long-hit-indexed.md) ·
+[Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-low-memory-long-hit-indexed-v1.json)

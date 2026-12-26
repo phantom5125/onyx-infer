@@ -84,14 +84,14 @@ and `gate_mode` are `indexed`. The [hit comparison](OPTIMIZATION_CAMPAIGN.md#ind
 measured 40.908 → 39.688 s per edit. The independent
 [successful write comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills)
 measured 45.472 → 44.070 s with serial buffers on both sides.
-Other low-memory reference edits keep gathered modulation.
 
 With the same device, output and reference grid at
 [1,186–1,280 combined tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills),
 successful writes and [cache hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits)
-reuse the serial buffers with gathered modulation. Both reread the
-same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
-both paths retain scales. These low-memory paths use
+reuse the serial buffers. [Hits index the compact table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits)
+in both norms and residuals. Saves gather modulation. Both reread
+the same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
+both paths retain scales and gather modulation. These low-memory paths use
 blocking MPSGraph projections and bypass conditioning caches.
 
 For one 32×32 grid, up to 1,185 tokens and 1024² output, `--priority performance`
