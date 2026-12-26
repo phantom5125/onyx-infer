@@ -46,7 +46,7 @@ inline bool single_dit_reference_grid(const std::vector<ReferenceGrid>& grids) {
   return grids.size() == 1 && grids.front() == ReferenceGrid{32, 32};
 }
 
-// Two-block submission and low-memory indexing share the shorter bound.
+// Short references can pipeline independently of the modulation cache.
 inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
   return single_dit_reference_grid(grids) && tokens <= 1185;
 }
@@ -60,6 +60,7 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
 struct PerformanceReferencePolicy {
   bool nax = false;
   bool indexed = false;
+  bool pipeline_long_hit = false;
 };
 
 // get_modulations reports "miss" only after saving the freshly computed tables.
@@ -68,8 +69,8 @@ inline PerformanceReferencePolicy performance_reference_policy(
   if (cache_status != "hit" && cache_status != "miss") return {};
   if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
-  // Hits can index the table even above the two-block submission limit.
-  return {true, cache_status == "hit"};
+  const bool hit = cache_status == "hit";
+  return {true, hit, hit && !bounded_dit_reference(grids, tokens)};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

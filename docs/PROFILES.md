@@ -13,17 +13,17 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 | `batch` | Requires a backend that schedules multiple requests together. H3 native-generate accepts one image per request and rejects this priority up front. |
 | `ttft` | Targets time to first output token. H3 returns an image and rejects this priority up front. |
 
-On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. Other reference edits submit individually.
+On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. On the 36 GiB model, [eligible cache hits](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits) extend this limit to 1,280 tokens for lower latency at a higher memory peak. Other reference edits submit individually.
 
 For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 1024² edits with 32×32 grids, MPSGraph linears, prefetch and zero weight cache budget. Tokens count text and vision together. A fill means the DiT stage successfully saved the modulation table. NAX uses FP32 scales and falls back to MPSGraph for unsupported projections.
 
-| References | Conditioning tokens | Successful fill | Cache hit | Submission depth |
-| --- | ---: | --- | --- | ---: |
-| One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 |
-| One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) | 0 |
-| Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 |
+| References | Conditioning tokens | Successful fill | Cache hit | Depth on fill | Depth on hit |
+| --- | ---: | --- | --- | ---: | ---: |
+| One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 | 2 |
+| One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) | 0 | 2 |
+| Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 | 0 |
 
-Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4. The submission rule above still applies.
+Other performance reference edits, including requests with caching disabled or a failed save, use gathered modulation and MPSGraph Q4. These requests use depth two only under the original single-reference rule through 1,185 tokens. Depth zero means individual submissions.
 
 The native DiT RunRecord includes the requested priority, effective dispatch counts, gate mode and submission depth. Omitting the priority retains the max-quality default. Historical replay commands can still select the profile IDs below.
 

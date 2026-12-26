@@ -149,7 +149,7 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--block|--split]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--block|--split]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
@@ -158,7 +158,8 @@ int main(int argc, char* argv[]) {
         const std::string_view option(argv[i]);
         if (option == "--verify-only" && !verify_only) verify_only = true;
         else if (mode.empty() && (option == "--text-only" || option == "--pipeline" ||
-                                  option == "--block" || option == "--split")) mode = option;
+                                  option == "--indexed-depth" || option == "--block" ||
+                                  option == "--split")) mode = option;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
@@ -226,8 +227,8 @@ int main(int argc, char* argv[]) {
       };
 
       // Submit two different tables and carry the first residual into the second batch.
-      // A synchronous gathered pair is the reference for both deferred variants.
-      if (mode == "--pipeline") {
+      const bool compare_depth = mode == "--indexed-depth";
+      if (mode == "--pipeline" || compare_depth) {
         const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
         const auto pair = [&](bool indexed, bool defer) {
           if (defer) session.begin_graph_batch();
@@ -240,16 +241,20 @@ int main(int argc, char* argv[]) {
           if (defer) session.finish_graph_batch(false);
           return std::array{first, second};
         };
+        const auto run = [&](bool candidate) {
+          if (compare_depth) return pair(true, candidate);
+          return pair(candidate, true);
+        };
         @autoreleasepool {
           const auto expected = pair(false, false);
-          for (bool indexed : {false, true}) {
-            const auto actual = pair(indexed, true);
+          for (bool candidate : {false, true}) {
+            const auto actual = run(candidate);
             for (size_t i = 0; i < expected.size(); ++i) {
               for (size_t j = 0; j < expected[i].size(); ++j) {
                 const auto& ref = expected[i][j];
                 if (std::memcmp(ref.data(), actual[i][j].data(), ref.byte_size())) {
-                  throw std::runtime_error(std::string(indexed ? "Indexed" : "Gathered") +
-                      " pipeline mismatch at block " + std::to_string(i) + ", output " + std::to_string(j));
+                  throw std::runtime_error(std::string(candidate ? "Candidate" : "Baseline") +
+                      " pair mismatch at block " + std::to_string(i) + ", output " + std::to_string(j));
                 }
               }
             }
@@ -257,7 +262,7 @@ int main(int argc, char* argv[]) {
         }
         std::printf("{\"rows\":%lld,\"bitwise_equal\":true,\"blocks_per_sample\":2,\"timings_ms\":[",
                     static_cast<long long>(rows));
-        if (!verify_only) print_timings([&](bool indexed) { pair(indexed, true); }, 100);
+        if (!verify_only) print_timings(run, 100, compare_depth ? "pipeline" : "indexed");
         std::printf("]}\n");
         return 0;
       }

@@ -443,9 +443,14 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const bool performance_m5 = options.profile == "performance" && m5_max && memory >= (36ULL << 30);
   const bool fast_dit = performance_m5 && reference_images == 0 && width == height &&
       (width == 1024 || width == 4096);
-  // Only pipeline reference edits within the measured single-grid memory budget.
+  const bool performance_1k = performance_m5 && memory == (36ULL << 30) &&
+      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0;
+  const auto reference_policy = performance_1k
+      ? performance_reference_policy(references.grids, text_count, modulation_cache_status)
+      : PerformanceReferencePolicy{};
+  // The short path also covers other memory sizes, cache states and prefetch settings.
   const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
-      bounded_dit_reference(references.grids, text_count);
+      (bounded_dit_reference(references.grids, text_count) || reference_policy.pipeline_long_hit);
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
   std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
   double mask_build_ms = 0;
@@ -487,11 +492,6 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     throw std::runtime_error("DiT graph batching requires MPSGraph linears");
   }
   const char* indexed_modulation_env = managed ? nullptr : std::getenv("ONYX_DIT_INDEXED_MODULATION");
-  const bool performance_1k = performance_m5 && memory == (36ULL << 30) &&
-      width == 1024 && height == 1024 && options.prefetch_weights && options.cache_bytes == 0;
-  const auto reference_policy = performance_1k
-      ? performance_reference_policy(references.grids, text_count, modulation_cache_status)
-      : PerformanceReferencePolicy{};
   // Longer serial fills reuse projection buffers but still gather modulation.
   const bool indexed_serial = release_block_scales && bounded_dit_reference(references.grids, text_count);
   const bool indexed_modulation = reference_images &&
