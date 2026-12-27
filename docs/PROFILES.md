@@ -1,6 +1,6 @@
 # Execution profiles
 
-The profiles share the same W4 model, six-evaluation PDD recipe, and model identity. The profile registry controls execution choices. A new weight format, RNG, or sampling recipe requires a separate identity and validation. [Registry](../config/profiles/profiles.v1.json) · [Evidence report](BENCHMARKS.md)
+The profiles share the same W4 model, six-evaluation PDD recipe, and model identity. The profile registry controls execution choices. A new weight format, RNG, or sampling recipe requires a separate identity and validation. [Registry](../config/profiles/profiles.v1.json) · [Measured results](OPTIMIZATION_CAMPAIGN.md)
 
 ## User priorities
 
@@ -9,7 +9,7 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 | Priority | H3 single-image behavior |
 | --- | --- |
 | `performance` | Uses exact FP32-scale Q4 NAX projections, an in-place Metal gate and two-block DiT submission for text-only 1024² or 4096² generation on M5 Max with at least 36 GiB. Reference edits can reuse up to 512 MiB of local vision features with this priority. The reference submission and projection rules are below. |
-| `low-memory` | Uses the memory-min plan, with streamed VAE weights, serial weight reads and individual graph submissions. On the development branch, the encoder [releases scales after each layer](OPTIMIZATION_CAMPAIGN.md#low-memory-text-scale-lifetime). On M5 Max with 36 GiB, text-only 1024² generation [reuses a bounded pair of DiT weight and scale buffers](OPTIMIZATION_CAMPAIGN.md#serial-dit-read-buffers) on the serial MPSGraph path after loading or successfully saving modulation tables, or when [caching is explicitly disabled](OPTIMIZATION_CAMPAIGN.md#serial-dit-without-a-modulation-cache). On that device, 1024² edits with one 32×32 reference grid reuse the pair and index the table on [hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits) and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills) through 1,185 combined tokens. At [1,186–1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills), successful saves and [hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits) reuse the pair. Both [hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits) and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-fills) index the table. With the same grid and up to 1,280 tokens, [explicitly disabling modulation caching](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled) permits buffer reuse with gathered modulation. An unavailable cache or failed write keeps the original scale retention policy. |
+| `low-memory` | Uses the memory-min plan, with streamed VAE weights, serial weight reads and individual graph submissions. In 0.6.0, the encoder [releases scales after each layer](OPTIMIZATION_CAMPAIGN.md#low-memory-text-scale-lifetime). On M5 Max with 36 GiB, text-only 1024² generation [reuses a bounded pair of DiT weight and scale buffers](OPTIMIZATION_CAMPAIGN.md#serial-dit-read-buffers) on the serial MPSGraph path after loading or successfully saving modulation tables, or when [caching is explicitly disabled](OPTIMIZATION_CAMPAIGN.md#serial-dit-without-a-modulation-cache). On that device, 1024² edits with one 32×32 reference grid reuse the pair and index the table on [hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits) and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills) through 1,185 combined tokens. At [1,186–1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills), successful saves and [hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits) reuse the pair. Both [hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits) and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-fills) index the table. With the same grid and up to 1,280 tokens, [explicitly disabling modulation caching](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled) permits buffer reuse with gathered modulation. An unavailable cache or failed write keeps the original scale retention policy. |
 | `batch` | Requires a backend that schedules multiple requests together. H3 native-generate accepts one image per request and rejects this priority up front. |
 | `ttft` | Targets time to first output token. H3 returns an image and rejects this priority up front. |
 
@@ -29,7 +29,7 @@ The native DiT RunRecord includes the requested priority, effective dispatch cou
 
 ## Paired generation
 
-The development command [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
+The command [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
 accepts two ready text-only jobs at 1024². It uses one H3 W4S64 model
 directory and the performance settings. It neither waits for another
 request nor enables the reserved `batch` priority on `native-generate`.
@@ -52,19 +52,19 @@ and `--modulation-cache` and uses the single-image modulation cache policy.
 
 ## Text conditioning
 
-The development branch accepts `--text-cache DIR` in native generation and `benchmarks/run_native.py`. Both priorities use MPSGraph for text. Reuse is opt-in and limited to text-only MPSGraph encoding. Keys include effective token IDs, tokenizer digest, local text pack identity (device, inode, size and modification and change timestamps), native binary digest, host, system, profile and execution settings. Seed, dimensions and replay output paths do not enter the key. Only use the cache on a trusted local filesystem. Completed entries under `DIR/onyx-conditioning-v1` share a 256 MiB budget. Writes are atomic and evict older files first.
+Onyx 0.6.0 accepts `--text-cache DIR` in native generation and `benchmarks/run_native.py`. Both priorities use MPSGraph for text. Reuse is opt-in and limited to text-only MPSGraph encoding. Keys include effective token IDs, tokenizer digest, local text pack identity (device, inode, size and modification and change timestamps), native binary digest, host, system, profile and execution settings. Seed, dimensions and replay output paths do not enter the key. Only use the cache on a trusted local filesystem. Completed entries under `DIR/onyx-conditioning-v1` share a 256 MiB budget. Writes are atomic and evict older files first.
 
 The launcher reports `text_cache` as `disabled`, `bypassed`, `miss`, `hit` or `write_failed`. A missing or invalid entry runs the encoder. A failed cache write leaves the current embedding usable. Hits report a `text_cache` timing in place of the `text` stage. Replay records a count named `text_cache_<status>` when the option is supplied. Complete wall time includes key generation and storage.
 
 ## Reference VAE conditioning
 
-On the development branch, `--reference-vae-cache DIR` opts into reuse during `--priority performance` reference edits. The key covers image content, the local VAE weight file identity, config, preprocessing, encoder and tiling code, dimensions and MLX execution environment. Each image contributes one FP32 array with 48 channels. On a hit the encoder skips the convolution and tiling work. Sampling, FP16 rounding, normalization and the separate perturbation draw run in input order. Duplicates each consume their own random draws.
+In 0.6.0, `--reference-vae-cache DIR` opts into reuse during `--priority performance` reference edits. The key covers image content, the local VAE weight file identity, config, preprocessing, encoder and tiling code, dimensions and MLX execution environment. Each image contributes one FP32 array with 48 channels. On a hit the encoder skips the convolution and tiling work. Sampling, FP16 rounding, normalization and the separate perturbation draw run in input order. Duplicates each consume their own random draws.
 
 The native launcher reports `reference_vae_cache` in reference order with `hit`, `miss`, `write_failed` or `bypassed`. An empty list means no references or no option. Replay counts each status. Profiles without performance priority bypass reuse. If both conditioning flags use the same directory, their completed entries share the 256 MiB budget. The automatic 512 MiB vision cache is independent.
 
 ### Low-memory reference preparation
 
-On the development branch, a 1024² edit with one reference under
+In 0.6.0, a 1024² edit with one reference under
 `--priority low-memory` on M5 Max 36 GiB runs preparation in a child
 with a 1,536 MiB MLX free-buffer cache limit. The allocator can reclaim excess cached bytes on a later
 allocation. Active tensors and the full process can exceed this size.

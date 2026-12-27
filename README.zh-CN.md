@@ -11,11 +11,11 @@
 
 # onyx-infer
 
-[源码版本 0.5.3](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+[源码版本 0.6.0](CHANGELOG.md) · [最新正式发布 ![版本号](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
 在 **Apple Silicon Mac 上本地直出 4096×4096 图像**。Onyx Infer 用 C++20 和 Metal 4 执行 MiniMax-H3-Image 的文本编码器、33.1B DiT 和 VAE。
 
-[生成第一张图](docs/QUICKSTART.md) · [用参考图编辑](#用参考图编辑) · [性能实测](#性能实测) · [Onyx Studio](plugin/onyx-studio/README.zh-CN.md)
+[生成第一张图](docs/QUICKSTART.md) · [用参考图编辑](#用参考图编辑) · [性能实测](#性能实测) · [自动化优化](#自动化优化) · [Onyx Studio](plugin/onyx-studio/README.zh-CN.md)
 
 PyTorch 和 Diffusers 用于离线导入和参考验证。原生推理由 MPSGraph 和 Metal 内核执行。
 
@@ -23,18 +23,36 @@ PyTorch 和 Diffusers 用于离线导入和参考验证。原生推理由 MPSGra
 
 <!-- release-benchmark:start -->
 
-[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
+[v0.6.0](https://github.com/phantom5125/onyx-infer/releases/tag/v0.6.0) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
 
 | 分辨率 | 最快端到端 | 最低峰值物理内存 | 每档运行次数 |
 | --- | ---: | ---: | ---: |
-| 1024×1024 | **11.0 秒** (`performance`) | **4.82 GiB** (`performance`) | 3 |
-| 4096×4096 | **168.2 秒** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+| 1024×1024 | **11.0 秒** (`performance`) | **4.79 GiB** (`performance`) | 3 |
+| 4096×4096 | **169.4 秒** (`performance`) | **12.11 GiB** (`low-memory`) | 3 |
 
 两种 `--priority` 均使用稠密 DiT attention 和 FP32 VAE，表中比较测量中位数。内存为生成进程树的物理内存采样峰值。[原始数据](benchmarks/results/current-release.json) · [复现方法](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
-在同一构建上，4096×4096 的实验选项 `--dit-attention block-sparse` 将 DiT 中位耗时从 **149.3 秒降到 138.3 秒**，整图从 **168.2 秒降到 157.2 秒**。使用 `performance` 和 FP32 VAE，每种 attention 路径 6 次交替测量。[画质验证与复现](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
-
 <!-- release-benchmark:end -->
+
+[各档位的耗时和内存](docs/OPTIMIZATION_CAMPAIGN.md#both-priorities-in-v060) · [v0.5.3 的 4K 稀疏注意力实验](https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
+
+### 0.6.0 连续出图与参考图编辑
+
+以下为开发期间在 M5 Max（36 GiB）上完成的三组 1024×1024 端到端对照实验。均使用 H3 W4、`performance` 和已预热的 DiT 调制缓存。每行比较同一任务的耗时中位数，两种配置的输出 PNG 逐字节一致。
+
+| 任务 | 对照 | 优化后 | 使用条件与取舍 |
+| --- | ---: | ---: | --- |
+| [同一提示词换种子](docs/OPTIMIZATION_CAMPAIGN.md#reuse-text-conditioning-across-seeds) | 重新编码 11.26 秒 | **8.69 秒** | [`--text-cache DIR`](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) 缓存命中后可复用文本嵌入。首次仍需编码提示词。 |
+| [两条提示词各出一张图](docs/OPTIMIZATION_CAMPAIGN.md#paired-generation-from-the-cli) | 串行共 22.37 秒 | **共 19.52 秒** | [`native-pair`](docs/QUICKSTART.md#generate-two-images-together) 共用一次文本权重读取。首张图从 11.08 秒延至 11.16 秒。 |
+| [单参考图编辑](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits) | 逐次提交 32.69 秒 | **25.27 秒** | 图文合计 1,280 个 token，视觉和参考图 VAE 缓存均命中。采用双块流水线后，进程树物理内存采样峰值从 5.01 升至 6.36 GiB。 |
+
+## 自动化优化
+
+我们正在 Apple Silicon 真机上持续运行自动化优化实验。每轮只改一个环节，用固定请求回放，核对图像哈希、端到端耗时与峰值内存。[实验记录](kernel-agent/candidates.jsonl)同时保留采用和淘汰的方案。
+
+![同一条 1,280 token 参考图编辑请求的三轮对照。NAX 和索引调制同时降低耗时和内存。双块流水线把耗时从 32.69 秒降至 25.27 秒，峰值内存从 5.01 升至 6.36 GiB。](site/assets/edit-progress-zh-CN.svg)
+
+每条实线比较同一轮的两个构建，轮次之间会重新测量基线。[如何选择优化方案](docs/zh-CN/LOOP.md#同一条编辑请求的三轮实验) · [原始测量](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits)
 
 ## 在 Apple Silicon 上生成
 
@@ -79,9 +97,7 @@ Onyx 通过分组 W4 量化、权重流式读取和分块注意力，在该预�
 
 [Onyx Studio](plugin/onyx-studio/README.zh-CN.md) 为 DeepSeek Harness 提供本地出图、引擎观测和图文阅读器。生成图中文字和标注可参阅[图中文字指南](docs/IMAGE_TEXT.md)。
 
-已有两条提示词时，开发分支的 [`onyx native-pair`](docs/QUICKSTART.md#generate-two-images-together) 可以共用一次文本权重读取，分别生成两张 1024×1024 图片。实测两张图的总耗时更短，首张图会稍晚完成。
-
-在开发分支上，用同一提示词更换种子时，可用 [`--text-cache DIR`](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) 复用纯文本嵌入。每次仍会重新采样噪声。请使用私有目录存放这些由提示词生成的数据。
+请为 `--text-cache DIR` 指定私有目录，存放由提示词生成的嵌入。每次请求仍会重新采样噪声。
 
 ## 用参考图编辑
 
@@ -95,7 +111,9 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
-使用开发分支反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。在 M5 Max 36 GiB 上，符合条件的单参考图 1K 编辑会使用 FP32 缩放系数的 NAX 投影。[首次写入调制缓存成功](docs/OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills)和[命中缓存](docs/OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits)时，文本与视觉 token 合计上限均为 1,280。缓存命中时，[索引调制](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits)也支持最多 1,280 个 token。[命中缓存](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits)和[首次写入成功](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills)时，双块提交都支持最多 1,280 个 token。较长提示词会多用一些内存来缩短耗时。符合条件的双参考图编辑在首次成功写入和命中时都使用 [NAX 投影和索引调制](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills)。[适用条件](docs/PROFILES.md#user-priorities)
+反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。
+
+上表的单参考图测试使用了已预热的视觉和参考图 VAE 缓存。保持这两个缓存命中，在同一条 1,280 token 请求上，[首次写入 DiT 调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills)时整图耗时中位数为 **29.28 秒**，[关闭调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled)时为 **32.97 秒**。[使用一张或两张参考图的加速条件](docs/PROFILES.md#user-priorities)
 
 [参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 
@@ -105,11 +123,12 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/zh-CN/ARCHITECTURE.md) | 产品定位、来自官方资料的约束、模块边界 |
 | [docs/PROTOCOLS.md](docs/zh-CN/PROTOCOLS.md) | 六组版本化 Protobuf 契约 |
-| [docs/LOOP.md](docs/zh-CN/LOOP.md) | Loop Engineering 与受控 RSI |
+| [docs/LOOP.md](docs/zh-CN/LOOP.md) | 自动化优化、交替测量与淘汰标准 |
 | [docs/V1_REVIEW.md](docs/V1_REVIEW.md) | v1 冻结评审与验收证据 |
 | [docs/PROFILES.md](docs/PROFILES.md) | 执行档位与验收门禁 |
 | [docs/ACCELERATION.md](docs/zh-CN/ACCELERATION.md) | 加速方案与验证优先级 |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | 基准能力报告（自动聚合生成） |
+| [docs/OPTIMIZATION_CAMPAIGN.md](docs/OPTIMIZATION_CAMPAIGN.md) | 正式版复现方法与开发版性能对照实验 |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | 2026 年 11 月的历史基准报告 |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | 本地与硬件验证 |
 | [docs/LORA_ADAPTERS.md](docs/zh-CN/LORA_ADAPTERS.md) | LoRA 适配器说明 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献入口 |

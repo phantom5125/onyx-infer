@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.0
+
+- [Reuse a text prompt across seeds](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) with `--text-cache DIR`. On a warm hit, median 1024² generation fell from 11.26 to 8.69 s on M5 Max 36 GiB. The first request still encodes the prompt.
+- [Generate two 1024² images](docs/QUICKSTART.md#generate-two-images-together) with `onyx native-pair`. Reading text weights once reduced total time from 22.37 to 19.52 s in the paired CLI test. The first image took 0.09 s longer.
+- Repeated edits can reuse [reference VAE parameters](docs/PROFILES.md#reference-vae-conditioning) before sampling. The [automated optimization case study](docs/LOOP.md#one-edit-three-experiments) tracks time and memory across three paired experiments on the same reference edit, including the limits on pipelining.
+- On M5 Max 36 GiB, 1024² text-only requests with `--priority low-memory` [reuse streamed DiT buffers](docs/OPTIMIZATION_CAMPAIGN.md#serial-dit-read-buffers) on cache hits, fills and with modulation caching disabled.
 - On M5 Max 36 GiB, low-memory H3 W4 edits with `--no-modulation-cache` now [reuse serial DiT projection buffers](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled) for a single 32×32 reference grid at 1024² through 1,280 combined tokens. This reduces peak memory at the cost of extra scale reads.
 
 - H3 W4 performance edits with `--no-modulation-cache` now [submit one DiT block at a time](docs/OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled) at 1,186–1,280 combined tokens on M5 Max 36 GiB with 1024² output and one 32×32 reference grid. This shortens edits at the cost of a higher memory peak.

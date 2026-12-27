@@ -6,7 +6,7 @@
 <title>Onyx Infer — Native image generation for Apple Silicon</title>
 <meta name="description" content="A native C++20 / Metal 4 inference engine that runs MiniMax-H3-Image end-to-end on a Mac Studio — 33.1B DiT in W4, 16 MP direct generation, replayable protocols, evidence-first optimization.">
 <meta property="og:title" content="Onyx Infer — Native image generation for Apple Silicon">
-<meta property="og:description" content="Native MiniMax-H3-Image on Apple Silicon. About 62 GB of W4 inference files and about 2 GB sampled peak process-tree RSS in 1024×1024 benchmarks.">
+<meta property="og:description" content="Generate up to 4096×4096 locally on Apple Silicon with MiniMax-H3-Image W4. See measured generation times and peak physical memory on M5 Max.">
 <meta property="og:image" content="https://phantom5125.github.io/onyx-infer/assets/gallery/red-agate.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0c10">
@@ -21,6 +21,7 @@
     <a href="#gallery">Output</a>
     <a href="#engine">Engine</a>
     <a href="#benchmarks">Benchmarks</a>
+    <a href="#optimization">Optimization</a>
     <a href="blog/index.html">Blog</a>
     <a class="gh" href="https://github.com/phantom5125/onyx-infer" target="_blank" rel="noopener">GitHub &#8599;</a>
   </div>
@@ -40,7 +41,7 @@
       <a class="btn btn-ghost" href="#quickstart">Generate your first image</a>
     </div>
     <p class="hero-version">
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/CHANGELOG.md">Source version 0.5.3</a>
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/CHANGELOG.md">Source version 0.6.0</a>
       <a href="https://github.com/phantom5125/onyx-infer/releases/latest">Latest release
         <img src="https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=" alt="Version" height="20">
       </a>
@@ -84,24 +85,71 @@
 <!-- release-benchmark:start -->
 
   <div class="section-head">
-    <h2>Performance in <a href="https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3">v0.5.3</a></h2>
+    <h2>Performance in <a href="https://github.com/phantom5125/onyx-infer/releases/tag/v0.6.0">v0.6.0</a></h2>
     <p class="lede">M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.</p>
   </div>
   <div class="tbl-card">
     <table>
       <thead><tr><th scope="col">Resolution</th><th scope="col">Fastest end to end</th><th scope="col">Lowest peak physical memory</th><th scope="col">Runs per priority</th></tr></thead>
       <tbody>
-        <tr><th scope="row">1024×1024</th><td><strong>11.0 s</strong><br><code>performance</code></td><td><strong>4.82 GiB</strong><br><code>performance</code></td><td>3</td></tr>
-        <tr><th scope="row">4096×4096</th><td><strong>168.2 s</strong><br><code>performance</code></td><td><strong>12.15 GiB</strong><br><code>low-memory</code></td><td>3</td></tr>
+        <tr><th scope="row">1024×1024</th><td><strong>11.0 s</strong><br><code>performance</code></td><td><strong>4.79 GiB</strong><br><code>performance</code></td><td>3</td></tr>
+        <tr><th scope="row">4096×4096</th><td><strong>169.4 s</strong><br><code>performance</code></td><td><strong>12.11 GiB</strong><br><code>low-memory</code></td><td>3</td></tr>
       </tbody>
     </table>
   </div>
   <p>Results are the best medians across the two <code>--priority</code> settings with dense DiT attention and FP32 VAE decoding. Peak physical memory is sampled across the generation process tree.
-    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/benchmarks/results/current-release.json">Raw measurements</a> ·
-    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Reproduce</a></p>
-  <p>The experimental <code>--dit-attention block-sparse</code> option reduced median 4096×4096 DiT time from <strong>149.3 to 138.3 s</strong> and median end-to-end time from <strong>168.2 to 157.2 s</strong>. Both arms used <code>performance</code> and FP32 VAE on the same build, with 6 interleaved runs per attention path. <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Quality validation and reproduction</a></p>
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.6.0/benchmarks/results/current-release.json">Raw measurements</a> ·
+    <a href="https://github.com/phantom5125/onyx-infer/blob/v0.6.0/docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release">Reproduce</a></p>
 
 <!-- release-benchmark:end -->
+
+  <p><a href="https://github.com/phantom5125/onyx-infer/blob/v0.6.0/docs/OPTIMIZATION_CAMPAIGN.md#both-priorities-in-v060">Time and memory for each priority</a> · <a href="https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention">Experimental block-sparse 4K results from v0.5.3</a></p>
+
+  <div class="workflow-results" id="workflows">
+    <div class="eyebrow">0.6.0 · Workflow benchmarks</div>
+    <h3>Repeated generation and editing at 1024×1024</h3>
+    <p>These independent tests during development measured median end-to-end time on M5 Max (36 GiB) with H3 W4, <code>performance</code> and a warm DiT modulation cache. Both paths produced identical PNGs in each test.</p>
+    <div class="feat-grid">
+      <div class="card">
+        <h4>Same prompt, new seed</h4>
+        <p class="timing">11.26 s → <strong>8.69 s</strong></p>
+        <p>The shorter time applies when <code>--text-cache DIR</code> finds a saved prompt embedding. The first request still encodes the prompt.</p>
+        <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/OPTIMIZATION_CAMPAIGN.md#reuse-text-conditioning-across-seeds">Text cache measurements</a>
+      </div>
+      <div class="card">
+        <h4>Two prompts, two images</h4>
+        <p class="timing">22.37 s → <strong>19.52 s</strong> total</p>
+        <p>Compared with two serial calls, <code>native-pair</code> reads the text weights once. The first image arrived in 11.16 s, up from 11.08 s.</p>
+        <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/OPTIMIZATION_CAMPAIGN.md#paired-generation-from-the-cli">Paired CLI measurements</a>
+      </div>
+      <div class="card">
+        <h4>One reference image</h4>
+        <p class="timing">32.69 s → <strong>25.27 s</strong></p>
+        <p>The edit used 1,280 combined text and vision tokens and warm vision and reference VAE caches. Pipelining two DiT blocks raised sampled peak memory from 5.01 to 6.36 GiB.</p>
+        <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits">Reference edit measurements</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="optimization" class="section-alt"><div class="wrap">
+  <div class="section-head">
+    <div class="eyebrow">Automated optimization</div>
+    <h2>How we tune a reference edit</h2>
+    <p class="lede">We run automated experiments on Apple Silicon. Each round changes one part of the engine and replays the same request. We check the output bytes, elapsed time and memory before accepting a change.</p>
+  </div>
+  <div class="edit-study">
+    <figure>
+      <a href="assets/edit-progress-en.svg"><img loading="lazy" src="assets/edit-progress-en.svg" width="840" height="506" alt="Time and peak memory fell with NAX and indexed modulation. Pipelining two blocks then cut time from 32.69 to 25.27 seconds while increasing peak memory from 5.01 to 6.36 GiB."></a>
+      <figcaption>1024×1024 · one reference · seed 777 · warm vision, reference VAE and DiT modulation caches. Each pair shows medians from three interleaved blocks.</figcaption>
+    </figure>
+    <div>
+      <h3>Where the gains came from</h3>
+      <p>First we moved eligible projections to the M5 neural accelerators. Then we read modulation values directly from a compact table. Both changes saved time and memory.</p>
+      <p>Keeping two DiT blocks in flight saved <strong>7.43 seconds</strong> in its own test. It also used <strong>1.35 GiB</strong> more memory. With modulation caching off, the same strategy exceeded our memory limit and we rejected it.</p>
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/LOOP.md#one-edit-three-experiments">Read the experiments and decisions →</a>
+    </div>
+  </div>
 </div></section>
 
 <!-- ================= OUTPUT ================= -->
@@ -152,9 +200,8 @@
     <div class="card"><div class="glyph">▦</div><h3>Memory is part of the plan</h3>
       <p>135 GB of checkpoint weights staged into a 28.08 GiB budget: phase residency, block streaming,
       AdaLN precompute-and-release, VAE tiling. The runtime queries real Metal limits, never guesses.</p></div>
-    <div class="card"><div class="glyph">✓</div><h3>Evidence-first optimization</h3>
-      <p>A candidate is accepted only with measurement JSON, correctness gates and an output-hash
-      proof. Round 1 of our optimization loop made things <em>slower</em> — and we published it.</p></div>
+    <div class="card"><div class="glyph">✓</div><h3>Automated optimization</h3>
+      <p>We replay fixed requests and publish the measurements, including trials that ran faster but exceeded their memory budget.</p></div>
     <div class="card"><div class="glyph">⊗</div><h3>No implicit behavior</h3>
       <p>No prompt rewriting, no silent network, no silent quantization, no silent disk swap.
       If the engine wants to do something you didn't ask for, it asks first.</p></div>
@@ -233,7 +280,7 @@
 <section id="blog"><div class="wrap">
   <div class="section-head">
     <div class="eyebrow">Engineering notes</div>
-    <h2>Latest from the build log</h2>
+    <h2>Early experiments</h2>
   </div>
   <div class="blog-list">
     <a class="post-card" href="blog/why-native-from-scratch.html">
@@ -267,9 +314,9 @@
     </div>
     <div class="col">
       <h4>Evidence</h4>
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/native-v1-stability.json" target="_blank" rel="noopener">native-v1-stability.json</a>
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/native-round4-fused-attention-views.json" target="_blank" rel="noopener">Fused attention measurements</a>
-      <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/m5-max-36gb-q4-operator-v1.json" target="_blank" rel="noopener">Q4 operator comparison</a>
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/benchmarks/results/current-release.json">Release measurements</a>
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/docs/OPTIMIZATION_CAMPAIGN.md">Benchmarks and reproduction</a>
+      <a href="https://github.com/phantom5125/onyx-infer/blob/main/kernel-agent/candidates.jsonl">Optimization decisions</a>
     </div>
   </div>
   <p class="foot-note">Onyx Infer source code is available under the <a href="https://github.com/phantom5125/onyx-infer/blob/main/LICENSE">MIT License</a>. &copy; 2026 Onyx Infer contributors.</p>

@@ -2,6 +2,26 @@
 
 A fixed workload and its acceptance criteria anchor every optimization. Candidates can change a kernel, plan, or runtime implementation within the case's scope. Changes to model semantics, goldens, stable protocols, and releases have their own review process. [Chinese design notes](zh-CN/LOOP.md)
 
+## One edit, three experiments
+
+A user making several edits to the same image pays for three kinds of work. The encoder prepares the reference, the transformer runs six sampling steps, and the VAE decodes the result. We can reuse [vision features and the VAE distribution](PROFILES.md#reference-vae-conditioning) across edits, but we still draw new samples for each seed. Once those caches are warm, the transformer dominates. In the [first comparison](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits), it took 30.98 of 36.04 seconds.
+
+We tested one 1024×1024 edit on a 36 GiB M5 Max with H3 W4, the gallery teapot, seed 777 and 1,280 combined text and vision tokens. All three tests used `performance`, warm vision, reference VAE and modulation caches, and FP32 decoding.
+
+![Three paired experiments. Eligible NAX projections and indexed modulation reduce time and peak memory together. Two blocks in flight then reduce time at a higher peak.](../site/assets/edit-progress-en.svg)
+
+| Change tested | Median full edit | Median sampled tree peak | Why try it? |
+| --- | ---: | ---: | --- |
+| [FP32-scale NAX](../benchmarks/results/m5-max-36gb-long-reference-hit-nax-v1.json) | 36.04 → 33.89 s | 7.40 → 5.21 GiB | Run eligible W4 projections on the M5 neural accelerators, retaining FP32 scales and MPSGraph fallback. |
+| [Indexed modulation](../benchmarks/results/m5-max-36gb-long-reference-hit-indexed-v1.json) | 34.14 → 32.67 s | 5.28 → 5.00 GiB | Norms and residual gates can read the compact table directly. Expanding it into per-token tensors costs memory and bandwidth. |
+| [Two blocks in flight](../benchmarks/results/m5-max-36gb-long-reference-depth-v1.json) | 32.69 → 25.27 s | 5.01 → 6.36 GiB | Queue the next block while the GPU works. Keeping more buffers live costs memory, so limit the queue to two blocks. |
+
+**How to read the curve.** The automation alternates baseline A and candidate B in ABBA, BAAB and ABBA order. Each point is the median of three block medians. Each experiment measures its own baseline again. Compare the two ends of a solid segment. The gap across a dotted line includes run-to-run variation. The three tests share the same pinned inputs, latent and PNG. Rebuild both charts with `python3 tools/build_edit_chart.py`.
+
+**When a faster candidate loses.** Disabling modulation caching changes how long tensors stay live. With the same 1,280-token prompt, [two blocks](../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json) finished in 30.83 s but peaked at 10.39 GiB, above the [9.75 GiB limit](../kernel-agent/contract-lazy-reference-depth.md). We kept [one block per submission](../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json). It reduced its own baseline from 37.27 to 32.97 s and peaked at 8.68 GiB. The runtime uses these measured limits to select a path. Optimization experiments run during development, separately from user requests.
+
+**What to test next.** When memory is tight, inspect how long scales stay live before changing the math. When a queue stalls, [separate pre-sampling waits from waits during execution](OPTIMIZATION_CAMPAIGN.md#prefetch-wait-on-single-reference-fills). A shorter wait for one weight can move the stall to the next projection. Replay the complete edit and check both physical peaks before accepting a change.
+
 ## 1. Workflow
 
 Freeze an OptimizationCase, build a candidate from a clean checkout, run progressively more expensive correctness checks, collect replayable measurements, and ask an independent evaluator to compare the results. Accepted candidates enter a local registry with an explicit rollback identity. Publishing is a separate decision.
