@@ -1,0 +1,36 @@
+diff --git a/runtime/native/native.hpp b/runtime/native/native.hpp
+index f051426..59049e3 100644
+--- a/runtime/native/native.hpp
++++ b/runtime/native/native.hpp
+@@ -68,6 +68,8 @@ inline PerformanceReferencePolicy performance_reference_policy(
+     const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
+-  if (cache_status != "hit" && cache_status != "miss") return {};
+-  if (bounded_dit_reference_pair(grids, tokens)) return {true, true};
++  const bool cached = cache_status == "hit" || cache_status == "miss";
++  if (cached && bounded_dit_reference_pair(grids, tokens)) return {true, true};
+   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
+-  return {true, cache_status == "hit", !bounded_dit_reference(grids, tokens)};
++  // With prefetch on and caching disabled, lazy tables allow depth two with MPSGraph Q4.
++  if (!cached && cache_status != "disabled") return {};
++  return {cached, cache_status == "hit", !bounded_dit_reference(grids, tokens)};
+ }
+diff --git a/tests/serial_projection.mm b/tests/serial_projection.mm
+index 6531273..39098e9 100644
+--- a/tests/serial_projection.mm
++++ b/tests/serial_projection.mm
+@@ -41,6 +41,13 @@ void check_performance_reference_policy() {
+     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");
+-    for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
+-      check(fallback(performance_reference_policy(one, tokens, status)), "long NAX path requires saved tables");
++    const auto lazy = performance_reference_policy(one, tokens, "disabled");
++    check(lazy.pipeline_long_reference && !lazy.nax && !lazy.indexed, "lazy pipeline keeps MPSGraph and gathers");
++    for (const auto* status : {"write_failed", "unavailable"}) {
++      check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
+     }
+   }
++  check(fallback(performance_reference_policy(one, 1185, "disabled")), "short lazy path uses original bound");
++  check(fallback(performance_reference_policy(one, 1281, "disabled")), "above lazy pipeline limit");
++  check(fallback(performance_reference_policy({{16, 64}}, 1186, "disabled")), "different lazy grid");
++  check(fallback(performance_reference_policy(pair, 1186, "disabled")), "lazy pipeline requires one grid");
++  check(fallback(performance_reference_policy({}, 1186, "disabled")), "lazy text-only request");
+   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {

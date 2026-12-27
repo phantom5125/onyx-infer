@@ -16,15 +16,15 @@ void check_performance_reference_policy() {
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
   const auto fallback = [](onyx::PerformanceReferencePolicy policy) {
-    return !policy.nax && !policy.indexed && !policy.pipeline_long_reference;
+    return !policy.nax && !policy.indexed && policy.long_reference_depth == 0;
   };
   for (const std::string_view status : {"hit", "miss"}) {
     const auto single = performance_reference_policy(one, 1185, status);
-    check(onyx::bounded_dit_reference(one, 1185) && !single.pipeline_long_reference,
+    check(onyx::bounded_dit_reference(one, 1185) && single.long_reference_depth == 0,
           "short reference uses the original pipeline bound");
     check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
     const auto both = performance_reference_policy(pair, 2216, status);
-    check(both.nax && both.indexed && !both.pipeline_long_reference, "two references index on hit and successful save");
+    check(both.nax && both.indexed && both.long_reference_depth == 0, "two references index on hit and successful save");
     check(fallback(performance_reference_policy(one, 1281, status)), "above single-reference NAX limit");
     check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
     check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
@@ -35,14 +35,21 @@ void check_performance_reference_policy() {
   for (const auto tokens : {1186, 1229, 1280}) {
     for (const std::string_view status : {"hit", "miss"}) {
       const auto policy = performance_reference_policy(one, tokens, status);
-      check(policy.pipeline_long_reference, "long reference pipelines on hit and successful save");
+      check(policy.long_reference_depth == 2, "long reference pipelines on hit and successful save");
       check(policy.nax && policy.indexed == (status == "hit"), "long reference indexes only on hit");
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");
-    for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
-      check(fallback(performance_reference_policy(one, tokens, status)), "long NAX path requires saved tables");
+    const auto lazy = performance_reference_policy(one, tokens, "disabled");
+    check(lazy.long_reference_depth == 1 && !lazy.nax && !lazy.indexed, "lazy block keeps MPSGraph and gathers");
+    for (const auto* status : {"write_failed", "unavailable"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
     }
   }
+  check(fallback(performance_reference_policy(one, 1185, "disabled")), "short lazy path uses original bound");
+  check(fallback(performance_reference_policy(one, 1281, "disabled")), "above lazy block limit");
+  check(fallback(performance_reference_policy({{16, 64}}, 1186, "disabled")), "different lazy grid");
+  check(fallback(performance_reference_policy(pair, 1186, "disabled")), "lazy block requires one grid");
+  check(fallback(performance_reference_policy({}, 1186, "disabled")), "lazy text-only request");
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
     check(fallback(performance_reference_policy(one, 1100, status)), "single reference requires saved tables");
     check(fallback(performance_reference_policy(pair, 2131, status)), "pair requires saved tables");
