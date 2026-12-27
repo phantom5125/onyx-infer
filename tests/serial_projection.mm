@@ -83,9 +83,9 @@ void check_serial_policy() {
     check(allows_serial_dit_reuse(one, tokens, "miss"), "long serial fill");
     check(allows_serial_dit_reuse(one, tokens, "hit"), "long serial hit");
     check(allows_serial_reference_indexing(one, tokens, "hit"), "long serial hit indexes");
-    check(!allows_serial_reference_indexing(one, tokens, "miss"), "long serial fill gathers");
+    check(allows_serial_reference_indexing(one, tokens, "miss"), "long serial fill indexes");
     for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
-      check(!allows_serial_reference_indexing(one, tokens, status), "long indexing requires a hit");
+      check(!allows_serial_reference_indexing(one, tokens, status), "long indexing requires a loaded or saved table");
       check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a loaded or saved table");
     }
   }
