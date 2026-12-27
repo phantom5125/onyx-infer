@@ -1,0 +1,27 @@
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -136,5 +136,9 @@
+
+-Tensor time_embedding(GraphSession& session, WeightStore& store, const std::vector<float>& sigmas, bool prefetch) {
++void queue_time_embedding(WeightStore& store) {
++  store.prefetch("time_embedder.", {"proj_in.weight", "proj_in.bias", "proj_out.weight", "proj_out.bias"});
++}
++
++Tensor time_embedding(GraphSession& session, WeightStore& store, const std::vector<float>& sigmas, bool queue_embedder) {
+   Tensor temb = timestep_projection(sigmas);
+-  if (prefetch) store.prefetch("time_embedder.", {"proj_in.weight", "proj_in.bias", "proj_out.weight", "proj_out.bias"});
++  if (queue_embedder) queue_time_embedding(store);
+   temb = session.linear(store, "time_embedder.proj_in", temb);
+@@ -161,6 +165,5 @@
+                                         bool prefetch) {
+-  const Tensor temb = time_embedding(session, store, sigmas, prefetch);
+-  // Each projection streams a 520 MB BF16 weight. Two stay in flight so that the reads
+-  // overlap instead of pacing the projections.
++  // Let both readers start the first table pair during the timestep projections.
+   if (prefetch) {
++    queue_time_embedding(store);
+     queue_modulation_table(store, 0);
+@@ -168,2 +171,3 @@
+   }
++  const Tensor temb = time_embedding(session, store, sigmas, false);
+   std::vector<Tensor> modulations;

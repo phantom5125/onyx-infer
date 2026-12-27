@@ -1190,3 +1190,23 @@ The 1,229-token control checked dispatch and correctness only.
 
 [Operator measurements and controls](../kernel-agent/contract-low-memory-long-hit-indexed.md) ·
 [Prompts, raw samples and exclusions](../benchmarks/results/m5-max-36gb-low-memory-long-hit-indexed-v1.json)
+
+## Prefetch wait on single-reference fills
+
+On M5 Max 36 GiB, six profiled H3 W4S64 performance edits with
+one reference at 1024² spent a median 3.207 s waiting for weights
+before sampling and 57.8 ms across six steps. The 50 AdaLN block
+weights accounted for a median 98.17% of total wait. Six reopens
+skipped those weights and spent 48.6 ms waiting in total.
+
+Queuing the first two tables before computing the timestep embedding
+reduced measured wait by 47 and 77 ms in unprofiled interleaved
+runs. At 1,186 tokens the full edit took 28.763 vs 28.711 s.
+At 1,280 tokens it took 29.312 vs 29.257 s. Both changes fell
+within the observed spread, as did DiT time. All 24 timed outputs
+matched. The default still queues the first pair after computing
+the embedding. These host waits can overlap GPU work.
+
+[Attribution and comparison](../kernel-agent/contract-reference-fill-wait.md) ·
+[Profiles and samples](../benchmarks/results/m5-max-36gb-reference-fill-wait-v1.json) ·
+[Rejected order patch](../benchmarks/patches/reference-fill-wait-699fa56.patch)
