@@ -25,6 +25,19 @@ uvx --from cmake cmake --build .build --target onyx-native --parallel 8
 
 Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including paired image quality results when comparing numerical paths, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
 
+### Both priorities in v0.6.0
+
+The 36 GiB M5 Max ran the six-step teapot at seed 42 with a warm modulation cache, dense attention and FP32 VAE. Each row reports three runs of the same configuration. Use the row for your priority when estimating memory for a given latency.
+
+| Resolution | Priority | End-to-end median | Median peak physical memory |
+| --- | --- | ---: | ---: |
+| 1024×1024 | `performance` | 10.97 s | 4.79 GiB |
+| 1024×1024 | `low-memory` | 23.47 s | 5.17 GiB |
+| 4096×4096 | `performance` | 169.43 s | 13.24 GiB |
+| 4096×4096 | `low-memory` | 217.56 s | 12.11 GiB |
+
+All 12 accepted runs matched the corresponding v0.5.3 latent and PNG, with no observed native overlap or positive swap delta. We repeated 4K pairs after swap growth and retained the discarded observations under `excluded` in the [release record](../benchmarks/results/current-release.json). The [prompt cache](#reuse-text-conditioning-across-seeds), [paired CLI](#paired-generation-from-the-cli) and [reference editing](#two-block-submission-on-longer-single-reference-hits) studies below use separate workloads or cache settings.
+
 ## Block-sparse DiT attention
 
 The v0.5.3 4K comparison (`--compare-attention`) uses the same H3 W4S64 weights, M5 Max with 36 GiB, power and cache conditions, `performance` priority, and FP32 VAE with batch 25. The six PDD evaluations use the same prompt and initial noise in each pair. Three rotated ABBA blocks give six samples per attention mode. The first dense sample from each block enters the release-priority table. The 1K comparison exercises dense fallback and verifies the latent and PNG hashes.

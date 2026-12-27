@@ -23,18 +23,18 @@ PyTorch 和 Diffusers 用于离线导入和参考验证。原生推理由 MPSGra
 
 <!-- release-benchmark:start -->
 
-[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
+[v0.6.0](https://github.com/phantom5125/onyx-infer/releases/tag/v0.6.0) · M5 Max（36 GiB）· MiniMax-H3-Image W4 · 单张茶壶图，6 步采样，DiT 调制缓存已预热。
 
 | 分辨率 | 最快端到端 | 最低峰值物理内存 | 每档运行次数 |
 | --- | ---: | ---: | ---: |
-| 1024×1024 | **11.0 秒** (`performance`) | **4.82 GiB** (`performance`) | 3 |
-| 4096×4096 | **168.2 秒** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+| 1024×1024 | **11.0 秒** (`performance`) | **4.79 GiB** (`performance`) | 3 |
+| 4096×4096 | **169.4 秒** (`performance`) | **12.11 GiB** (`low-memory`) | 3 |
 
 两种 `--priority` 均使用稠密 DiT attention 和 FP32 VAE，表中比较测量中位数。内存为生成进程树的物理内存采样峰值。[原始数据](benchmarks/results/current-release.json) · [复现方法](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
-在同一构建上，4096×4096 的实验选项 `--dit-attention block-sparse` 将 DiT 中位耗时从 **149.3 秒降到 138.3 秒**，整图从 **168.2 秒降到 157.2 秒**。使用 `performance` 和 FP32 VAE，每种 attention 路径 6 次交替测量。[画质验证与复现](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
-
 <!-- release-benchmark:end -->
+
+[各档位的耗时和内存](docs/OPTIMIZATION_CAMPAIGN.md#both-priorities-in-v060) · [v0.5.3 的 4K 稀疏注意力实验](https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
 
 ### 0.6.0 连续出图与参考图编辑
 

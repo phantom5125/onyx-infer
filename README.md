@@ -31,18 +31,18 @@ PyTorch and Diffusers support offline import and reference validation. Native ge
 
 <!-- release-benchmark:start -->
 
-[v0.5.3](https://github.com/phantom5125/onyx-infer/releases/tag/v0.5.3) · M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.
+[v0.6.0](https://github.com/phantom5125/onyx-infer/releases/tag/v0.6.0) · M5 Max (36 GiB) · MiniMax-H3-Image W4 · one teapot image, six steps, warm DiT modulation cache.
 
 | Resolution | Fastest end to end | Lowest peak physical memory | Runs per priority |
 | --- | ---: | ---: | ---: |
-| 1024×1024 | **11.0 s** (`performance`) | **4.82 GiB** (`performance`) | 3 |
-| 4096×4096 | **168.2 s** (`performance`) | **12.15 GiB** (`low-memory`) | 3 |
+| 1024×1024 | **11.0 s** (`performance`) | **4.79 GiB** (`performance`) | 3 |
+| 4096×4096 | **169.4 s** (`performance`) | **12.11 GiB** (`low-memory`) | 3 |
 
 Results are the best medians across the two `--priority` settings with dense DiT attention and FP32 VAE decoding. Peak physical memory is sampled across the generation process tree. [Raw measurements](benchmarks/results/current-release.json) · [Reproduce](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
-The experimental `--dit-attention block-sparse` option reduced median 4096×4096 DiT time from **149.3 to 138.3 s** and median end-to-end time from **168.2 to 157.2 s**. Both arms used `performance` and FP32 VAE on the same build, with 6 interleaved runs per attention path. [Quality validation and reproduction](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
-
 <!-- release-benchmark:end -->
+
+[Time and memory for each priority](docs/OPTIMIZATION_CAMPAIGN.md#both-priorities-in-v060) · [Experimental block-sparse 4K results from v0.5.3](https://github.com/phantom5125/onyx-infer/blob/v0.5.3/docs/OPTIMIZATION_CAMPAIGN.md#block-sparse-dit-attention)
 
 ### Repeated generation and editing in 0.6.0
 
