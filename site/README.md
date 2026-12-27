@@ -28,3 +28,5 @@ Select **GitHub Actions** as the source in the repository's Pages settings, then
 The homepage and both READMEs render their current-release performance tables from `benchmarks/results/current-release.json`. See the [release benchmark workflow](../docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release).
 
 The November 18 [experiment post](blog/posts/four-rounds-one-byte-identical-teapot.md) shows the static chart and links to the original 34-frame animation. Regenerate both assets with `uv run python tools/build_progress_chart.py` from the repository root.
+
+The reference edit chart uses three paired experiments on the same 1,280-token input. Run `python3 tools/build_edit_chart.py` to regenerate both SVGs from the accepted samples. CI runs the script with `--check`. Each solid segment compares a baseline and candidate within one experiment. Keep these comparisons separate from the release table.

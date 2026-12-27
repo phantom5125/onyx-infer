@@ -2,6 +2,8 @@
 
 The measurements below distinguish operator probes from measurements of the full H3 pipeline. Benchmark records include the hardware, run conditions, and output hashes. [Kernel experiment archive](../benchmarks/kernel-experiments/README.md)
 
+[How automated optimization works](LOOP.md#one-edit-three-experiments) · [中文实验解读](zh-CN/LOOP.md#同一条编辑请求的三轮实验)
+
 ## Reproduce the current release
 
 The [current release results](../benchmarks/results/current-release.json) compare the two named priorities with dense DiT attention and FP32 VAE decoding, using H3 W4, seed 42, one teapot image and six sampling steps. The benchmark rotates priority order after warming the modulation cache. It measures launcher wall time and samples process-tree physical memory through macOS `proc_pid_rusage`. The public tables use the fastest median time and the lowest median peak memory across the two priorities at each resolution. The sample count is shown beside each result.
@@ -17,21 +19,21 @@ uvx --from cmake cmake --build .build --target onyx-native --parallel 8
 
 .venv/bin/python benchmarks/run_release_benchmarks.py \
   --models /path/to/h3-w4 --target config/targets/m5-max-36gb.json \
-  --runs-1k 3 --runs-4k 3 --compare-attention \
+  --runs-1k 3 --runs-4k 3 \
   --output .build/current-release.json
 ```
 
-Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including the paired image quality results, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
+Review the output hashes, machine identity, sample counts and swap deltas. A pre-release run uses `--candidate` on the clean source commit. To update the published tables, copy the validated record, including paired image quality results when comparing numerical paths, to `benchmarks/results/current-release.json` and run `python3 tools/build_release_benchmarks.py`. CI checks both READMEs and the project homepage against the result file.
 
 ## Block-sparse DiT attention
 
-The 4K comparison uses the same H3 W4S64 weights, M5 Max with 36 GiB, power and cache conditions, `performance` priority, and FP32 VAE with batch 25. The six PDD evaluations use the same prompt and initial noise in each pair. Three rotated ABBA blocks give six samples per attention mode. The first dense sample from each block enters the release-priority table. The 1K comparison exercises dense fallback and verifies the latent and PNG hashes.
+The v0.5.3 4K comparison (`--compare-attention`) uses the same H3 W4S64 weights, M5 Max with 36 GiB, power and cache conditions, `performance` priority, and FP32 VAE with batch 25. The six PDD evaluations use the same prompt and initial noise in each pair. Three rotated ABBA blocks give six samples per attention mode. The first dense sample from each block enters the release-priority table. The 1K comparison exercises dense fallback and verifies the latent and PNG hashes.
 
 The 0.5.3 schedule runs the original dense graph for the first four PDD evaluations. The final two use spatial radii of 48 and 32 patches, with seven attention heads per dispatch. At both steps the kernel keeps the text prefix and distributed global K/V tiles. The release comparison excludes timing blocks with positive system swap deltas and preserves the excluded measurements. The runner can resume from the last completed block. [Candidate results and final-build operator probes](../benchmarks/results/m5-max-36gb-h3-4k-attention-campaign-v1.json)
 
 The isolated attention probe uses the first block's packed QKV, RMSNorm weights and RoPE tables captured from native 1024², 4096² and reference-extended 4096² requests. The Boolean-mask and block-list arms use the same retained K/V blocks. The probe measures Metal execution and the region including Q/K preparation independently of the end-to-end launcher. [Fixed-mask measurements](../benchmarks/results/m5-max-36gb-h3-4k-attention-block-list-v1.json) · [Task contract and capture command](../kernel-agent/contract-h3-4k-attention.md)
 
-The paired render checks use the teapot, a Moka pot blueprint with lettering, and a forest macro photograph for fine detail. Run each case once per attention mode and compare the matched PNGs with `.venv/bin/python -m benchmarks.measure_attention_quality DENSE.png BLOCK_SPARSE.png`. The release gate checks luminance SSIM and uses paired images to review composition, lettering and texture. [4K lettered blueprint](../benchmarks/requests/attention-lettering-4096.json) · [4K detail scene](../benchmarks/requests/attention-detail-4096.json) · [Raw measurements and paired checks](../benchmarks/results/current-release.json)
+The paired render checks use the teapot, a Moka pot blueprint with lettering, and a forest macro photograph for fine detail. Run each case once per attention mode and compare the matched PNGs with `.venv/bin/python -m benchmarks.measure_attention_quality DENSE.png BLOCK_SPARSE.png`. The release gate checks luminance SSIM and uses paired images to review composition, lettering and texture. [4K lettered blueprint](../benchmarks/requests/attention-lettering-4096.json) · [4K detail scene](../benchmarks/requests/attention-detail-4096.json) · [v0.5.3 raw measurements and paired checks](https://github.com/phantom5125/onyx-infer/blob/v0.5.3/benchmarks/results/current-release.json)
 
 ## Mixed-precision VAE FFN
 
@@ -201,7 +203,7 @@ Diagnostic environment variables include `ONYX_SIMD_SKIP_ODD=1` for mixed-path m
 
 ## First-step 1K weight order
 
-On the development branch, the M5 Max 36 GiB text-only 1024² `performance` path queues the first MLP projection immediately after QKV in each block during the first denoising step. The prefetch window stays at one block. Later steps, reference edits, other priorities and 4K retain consumer order. The change only reorders reads.
+In 0.6.0, the M5 Max 36 GiB text-only 1024² `performance` path queues the first MLP projection immediately after QKV in each block during the first denoising step. The prefetch window stays at one block. Later steps, reference edits, other priorities and 4K retain consumer order. The change only reorders reads.
 
 On the same experimental build, three paired blocks of the warm seed-42 teapot request measured 11.025 → 10.934 s for the launcher and 7.252 → 7.171 s for DiT. All measured latents and PNGs matched. The published 0.5.3 results remain tied to that release. [Method and gates](../kernel-agent/contract-dit-first-step.md) · [Raw samples](../benchmarks/results/m5-max-36gb-first-step-queue-v1.json)
 
@@ -282,11 +284,11 @@ The 200 retained projection hits saved 9.63 GB per request. DiT slowed in all th
 
 ## Reuse text conditioning across seeds
 
-On the development branch the [opt-in text cache](QUICKSTART.md#reuse-a-prompt-across-seeds) reduced median complete 1K generation from 11.260 to 8.693 s for repeated teapot prompts on M5 Max 36 GiB. This 22.8% reduction applies to warm hits. A single initial cache miss took 11.242 s. The performance priority used dense attention, FP32 VAE and warmed modulation tables. Across three interleaved blocks, seeds 42, 43 and 44 each produced the same latent and PNG with reuse on and off. Median sampled process tree peak was 4.775 and 4.816 GiB respectively. [Experiment](../kernel-agent/contract-text-conditioning.md) · [Raw observations](../benchmarks/results/m5-max-36gb-text-cache-v1.json)
+During development of 0.6.0, the [opt-in text cache](QUICKSTART.md#reuse-a-prompt-across-seeds) reduced median complete 1K generation from 11.260 to 8.693 s for repeated teapot prompts on M5 Max 36 GiB. This 22.8% reduction applies to warm hits. A single initial cache miss took 11.242 s. The performance priority used dense attention, FP32 VAE and warmed modulation tables. Across three interleaved blocks, seeds 42, 43 and 44 each produced the same latent and PNG with reuse on and off. Median sampled process tree peak was 4.775 and 4.816 GiB respectively. [Experiment](../kernel-agent/contract-text-conditioning.md) · [Raw observations](../benchmarks/results/m5-max-36gb-text-cache-v1.json)
 
 ## Reuse VAE parameters before reference sampling
 
-The development branch supports an [optional VAE cache](PROFILES.md#reference-vae-conditioning). On M5 Max 36 GiB, three interleaved blocks with two warm vision entries measured 2.201 s per preparation subprocess without posterior reuse and 0.240 s on hits (89.1% lower). The input pair used the gallery moka pot and teapot, reversing order in block three. Reusing parameters preserved the original conditioning tensors across seeds 42–44. Duplicate and rectangular inputs also passed a separate check. Full-edit hashes matched the archived fixture. The two full edits had different DiT modulation cache states, so these timings support a preparation-stage claim only. [Experiment](../kernel-agent/contract-reference-moments.md) · [Raw observations](../benchmarks/results/m5-max-36gb-reference-moments-v1.json)
+Onyx 0.6.0 supports an [optional VAE cache](PROFILES.md#reference-vae-conditioning). On M5 Max 36 GiB, three interleaved blocks with two warm vision entries measured 2.201 s per preparation subprocess without posterior reuse and 0.240 s on hits (89.1% lower). The input pair used the gallery moka pot and teapot, reversing order in block three. Reusing parameters preserved the original conditioning tensors across seeds 42–44. Duplicate and rectangular inputs also passed a separate check. Full-edit hashes matched the archived fixture. The two full edits had different DiT modulation cache states, so these timings support a preparation-stage claim only. [Experiment](../kernel-agent/contract-reference-moments.md) · [Raw observations](../benchmarks/results/m5-max-36gb-reference-moments-v1.json)
 
 ## Text encoder QKV projection
 
@@ -310,13 +312,13 @@ The revised version reduced time to two 1024² images from 21.846 to
 versus encoding both independently up front (5.59%). The first image
 arrived 187 ms later than serial generation. Sampled peak rose from
 4.809 to 4.904 GiB. The test used direct native stages with batched text
-graphs and prepared inputs. The public launcher still takes one request.
+graphs and prepared inputs. The subsequent CLI study includes launcher overhead.
 [Method and limitations](../kernel-agent/contract-text-pair.md) ·
 [Raw observations](../benchmarks/results/m5-max-36gb-text-pair-v2.json)
 
 ## Paired generation from the CLI
 
-On the development branch, [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
+Introduced in 0.6.0, [`onyx native-pair`](QUICKSTART.md#generate-two-images-together)
 uses the shared encoder scan for two ready text-only prompts. The M5 Max
 36 GiB teapot and moka pot pair at 1024² took 19.517 s versus 22.368 s
 for two serial performance calls, a 12.75% reduction. Median first-image
@@ -330,7 +332,7 @@ a long prompt, duplicate prompts and equal-length distinct prompts.
 
 ## Low-memory text scale lifetime
 
-On the development branch, the text encoder releases each layer's FP32
+In 0.6.0, the text encoder releases each layer's FP32
 scale entries after their last use under `--priority low-memory`.
 On M5 Max 36 GiB, peak physical footprint of the standalone encoder fell
 from 3.734 to 2.371 GiB for the 69-token teapot and from 4.326 to

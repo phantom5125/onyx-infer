@@ -19,11 +19,11 @@
 
 # onyx-infer
 
-[Source version 0.5.3](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
+[Source version 0.6.0](CHANGELOG.md) · [Latest release ![Version](https://img.shields.io/github/v/release/phantom5125/onyx-infer?label=)](https://github.com/phantom5125/onyx-infer/releases/latest)
 
 Generate **4096×4096 images directly on Apple Silicon** with MiniMax-H3-Image. Onyx Infer runs the text encoder, 33.1B DiT, and VAE locally in C++20 and Metal 4.
 
-[Generate your first image](docs/QUICKSTART.md) · [Edit with reference images](#edit-with-reference-images) · [Measured performance](#benchmarks) · [Onyx Studio](plugin/onyx-studio/README.md)
+[Generate your first image](docs/QUICKSTART.md) · [Edit with reference images](#edit-with-reference-images) · [Measured performance](#benchmarks) · [Automated optimization](#automated-optimization) · [Onyx Studio](plugin/onyx-studio/README.md)
 
 PyTorch and Diffusers support offline import and reference validation. Native generation uses MPSGraph and Metal kernels.
 
@@ -43,6 +43,24 @@ Results are the best medians across the two `--priority` settings with dense DiT
 The experimental `--dit-attention block-sparse` option reduced median 4096×4096 DiT time from **149.3 to 138.3 s** and median end-to-end time from **168.2 to 157.2 s**. Both arms used `performance` and FP32 VAE on the same build, with 6 interleaved runs per attention path. [Quality validation and reproduction](docs/OPTIMIZATION_CAMPAIGN.md#reproduce-the-current-release)
 
 <!-- release-benchmark:end -->
+
+### Repeated generation and editing in 0.6.0
+
+We measured three 1024×1024 workflows during development on M5 Max (36 GiB). Each used H3 W4, `performance` and a warm DiT modulation cache. Each row compares median end-to-end times for the same task. Both paths produced byte-identical PNGs in each comparison.
+
+| Task | Baseline | Optimized | Conditions and tradeoffs |
+| --- | ---: | ---: | --- |
+| [Same prompt, new seed](docs/OPTIMIZATION_CAMPAIGN.md#reuse-text-conditioning-across-seeds) | 11.26 s without reuse | **8.69 s** | Requires a [`--text-cache DIR`](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) hit. The first request still encodes the prompt. |
+| [Two prompts, two images](docs/OPTIMIZATION_CAMPAIGN.md#paired-generation-from-the-cli) | 22.37 s in sequence | **19.52 s total** | [`native-pair`](docs/QUICKSTART.md#generate-two-images-together) reads text weights once. The first image arrived in 11.16 s, up from 11.08 s. |
+| [One reference image](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits) | 32.69 s with individual submissions | **25.27 s** | 1,280 combined text and vision tokens, warm vision and reference VAE caches. Pipelining two DiT blocks raised sampled process-tree peak memory from 5.01 to 6.36 GiB. |
+
+## Automated optimization
+
+We use automated experiments to tune Onyx on Apple Silicon. Each experiment changes one part of the pipeline, replays fixed requests and checks image hashes, latency and peak memory. We publish [accepted and rejected candidates](kernel-agent/candidates.jsonl).
+
+![Three paired tests of the same warm 1,280-token edit. NAX and indexed modulation reduced both time and memory. Pipelining two blocks cut time from 32.69 to 25.27 seconds and raised peak memory from 5.01 to 6.36 GiB.](site/assets/edit-progress-en.svg)
+
+Each solid line compares two builds in one experiment. We remeasured the baseline between experiments. [How we choose optimizations](docs/LOOP.md#one-edit-three-experiments) · [Raw measurements](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits)
 
 ## Generated on Apple Silicon
 
@@ -88,9 +106,7 @@ Native generation caches DiT modulation tables by default in `~/Library/Caches/o
 
 [Onyx Studio](plugin/onyx-studio/README.md) adds local image generation, engine inspection, and an illustrated book reader to DeepSeek Harness. For lettering and annotations, see the [image text guide](docs/IMAGE_TEXT.md).
 
-Have two prompts ready? The development build can [generate two 1024² images](docs/QUICKSTART.md#generate-two-images-together) with one text weight scan. This reduces time to the second image and can delay the first.
-
-On the development branch, [reuse a text-only prompt across seeds](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) with `--text-cache DIR`. Each request still draws fresh noise. Use a private directory for these prompt-derived embeddings.
+Use a private directory for the prompt embeddings stored by `--text-cache DIR`. Each request still draws fresh noise.
 
 ## Edit with reference images
 
@@ -104,7 +120,9 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
   --output artifacts/edit.png
 ```
 
-For repeated edits on the development branch, add `--priority performance` to reuse local vision features. By default the VAE encodes each image on every request. Add [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) to reuse the image’s VAE parameters before sampling. Each reference still gets a fresh draw in input order. On M5 Max 36 GiB, eligible 1K edits with one reference use FP32-scale NAX projections through 1,280 conditioning tokens on [successful modulation writes](docs/OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) and [cache hits](docs/OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits). Hits use [indexed modulation](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) through 1,280 tokens. Both [hits](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits) and [successful writes](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills) pipeline two blocks through 1,280 tokens, trading higher peak memory for lower latency. With two references, eligible edits use [NAX and indexed modulation](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) on both fills and hits. [Profile limits](docs/PROFILES.md#user-priorities)
+For repeated edits, add `--priority performance` to reuse local vision features. By default the VAE encodes each image on every request. Add [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) to reuse the image’s VAE parameters before sampling. Each reference still gets a fresh draw in input order.
+
+The single-reference test above reused both vision features and reference VAE parameters. With those caches warm, the same 1,280-token edit took a median **29.28 s** on the [first DiT modulation cache write](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills) and **32.97 s** with [modulation caching disabled](docs/OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled). [Fast paths for one and two references](docs/PROFILES.md#user-priorities)
 
 The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
@@ -114,11 +132,12 @@ The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) cover
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Positioning, constraints from official specs, module boundaries |
 | [docs/PROTOCOLS.md](docs/PROTOCOLS.md) | The six versioned protobuf contracts |
-| [docs/LOOP.md](docs/LOOP.md) | Loop engineering and controlled RSI |
+| [docs/LOOP.md](docs/LOOP.md) | Automated optimization, paired measurements and rejection criteria |
 | [docs/V1_REVIEW.md](docs/V1_REVIEW.md) | v1 freeze review with acceptance evidence |
 | [docs/PROFILES.md](docs/PROFILES.md) | Execution profiles and acceptance gates |
 | [docs/ACCELERATION.md](docs/ACCELERATION.md) | Acceleration options and validation priorities |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Aggregated benchmark capability report (generated) |
+| [docs/OPTIMIZATION_CAMPAIGN.md](docs/OPTIMIZATION_CAMPAIGN.md) | Release reproduction steps and development benchmarks |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Historical benchmark report from November 2026 |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | Local and hardware validation |
 | [docs/LORA_ADAPTERS.md](docs/LORA_ADAPTERS.md) | LoRA adapter notes |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution entry points |

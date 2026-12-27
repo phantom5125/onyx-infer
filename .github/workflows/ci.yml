@@ -21,7 +21,9 @@ jobs:
           python-version: '3.13'
           enable-cache: true
       - name: Check release benchmark tables
-        run: python tools/build_release_benchmarks.py --check --published
+        run: |
+          python tools/build_release_benchmarks.py --check --published
+          python tools/build_edit_chart.py --check
       - name: Install locked dependencies from PyPI
         run: |
           requirements="$RUNNER_TEMP/onyx-requirements.txt"

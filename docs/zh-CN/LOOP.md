@@ -2,6 +2,26 @@
 
 状态：v1 稳定协议；实现与 kernel variants 持续通过 Loop 优化。这里的 RSI 指在固定语义和验证契约下，反复生成、验证、测量和注册更优实现；不是让 agent 无约束改写协议、测试或生产系统。
 
+## 同一条编辑请求的三轮实验
+
+反复编辑同一张图时，可以复用[视觉特征和参考图的 VAE 分布参数](../PROFILES.md#reference-vae-conditioning)，换种子后仍独立采样。缓存命中后，时间主要花在六步 DiT 采样上。[第一轮对照](../OPTIMIZATION_CAMPAIGN.md#longer-single-reference-hits)里，整图用时 36.04 秒，DiT 占了 30.98 秒。我们因此把优化重点放在投影、调制和提交方式上。
+
+三轮实验都在 36 GiB M5 Max 上运行 H3 W4，使用同一张茶壶参考图和同一条提示词。输出为 1024×1024，图文合计 1,280 个 token，种子 777，选择 `performance` 和 FP32 解码，视觉、参考图 VAE 和 DiT 调制缓存都已预热。
+
+![三轮独立对照。NAX 和索引调制同时节省时间和内存。双块流水线进一步降低延迟，同时抬高峰值。](../../site/assets/edit-progress-zh-CN.svg)
+
+| 本轮改动 | 整图耗时中位数 | 进程树物理内存采样峰值中位数 | 为什么这样做 |
+| --- | ---: | ---: | --- |
+| [FP32 缩放 NAX](../../benchmarks/results/m5-max-36gb-long-reference-hit-nax-v1.json) | 36.04 → 33.89 秒 | 7.40 → 5.21 GiB | 让 M5 神经加速器执行适用的 W4 投影，保留 FP32 缩放系数。其余投影仍由 MPSGraph 执行。 |
+| [索引调制](../../benchmarks/results/m5-max-36gb-long-reference-hit-indexed-v1.json) | 34.14 → 32.67 秒 | 5.28 → 5.00 GiB | 归一化和残差门控直接查紧凑表，省去为每个 token 展开调制张量的内存与带宽。 |
+| [双块流水线](../../benchmarks/results/m5-max-36gb-long-reference-depth-v1.json) | 32.69 → 25.27 秒 | 5.01 → 6.36 GiB | GPU 执行当前块时，提前提交下一块。多个缓冲区需要同时保留，因此限制队列深度。 |
+
+**怎样读曲线**　自动化实验按 ABBA、BAAB、ABBA 的次序交替运行基线 A 和候选 B。每组先对同一方案取中位数，再取三组中位数的中位数。每轮都重测基线，实线两端可以直接对照，虚线间的差异包含运行波动。三轮使用相同的输入、潜变量和 PNG 校验值。可用 `python3 tools/build_edit_chart.py` 从原始样本重建中英文曲线。
+
+**更快的方案为什么会被淘汰**　关闭调制缓存后，部分张量需要保留更久。同样是 1,280 个 token，[双块方案](../../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json)只需 30.83 秒，但峰值达到 10.39 GiB，超过[预定的 9.75 GiB 上限](../../kernel-agent/contract-lazy-reference-depth.md)。最终采用的[单块提交](../../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json)把当轮基线的 37.27 秒降至 32.97 秒，峰值为 8.68 GiB。自动化实验在开发阶段运行。用户出图时，引擎按已经验证的条件选择执行路径。
+
+**下一轮怎么选**　内存吃紧时，先看缩放系数需要保留多久。队列停顿时，[分开测量采样开始前和执行中的权重等待](../OPTIMIZATION_CAMPAIGN.md#prefetch-wait-on-single-reference-fills)。提前读一个权重可能把等待转移到下一个投影，因此要回放整条请求，同时检查进程树与 DiT 的峰值。
+
 ## 1. 核心闭环
 
 ```text

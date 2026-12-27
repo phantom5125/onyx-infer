@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 506" role="img">
+<title>One reference · 1,280 combined tokens</title><desc>Solid segments compare each pair. Dotted lines lead to a new baseline.</desc>
+<rect width="840" height="506" rx="18" fill="#10141c"/>
+<g font-family="system-ui, sans-serif" fill="#edf2fa">
+<text x="28" y="39" text-anchor="start" font-size="23" font-weight="700" fill="#edf2fa">One reference · 1,280 combined tokens</text>
+<text x="810" y="39" text-anchor="end" font-size="17" font-weight="500" fill="#b4c0d1">M5 Max  ·  36 GiB</text>
+<text x="189" y="88" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">FP32-scale NAX</text>
+<text x="189" y="116" text-anchor="middle" font-size="21" font-weight="700" fill="#ff9385">−6.0%</text>
+<text x="438" y="88" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">Indexed modulation</text>
+<text x="438" y="116" text-anchor="middle" font-size="21" font-weight="700" fill="#ff9385">−4.3%</text>
+<text x="687" y="88" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">Two blocks in flight</text>
+<text x="687" y="116" text-anchor="middle" font-size="21" font-weight="700" fill="#ff9385">−22.7%</text>
+<text x="810" y="148" text-anchor="end" font-size="16" font-weight="650" fill="#ff9385">End to end (s)</text>
+<text x="48" y="176" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">36</text>
+<path d="M65 171H810" stroke="#2b3547"/>
+<text x="48" y="228" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">30</text>
+<path d="M65 223H810" stroke="#2b3547"/>
+<text x="48" y="280" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">24</text>
+<path d="M65 275H810" stroke="#2b3547"/>
+<path d="M609 199.65L765 264.03" stroke="#ff9385" stroke-width="4"/>
+<path d="M516 199.9L609 199.65" stroke="#8493a8" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M360 187.14L516 199.9" stroke="#ff9385" stroke-width="4"/>
+<path d="M267 189.27L360 187.14" stroke="#8493a8" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M111 170.68L267 189.27" stroke="#ff9385" stroke-width="4"/>
+<circle cx="111" cy="170.68" r="6" stroke="#ff9385" stroke-width="3" fill="#10141c"/>
+<text x="111" y="156.68" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">36.04</text>
+<circle cx="267" cy="189.27" r="6" stroke="#ff9385" stroke-width="3" fill="#ff9385"/>
+<text x="267" y="175.27" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">33.89</text>
+<circle cx="360" cy="187.14" r="6" stroke="#ff9385" stroke-width="3" fill="#10141c"/>
+<text x="360" y="173.14" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">34.14</text>
+<circle cx="516" cy="199.9" r="6" stroke="#ff9385" stroke-width="3" fill="#ff9385"/>
+<text x="516" y="185.9" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">32.67</text>
+<circle cx="609" cy="199.65" r="6" stroke="#ff9385" stroke-width="3" fill="#10141c"/>
+<text x="609" y="185.65" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">32.69</text>
+<circle cx="765" cy="264.03" r="6" stroke="#ff9385" stroke-width="3" fill="#ff9385"/>
+<text x="765" y="250.02999999999997" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">25.27</text>
+<text x="810" y="329" text-anchor="end" font-size="16" font-weight="650" fill="#63d9ae">Peak physical memory (GiB)</text>
+<text x="48" y="357" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">8</text>
+<path d="M65 352H810" stroke="#2b3547"/>
+<text x="48" y="409" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">6</text>
+<path d="M65 404H810" stroke="#2b3547"/>
+<text x="48" y="461" text-anchor="end" font-size="15" font-weight="500" fill="#b4c0d1">4</text>
+<path d="M65 456H810" stroke="#2b3547"/>
+<path d="M609 429.85L765 394.69" stroke="#63d9ae" stroke-width="4"/>
+<path d="M516 429.88L609 429.85" stroke="#8493a8" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M360 422.69L516 429.88" stroke="#63d9ae" stroke-width="4"/>
+<path d="M267 424.61L360 422.69" stroke="#8493a8" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M111 367.72L267 424.61" stroke="#63d9ae" stroke-width="4"/>
+<circle cx="111" cy="367.72" r="6" stroke="#63d9ae" stroke-width="3" fill="#10141c"/>
+<text x="111" y="353.72" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">7.40</text>
+<circle cx="267" cy="424.61" r="6" stroke="#63d9ae" stroke-width="3" fill="#63d9ae"/>
+<text x="267" y="410.61" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">5.21</text>
+<circle cx="360" cy="422.69" r="6" stroke="#63d9ae" stroke-width="3" fill="#10141c"/>
+<text x="360" y="408.69" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">5.28</text>
+<circle cx="516" cy="429.88" r="6" stroke="#63d9ae" stroke-width="3" fill="#63d9ae"/>
+<text x="516" y="415.88" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">5.00</text>
+<circle cx="609" cy="429.85" r="6" stroke="#63d9ae" stroke-width="3" fill="#10141c"/>
+<text x="609" y="415.85" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">5.01</text>
+<circle cx="765" cy="394.69" r="6" stroke="#63d9ae" stroke-width="3" fill="#63d9ae"/>
+<text x="765" y="380.69" text-anchor="middle" font-size="18" font-weight="650" fill="#edf2fa">6.36</text>
+<text x="420" y="486" text-anchor="middle" font-size="16" font-weight="500" fill="#b4c0d1">Solid segments compare each pair. Dotted lines lead to a new baseline.</text>
+</g>
+</svg>
