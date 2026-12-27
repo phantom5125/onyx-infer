@@ -74,12 +74,12 @@ A [successful first write](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-ref
 under the same limits also permits buffer reuse.
 Rereading scales adds 6,021,120,000 logical bytes per edit.
 The effect on latency depends on storage
-and the OS file cache. Disabled or unavailable caching and failed
-saves retain scales for reference edits. Vision and VAE conditioning
+and the OS file cache. An unavailable cache or failed save
+keeps the scales for reference edits. Vision and VAE conditioning
 still run on each low-memory request.
 
-For these low-memory edits, DiT looks up the compact table inside
-both normalization and residual graphs. The reported `norm_mode`
+On hits and successful saves within these limits, DiT looks up
+the compact table inside both normalization and residual graphs. The reported `norm_mode`
 and `gate_mode` are `indexed`. The [hit comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-low-memory-reference-edits)
 measured 40.908 → 39.688 s per edit. The independent
 [successful write comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills)
@@ -94,6 +94,15 @@ index the compact table in both norms and residuals. Both reread
 the same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
 both paths retain scales and gather modulation. These low-memory paths use
 blocking MPSGraph projections and bypass conditioning caches.
+
+With `--no-modulation-cache` and the same low-memory settings,
+[one reference through 1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled)
+also reuses the two buffers. The runtime computes tables before
+sampling, keeps them in memory and reports `gathered` for both
+`norm_mode` and `gate_mode`. Rereading main-block scales adds
+6,021,120,000 logical bytes over retaining scales. Other grids,
+multiple references and larger outputs keep the original scale
+retention policy.
 
 For one 32×32 grid, up to 1,185 tokens and 1024² output, `--priority performance`
 on M5 Max 36 GiB uses indexed modulation and FP32-scale NAX on a

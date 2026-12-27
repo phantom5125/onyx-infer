@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, low-memory H3 W4 edits with `--no-modulation-cache` now [reuse serial DiT projection buffers](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled) for a single 32×32 reference grid at 1024² through 1,280 combined tokens. This reduces peak memory at the cost of extra scale reads.
+
 - H3 W4 performance edits with `--no-modulation-cache` now [submit one DiT block at a time](docs/OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled) at 1,186–1,280 combined tokens on M5 Max 36 GiB with 1024² output and one 32×32 reference grid. This shortens edits at the cost of a higher memory peak.
 
 - On M5 Max 36 GiB, H3 W4 low-memory 1024² edits with one 32×32 reference grid and up to 1,185 conditioning tokens [reuse DiT projection buffers on successful modulation saves](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-single-reference-fills). Buffer reuse trades extra scale reads for lower memory usage. The same requests now [index the compact table](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-low-memory-fills) in both norms and residuals. At 1,186–1,280 tokens, [fills](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills) and [hits](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits) reuse the buffers. Both [hits](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits) and [successful fills](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-fills) index the table.
