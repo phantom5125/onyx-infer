@@ -129,14 +129,13 @@ The extra block in flight increases peak memory and reduces latency.
 Above 1,280 tokens both paths use MPSGraph Q4 and gathered modulation.
 
 When `--no-modulation-cache` is explicit under the same settings,
-a single reference uses gathered modulation and MPSGraph Q4.
-Through 1,185 tokens the depth remains two. At 1,186–1,280 tokens,
-[each block runs as one batch](OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled)
-and completes before the next. This raised the sampled tree peak
-by about 1 GiB relative to individual submissions in the two
-measured edits. The first sampling step computes tables on demand.
-Failed writes and unavailable caches keep individual submissions
-at these longer lengths.
+a single reference uses gathered modulation. The first sampling
+step computes tables on demand. Through 1,185 tokens, MPSGraph Q4
+runs at depth two. At 1,186–1,280 tokens, the runtime uses
+[FP32-scale NAX for eligible projections](OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)
+and waits for [each block](OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled)
+to finish before submitting the next. Failed writes and unavailable
+caches keep individual MPSGraph Q4 submissions at these longer lengths.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed
