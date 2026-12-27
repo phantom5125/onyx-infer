@@ -149,7 +149,7 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--gathered-depth|--block|--split]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--gathered-depth|--gathered-block|--block|--split]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
@@ -159,7 +159,7 @@ int main(int argc, char* argv[]) {
         if (option == "--verify-only" && !verify_only) verify_only = true;
         else if (mode.empty() && (option == "--text-only" || option == "--pipeline" ||
                                   option == "--indexed-depth" || option == "--gathered-depth" ||
-                                  option == "--block" || option == "--split")) mode = option;
+                                  option == "--gathered-block" || option == "--block" || option == "--split")) mode = option;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
@@ -227,18 +227,19 @@ int main(int argc, char* argv[]) {
       };
 
       // Submit two different tables and carry the first residual into the second batch.
-      const bool compare_depth = mode == "--indexed-depth" || mode == "--gathered-depth";
+      const bool blocking = mode == "--gathered-block";
+      const bool compare_depth = blocking || mode == "--indexed-depth" || mode == "--gathered-depth";
       if (mode == "--pipeline" || compare_depth) {
         const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
-        const auto pair = [&](bool indexed, bool defer) {
-          if (defer) session.begin_graph_batch();
+        const auto pair = [&](bool indexed, bool batch) {
+          if (batch) session.begin_graph_batch();
           auto first = block(indexed, x, table);
-          if (defer) {
-            session.finish_graph_batch(true);
+          if (batch) {
+            session.finish_graph_batch(!blocking);
             session.begin_graph_batch();
           }
           auto second = block(indexed, first.back(), next_table);
-          if (defer) session.finish_graph_batch(false);
+          if (batch) session.finish_graph_batch(false);
           return std::array{first, second};
         };
         const auto run = [&](bool candidate) {
@@ -262,7 +263,8 @@ int main(int argc, char* argv[]) {
         }
         std::printf("{\"rows\":%lld,\"bitwise_equal\":true,\"blocks_per_sample\":2,\"timings_ms\":[",
                     static_cast<long long>(rows));
-        if (!verify_only) print_timings(run, 100, compare_depth ? "pipeline" : "indexed");
+        const char* label = blocking ? "block" : compare_depth ? "pipeline" : "indexed";
+        if (!verify_only) print_timings(run, 100, label);
         std::printf("]}\n");
         return 0;
       }

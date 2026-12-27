@@ -1242,3 +1242,40 @@ Process-tree sampling can miss short peaks.
 
 [Operator measurements and controls](../kernel-agent/contract-low-memory-long-fill-indexed.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-low-memory-long-fill-indexed-v1.json)
+
+## One-block submission with modulation caching disabled
+
+On M5 Max 36 GiB, H3 W4 performance edits with one 32×32 grid,
+1024² output and 1,186–1,280 combined tokens now submit one
+DiT block at a time when `--no-modulation-cache` is set. Each
+block finishes before the next. This requires MPSGraph linears,
+prefetch and zero weight cache budget. The first step computes
+modulation tables as needed. All six use gathered modulation
+and MPSGraph Q4.
+
+| Tokens | Metric | A individual | B one block | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 36.329 | 32.464 | −10.64% |
+| 1,186 | DiT (s) | 31.146 | 27.245 | −12.52% |
+| 1,186 | Sampled tree peak (GiB) | 7.625 | 8.620 | +13.05% |
+| 1,186 | DiT physical peak (GiB) | 7.657 | 8.618 | +12.56% |
+| 1,280 | Full edit (s) | 37.270 | 32.967 | −11.55% |
+| 1,280 | DiT (s) | 31.985 | 27.686 | −13.44% |
+| 1,280 | Sampled tree peak (GiB) | 7.690 | 8.677 | +12.84% |
+| 1,280 | DiT physical peak (GiB) | 7.725 | 8.650 | +11.98% |
+
+Both lengths improved wall and DiT time in all three interleaved
+blocks. The sampled tree peak rose about 1 GiB in each case.
+Sampling may miss short peaks. These results cover two seed-777
+lettering prompts with warm vision and VAE caches. All 24 timed
+edits matched pinned latents and PNGs. The existing two-block path
+through 1,185 tokens remains unchanged.
+
+A separate two-block trial reduced wall time by 15.93% and 16.56%
+against its own baseline. Both tree peaks exceeded 10 GiB and
+grew over 35%, above the preset limits. We kept the one-block
+version for this range.
+
+[Contract and controls](../kernel-agent/contract-lazy-reference-depth.md) ·
+[One-block samples](../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json) ·
+[Two-block samples](../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json)
