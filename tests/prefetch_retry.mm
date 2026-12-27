@@ -57,13 +57,37 @@ int main() {
       store.finish_prefetch();
       check_payload(store, 8, 8);
       if (store.read_calls() != 2) throw std::runtime_error("Expected exactly one successful retry");
+      const uint64_t drain = store.prefetch_wait_ns();
+      uint64_t before_step = 0;
       @autoreleasepool {
-        if (*static_cast<const float*>(store.tensor("first").data()) != first ||
-            *static_cast<const float*>(store.tensor("last").data()) != last || store.read_calls() != 2) {
+        const float first_value = *static_cast<const float*>(store.tensor("first").data());
+        before_step = store.prefetch_wait_ns() - drain;
+        if (first_value != first || *static_cast<const float*>(store.tensor("last").data()) != last ||
+            store.read_calls() != 2) {
           throw std::runtime_error("Missing or incorrect prefetched result after retry");
         }
       }
       check_payload(store, 0, 8);
+      // Both results were ready after the drain. Their checks still contribute to total wait.
+      const uint64_t step = store.prefetch_wait_ns() - drain - before_step;
+      const auto json = store.foreground_read_profile_json({step}, before_step);
+      NSDictionary* profile = [NSJSONSerialization JSONObjectWithData:
+          [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
+      if (![profile[@"prefetch_drain_ns"] isEqual:@(drain)] ||
+          ![profile[@"pre_step_prefetch_wait_ns"] isEqual:@(before_step)] ||
+          ![profile[@"step_prefetch_wait_ns"] isEqual:@[@(step)]]) {
+        throw std::runtime_error("Unexpected phase accounting: " + json);
+      }
+      uint64_t wait = drain;
+      for (NSString* key in @[@"first", @"last"]) {
+        NSDictionary* group = profile[@"groups"][key];
+        if (![group[@"consumed_prefetch_bytes"] isEqual:@4] ||
+            ![group[@"blocked_prefetch_calls"] isEqual:@0] || !group[@"prefetch_wait_ns"]) {
+          throw std::runtime_error("Unexpected ready read accounting: " + json);
+        }
+        wait += [group[@"prefetch_wait_ns"] unsignedLongLongValue];
+      }
+      if (wait != store.prefetch_wait_ns()) throw std::runtime_error("Prefetch wait mismatch");
 
       // Eviction removes the cache entry, but a caller can hold the same Metal
       // buffer until after the store has been destroyed.

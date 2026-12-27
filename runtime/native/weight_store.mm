@@ -210,7 +210,8 @@ void WeightStore::enable_foreground_read_profiling() {
   read_profile_ = std::make_shared<WeightReadProfile>();
 }
 
-std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t>& step_waits) const {
+std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t>& step_waits,
+                                                       uint64_t pre_step_wait_ns) const {
   // Called after the reader queue drains. Background threads only update the
   // phase counters under the same lock as bytes_read_ and read_calls_.
   const auto phases = [](const ReadPhases& read) {
@@ -223,7 +224,9 @@ std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t
   for (const auto& [name, read] : foreground_reads_) {
     groups[[NSString stringWithUTF8String:name.c_str()]] = @{
         @"direct_calls": @(read.direct_calls), @"direct_bytes": @(read.direct_bytes),
-        @"direct_ns": @(read.direct_ns), @"blocked_prefetch_calls": @(read.blocked_calls),
+        @"direct_ns": @(read.direct_ns), @"prefetch_wait_ns": @(read.prefetch_wait_ns),
+        @"consumed_prefetch_bytes": @(read.consumed_prefetch_bytes),
+        @"blocked_prefetch_calls": @(read.blocked_calls),
         @"blocked_prefetch_ns": @(read.blocked_ns)};
   }
   uint64_t live = 0, peak = 0;
@@ -234,6 +237,7 @@ std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t
   }
   NSDictionary* profile = @{@"live_payload_bytes": @(live), @"peak_payload_bytes": @(peak),
                             @"groups": groups, @"prefetch_drain_ns": @(prefetch_drain_ns_),
+                            @"pre_step_prefetch_wait_ns": @(pre_step_wait_ns),
                             @"step_prefetch_wait_ns": waits, @"synchronous": phases(synchronous_reads_),
                             @"prefetch": phases(prefetched_reads_)};
   NSData* data = [NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil];
@@ -372,10 +376,17 @@ Tensor WeightStore::take_prefetched(const std::string& key) {
   const auto wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - began).count();
   prefetch_wait_ns_ += wait_ns;
-  if (blocked) {
+  if (read_profile_) {
     auto& read = foreground_reads_[key];
-    ++read.blocked_calls;
-    read.blocked_ns += wait_ns;
+    read.prefetch_wait_ns += wait_ns;
+    if (blocked) {
+      ++read.blocked_calls;
+      read.blocked_ns += wait_ns;
+    }
+    // Prefetched buffers are exact-sized. Count only results taken by the consumer.
+    if (auto found = prefetched_.find(key); found != prefetched_.end()) {
+      read.consumed_prefetch_bytes += found->second.buffer.length;
+    }
   }
   prefetch_pending_.erase(key);
   if (auto found = prefetched_.find(key); found != prefetched_.end()) {

@@ -529,6 +529,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     if (layer == 0) store.prefetch("video_patch_proj", kLinearSuffixes);
     store.prefetch("blocks." + std::to_string(layer) + ".", tensors);
   };
+  const uint64_t pre_step_wait_ns = profile_weight_reads ? store.prefetch_wait_ns() : 0;
   std::vector<uint64_t> step_waits;
   queue_block(0, first_scan);
   for (uint32_t step = 0; step < kSamplingSteps; ++step) {
@@ -709,7 +710,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
               static_cast<unsigned long long>(store.read_calls()),
               static_cast<unsigned long long>(store.bytes_read()), execution_json.UTF8String);
   if (profile_weight_reads) {
-    std::printf("{\"foreground_weight_reads\":%s}\n", store.foreground_read_profile_json(step_waits).c_str());
+    std::printf("{\"foreground_weight_reads\":%s}\n", store.foreground_read_profile_json(step_waits, pre_step_wait_ns).c_str());
   }
   if (std::getenv("ONYX_PROFILE")) {
     std::printf("{\"profile\":%s,\"weight_read\":{\"bytes\":%llu,\"calls\":%llu,\"seconds\":%.6f}}\n",
