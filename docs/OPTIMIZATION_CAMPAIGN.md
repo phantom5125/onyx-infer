@@ -501,8 +501,9 @@ grid and at most 1,185 conditioning tokens can reuse the same two
 serial projection buffers on a modulation cache hit. Vision and VAE
 conditioning run for each request. A [later study](#serial-buffers-on-single-reference-fills)
 extends reuse to successful first fills. [Longer hits](#serial-buffers-on-longer-low-memory-hits)
-also reuse buffers through 1,280 tokens. Disabled caching, other
-reference shapes and multiple images retain scales.
+also reuse buffers through 1,280 tokens. [Explicitly disabled
+caching](#serial-buffers-with-modulation-caching-disabled) now permits reuse over the same range.
+Other reference shapes and multiple images retain scales.
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
 | --- | ---: | ---: | ---: |
@@ -908,8 +909,9 @@ noise, latent and PNG hashes. Tree sampling can miss short peaks.
 
 The five later passes reread 6,021,120,000 logical scale bytes in
 total. File cache and storage performance may affect latency. The
-timings cover one edit on this machine. Disabled caching, failed or
-unavailable writes, multiple references, other grids and higher
+timings cover one edit on this machine. A [later comparison](#serial-buffers-with-modulation-caching-disabled)
+covers disabled caching. Failed writes, unavailable caches,
+multiple references, other grids and higher
 resolutions retain the previous behavior. A [separate study](#serial-buffers-on-longer-low-memory-fills)
 covers successful saves at 1,186–1,280 tokens.
 
@@ -1279,3 +1281,41 @@ version for this range.
 [Contract and controls](../kernel-agent/contract-lazy-reference-depth.md) ·
 [One-block samples](../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json) ·
 [Two-block samples](../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json)
+
+## Serial buffers with modulation caching disabled
+
+On M5 Max 36 GiB, low-memory H3 W4 edits with one 32×32 grid
+at 1024² now reuse serial projection buffers through 1,280
+combined tokens with `--no-modulation-cache`. Both arms computed
+tables in memory before sampling and used gathered modulation,
+blocking MPSGraph Q4 projections and no prefetch.
+
+| Tokens | Metric | A retain | B reuse | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,100 | Full edit (s) | 51.357 | 47.806 | −6.91% |
+| 1,100 | DiT (s) | 41.384 | 38.103 | −7.93% |
+| 1,100 | Sampled tree peak (GiB) | 7.328 | 6.114 | −16.57% |
+| 1,100 | DiT physical peak (GiB) | 7.396 | 6.134 | −17.06% |
+| 1,185 | Full edit (s) | 50.726 | 47.616 | −6.13% |
+| 1,185 | DiT (s) | 40.861 | 38.052 | −6.87% |
+| 1,185 | Sampled tree peak (GiB) | 7.370 | 6.162 | −16.39% |
+| 1,185 | DiT physical peak (GiB) | 7.330 | 6.211 | −15.27% |
+| 1,186 | Full edit (s) | 48.980 | 46.574 | −4.91% |
+| 1,186 | DiT (s) | 39.793 | 37.359 | −6.12% |
+| 1,186 | Sampled tree peak (GiB) | 7.357 | 6.132 | −16.66% |
+| 1,186 | DiT physical peak (GiB) | 7.363 | 6.152 | −16.44% |
+| 1,280 | Full edit (s) | 49.608 | 47.257 | −4.74% |
+| 1,280 | DiT (s) | 40.238 | 37.928 | −5.74% |
+| 1,280 | Sampled tree peak (GiB) | 7.409 | 6.194 | −16.40% |
+| 1,280 | DiT physical peak (GiB) | 7.402 | 6.226 | −15.88% |
+
+The seed-42 teapot and three seed-777 lettering requests used
+one gallery teapot reference and bypassed vision and VAE caches.
+All four measures improved in all 12 interleaved blocks. The 48
+timed edits matched pinned conditioning, noise, latents and PNGs.
+Tree sampling can miss short peaks. Timing depends on storage and
+file cache state. Reuse increases scale reads from 200 to 1,200,
+adding 6,021,120,000 logical bytes across the five later passes.
+
+[Procedure and projections](../kernel-agent/contract-serial-disabled-reference.md) ·
+[Timings, hashes and exclusions](../benchmarks/results/m5-max-36gb-serial-disabled-reference-v1.json)

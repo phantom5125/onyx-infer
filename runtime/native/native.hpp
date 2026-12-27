@@ -78,18 +78,14 @@ inline PerformanceReferencePolicy performance_reference_policy(
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                     std::string_view cache_status) {
-  // Reference edits need a loaded or successfully saved modulation table.
-  if (!grids.empty()) {
-    return (cache_status == "hit" || cache_status == "miss") &&
-        single_dit_reference_grid(grids) && tokens <= 1280;
-  }
-  return cache_status == "hit" || cache_status == "miss" || cache_status == "disabled";
+  if (cache_status != "hit" && cache_status != "miss" && cache_status != "disabled") return false;
+  return grids.empty() || (single_dit_reference_grid(grids) && tokens <= 1280);
 }
 
 inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
                                               int64_t tokens, std::string_view cache_status) {
-  // Loaded and successfully saved tables share the serial reference bound.
-  return !grids.empty() && allows_serial_dit_reuse(grids, tokens, cache_status);
+  // In-memory tables with caching disabled still use gathered modulation.
+  return !grids.empty() && cache_status != "disabled" && allows_serial_dit_reuse(grids, tokens, cache_status);
 }
 
 StageOptions parse_stage_options(int argc, char** argv);

@@ -75,9 +75,12 @@ void check_serial_policy() {
     check(!allows_serial_dit_reuse({}, 69, status), "text cache failure");
   }
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
-  for (const auto* status : {"hit", "miss"}) {
-    check(allows_serial_dit_reuse(one, 1185, status), "short single reference");
-    check(allows_serial_reference_indexing(one, 1185, status), "short hits and fills index");
+  for (const std::string_view status : {"hit", "miss", "disabled"}) {
+    for (const auto tokens : {1100, 1185, 1186, 1229, 1280}) {
+      check(allows_serial_dit_reuse(one, tokens, status), "single reference reuses serial buffers");
+      check(allows_serial_reference_indexing(one, tokens, status) == (status != "disabled"),
+            "only loaded and successfully saved tables index");
+    }
     check(!allows_serial_reference_indexing(one, 1281, status), "above serial indexing limit");
     check(!allows_serial_reference_indexing({}, 69, status), "no reference");
     check(!allows_serial_reference_indexing({{16, 64}}, 1186, status), "different grid");
@@ -86,19 +89,11 @@ void check_serial_policy() {
     check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
     check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
   }
-  for (const auto tokens : {1186, 1229, 1280}) {
-    check(allows_serial_dit_reuse(one, tokens, "miss"), "long serial fill");
-    check(allows_serial_dit_reuse(one, tokens, "hit"), "long serial hit");
-    check(allows_serial_reference_indexing(one, tokens, "hit"), "long serial hit indexes");
-    check(allows_serial_reference_indexing(one, tokens, "miss"), "long serial fill indexes");
-    for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
-      check(!allows_serial_reference_indexing(one, tokens, status), "long indexing requires a loaded or saved table");
-      check(!allows_serial_dit_reuse(one, tokens, status), "long reuse requires a loaded or saved table");
+  for (const auto tokens : {1100, 1185, 1186, 1229, 1280}) {
+    for (const auto* status : {"write_failed", "unavailable"}) {
+      check(!allows_serial_reference_indexing(one, tokens, status), "cache failure keeps gathered modulation");
+      check(!allows_serial_dit_reuse(one, tokens, status), "cache failure keeps retained scales");
     }
-  }
-  for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
-    check(!allows_serial_reference_indexing(one, 1100, status), "short indexing requires a table");
-    check(!allows_serial_dit_reuse(one, 1100, status), "reference without saved tables");
   }
 }
 
