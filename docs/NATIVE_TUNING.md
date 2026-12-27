@@ -88,8 +88,9 @@ measured 45.472 → 44.070 s with serial buffers on both sides.
 With the same device, output and reference grid at
 [1,186–1,280 combined tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-fills),
 successful writes and [cache hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-longer-low-memory-hits)
-reuse the serial buffers. [Hits index the compact table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits)
-in both norms and residuals. Saves gather modulation. Both reread
+reuse the serial buffers. [Hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits)
+and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-fills)
+index the compact table in both norms and residuals. Both reread
 the same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
 both paths retain scales and gather modulation. These low-memory paths use
 blocking MPSGraph projections and bypass conditioning caches.
