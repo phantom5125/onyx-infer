@@ -98,8 +98,9 @@ blocking MPSGraph projections and bypass conditioning caches.
 With `--no-modulation-cache` and the same low-memory settings,
 [one reference through 1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled)
 also reuses the two buffers. The runtime computes tables before
-sampling, keeps them in memory and reports `gathered` for both
-`norm_mode` and `gate_mode`. Rereading main-block scales adds
+sampling and [indexes them directly in memory](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode).
+The DiT stage reports `disabled` for the cache and `indexed` for
+both `norm_mode` and `gate_mode`. Rereading main-block scales adds
 6,021,120,000 logical bytes over retaining scales. Other grids,
 multiple references and larger outputs keep the original scale
 retention policy.

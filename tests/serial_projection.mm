@@ -78,8 +78,8 @@ void check_serial_policy() {
   for (const std::string_view status : {"hit", "miss", "disabled"}) {
     for (const auto tokens : {1100, 1185, 1186, 1229, 1280}) {
       check(allows_serial_dit_reuse(one, tokens, status), "single reference reuses serial buffers");
-      check(allows_serial_reference_indexing(one, tokens, status) == (status != "disabled"),
-            "only loaded and successfully saved tables index");
+      check(allows_serial_reference_indexing(one, tokens, status),
+            "single reference indexes loaded, saved and in-memory tables");
     }
     check(!allows_serial_reference_indexing(one, 1281, status), "above serial indexing limit");
     check(!allows_serial_reference_indexing({}, 69, status), "no reference");
