@@ -71,8 +71,8 @@ inline PerformanceReferencePolicy performance_reference_policy(
   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
   const bool longer = !bounded_dit_reference(grids, tokens);
   if (cached) return {true, cache_status == "hit", longer ? 2u : 0u};
-  // Gather lazy first-step tables and wait for each block to bound its live buffers.
-  if (longer && cache_status == "disabled") return {true, false, 1};
+  // Lazy edits gather the in-memory tables. Only longer requests wait after each block.
+  if (cache_status == "disabled") return {true, false, longer ? 1u : 0u};
   return {};
 }
 

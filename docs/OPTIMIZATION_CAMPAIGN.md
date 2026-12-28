@@ -1372,8 +1372,10 @@ Separate 1,186-token profiles attributed 832.025 of 833.268 ms
 on A and 1,268.730 of 1,270.685 ms on B to step one.
 Wait spread is diagnostic. The tree sampler may miss short peaks.
 
-All 24 timed edits matched the pinned hashes. The unchanged
-1,185-token path uses MPSGraph Q4 with two blocks in flight.
+All 24 timed edits matched the pinned hashes. The 1,185-token
+control used MPSGraph Q4 with two blocks in flight. A [later
+study](#two-block-nax-with-modulation-caching-disabled) changed
+those projections to NAX.
 The 1,281-token control kept individual submissions.
 
 [Contract and controls](../kernel-agent/contract-lazy-reference-nax.md) ·
@@ -1423,3 +1425,44 @@ buffers and read 91,680,082,496 logical weight bytes per edit.
 
 [Contract and controls](../kernel-agent/contract-disabled-reference-indexed.md) ·
 [Timings, hashes and exclusions](../benchmarks/results/m5-max-36gb-disabled-reference-indexed-v1.json)
+
+## Two-block NAX with modulation caching disabled
+
+H3 W4S64 performance edits with `--no-modulation-cache` now use
+FP32-scale NAX for eligible projections through 1,185 combined text
+and vision tokens. This requires M5 Max 36 GiB, 1024² output, one
+32×32 reference grid, the MPSGraph linear backend, prefetch and
+zero weight cache budget. The first step still produces modulation
+tables on demand. All six steps use gathered modulation and keep
+two blocks in flight.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,100 | Full edit (s) | 29.722 | 26.513 | −10.80% |
+| 1,100 | DiT (s) | 24.700 | 21.476 | −13.05% |
+| 1,100 | Sampled tree peak (GiB) | 10.298 | 6.704 | −34.90% |
+| 1,100 | DiT physical peak (GiB) | 10.255 | 6.656 | −35.09% |
+| 1,185 | Full edit (s) | 30.225 | 27.042 | −10.53% |
+| 1,185 | DiT (s) | 25.080 | 21.910 | −12.64% |
+| 1,185 | Sampled tree peak (GiB) | 10.343 | 6.766 | −34.58% |
+| 1,185 | DiT physical peak (GiB) | 10.307 | 6.721 | −34.79% |
+
+Wall time fell 10.80% and 10.53% at 1,100 and 1,185 tokens.
+Sampled tree peaks fell 34.90% and 34.58%. Both lengths improved
+wall and DiT time in all three interleaved blocks with median
+gains above both arm spreads. Sampling can miss brief peaks.
+All 24 timed edits matched the pinned tensors and PNGs.
+
+Median host prefetch wait grew by 0.613 and 0.644 s. These waits
+can overlap GPU execution and are included in DiT time. Separate
+1,185-token profiles attributed 592.230 of 668.966 ms on A and
+1,290.403 of 1,374.013 ms on B to step one. Wait spread is diagnostic.
+
+The 1,100-token teapot and 1,185-token lettering edits used seeds
+42 and 777 respectively, one gallery teapot, warm vision and VAE
+caches and FP32 decoding. Each timed edit read 85,658,962,496 logical weight bytes with
+retained scales. Of 1,208 MPSGraph Q4 calls, 1,200 moved to
+NAX and eight stayed on MPSGraph.
+
+[Contract and controls](../kernel-agent/contract-short-lazy-nax.md) ·
+[Timings and exclusions](../benchmarks/results/m5-max-36gb-short-lazy-nax-v1.json)

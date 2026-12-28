@@ -45,13 +45,20 @@ void check_performance_reference_policy() {
       check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
     }
   }
-  check(fallback(performance_reference_policy(one, 1185, "disabled")), "short lazy path uses original bound");
+  for (const auto tokens : {1100, 1142, 1185}) {
+    const auto lazy = performance_reference_policy(one, tokens, "disabled");
+    check(lazy.nax && !lazy.indexed, "short lazy reference uses NAX and gathers");
+    check(onyx::bounded_dit_reference(one, tokens) && lazy.long_reference_depth == 0,
+          "short lazy reference keeps the original two-block pipeline");
+    for (const auto* status : {"write_failed", "unavailable"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "short cache failure keeps MPSGraph");
+    }
+  }
   check(fallback(performance_reference_policy(one, 1281, "disabled")), "above lazy block limit");
   check(fallback(performance_reference_policy({{16, 64}}, 1186, "disabled")), "different lazy grid");
   check(fallback(performance_reference_policy(pair, 1186, "disabled")), "lazy block requires one grid");
   check(fallback(performance_reference_policy({}, 1186, "disabled")), "lazy text-only request");
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
-    check(fallback(performance_reference_policy(one, 1100, status)), "single reference requires saved tables");
     check(fallback(performance_reference_policy(pair, 2131, status)), "pair requires saved tables");
   }
 }
