@@ -133,11 +133,11 @@ When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling
 step computes tables on demand. Through 1,185 tokens, the runtime
 uses [FP32-scale NAX at depth two](OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-modulation-caching-disabled).
-At 1,186–1,280 tokens, the runtime uses
+At 1,186–1,280 tokens, the runtime keeps
 [FP32-scale NAX for eligible projections](OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)
-and waits for [each block](OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled)
-to finish before submitting the next. Failed writes and unavailable
-caches keep individual MPSGraph Q4 submissions at these longer lengths.
+and [pipelines two blocks](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits) to reduce latency at a higher
+peak. Failed writes and unavailable caches keep individual
+MPSGraph Q4 submissions at these longer lengths.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed

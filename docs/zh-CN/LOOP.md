@@ -18,7 +18,7 @@
 
 **怎样读曲线**　自动化实验按 ABBA、BAAB、ABBA 的次序交替运行基线 A 和候选 B。每组先对同一方案取中位数，再取三组中位数的中位数。每轮都重测基线，实线两端可以直接对照，虚线间的差异包含运行波动。三轮使用相同的输入、潜变量和 PNG 校验值。可用 `python3 tools/build_edit_chart.py` 从原始样本重建中英文曲线。
 
-**更快的方案为什么会被淘汰**　关闭调制缓存后，部分张量需要保留更久。同样是 1,280 个 token，[双块方案](../../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json)只需 30.83 秒，但峰值达到 10.39 GiB，超过[预定的 9.75 GiB 上限](../../kernel-agent/contract-lazy-reference-depth.md)。最终采用的[单块提交](../../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json)把当轮基线的 37.27 秒降至 32.97 秒，峰值为 8.68 GiB。自动化实验在开发阶段运行。用户出图时，引擎按已经验证的条件选择执行路径。
+**更快的方案为什么会被淘汰**　关闭调制缓存后，部分张量需要保留更久。同样是 1,280 个 token，[双块方案](../../benchmarks/results/m5-max-36gb-lazy-reference-depth-v1.json)只需 30.83 秒，但峰值达到 10.39 GiB，超过[预定的 9.75 GiB 上限](../../kernel-agent/contract-lazy-reference-depth.md)。当时在 MPSGraph Q4 路径上采用的[单块提交](../../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json)把当轮基线的 37.27 秒降至 32.97 秒，峰值为 8.68 GiB。投影切换为 NAX 后，[双块方案](../../benchmarks/results/m5-max-36gb-lazy-nax-depth-v1.json)通过了三项内存限制。同一请求实测耗时 27.66 秒，采样峰值为 6.86 GiB。自动化实验在开发阶段运行。用户出图时，引擎按已经验证的条件选择执行路径。
 
 **下一轮怎么选**　内存吃紧时，先看缩放系数需要保留多久。队列停顿时，[分开测量采样开始前和执行中的权重等待](../OPTIMIZATION_CAMPAIGN.md#prefetch-wait-on-single-reference-fills)。提前读一个权重可能把等待转移到下一个投影，因此要回放整条请求，同时检查进程树与 DiT 的峰值。
 
