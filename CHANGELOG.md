@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Low-memory H3 W4 edits with `--no-modulation-cache` now [index in-memory modulation tables](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode) on M5 Max 36 GiB at 1024² with one 32×32 reference grid and up to 1,280 combined tokens.
+
 - With `--no-modulation-cache`, H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled) at 1024² with one 32×32 reference grid and 1,186–1,280 combined tokens. Each DiT block still completes before the next.
 
 ## 0.6.0

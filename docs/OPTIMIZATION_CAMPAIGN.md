@@ -1304,7 +1304,8 @@ On M5 Max 36 GiB, low-memory H3 W4 edits with one 32×32 grid
 at 1024² now reuse serial projection buffers through 1,280
 combined tokens with `--no-modulation-cache`. Both arms computed
 tables in memory before sampling and used gathered modulation,
-blocking MPSGraph Q4 projections and no prefetch.
+blocking MPSGraph Q4 projections and no prefetch. A [later study](#indexed-modulation-with-caching-disabled-in-low-memory-mode)
+changed how these edits read the tables.
 
 | Tokens | Metric | A retain | B reuse | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1377,3 +1378,48 @@ The 1,281-token control kept individual submissions.
 
 [Contract and controls](../kernel-agent/contract-lazy-reference-nax.md) ·
 [Measurements and exclusions](../benchmarks/results/m5-max-36gb-lazy-reference-nax-v1.json)
+
+## Indexed modulation with caching disabled in low-memory mode
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with one 32×32
+reference grid, 1024² output and up to 1,280 combined tokens now
+index compact BF16 modulation tables with `--no-modulation-cache`.
+The runtime computes the tables before sampling. Both norms and
+gated residuals read them directly, avoiding six expanded tensors
+per block. Modulation caching stays disabled. This requires serial
+MPSGraph Q4 projections, no prefetch and zero weight cache budget.
+
+| Tokens | Metric | A gather | B index | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,100 | Full edit (s) | 45.208 | 43.953 | −2.77% |
+| 1,100 | DiT (s) | 36.233 | 35.000 | −3.40% |
+| 1,100 | Sampled tree peak (GiB) | 6.090 | 5.896 | −3.19% |
+| 1,100 | DiT physical peak (GiB) | 6.053 | 5.854 | −3.29% |
+| 1,185 | Full edit (s) | 46.170 | 44.864 | −2.83% |
+| 1,185 | DiT (s) | 36.996 | 35.685 | −3.54% |
+| 1,185 | Sampled tree peak (GiB) | 6.156 | 5.931 | −3.66% |
+| 1,185 | DiT physical peak (GiB) | 6.163 | 5.894 | −4.36% |
+| 1,186 | Full edit (s) | 46.304 | 44.973 | −2.87% |
+| 1,186 | DiT (s) | 37.090 | 35.778 | −3.54% |
+| 1,186 | Sampled tree peak (GiB) | 6.136 | 5.930 | −3.36% |
+| 1,186 | DiT physical peak (GiB) | 6.131 | 5.872 | −4.22% |
+| 1,280 | Full edit (s) | 46.913 | 45.487 | −3.04% |
+| 1,280 | DiT (s) | 37.628 | 36.190 | −3.82% |
+| 1,280 | Sampled tree peak (GiB) | 6.176 | 5.967 | −3.39% |
+| 1,280 | DiT physical peak (GiB) | 6.208 | 5.926 | −4.55% |
+
+Across the four requests, wall time fell 2.77–3.04% and DiT
+time fell 3.40–3.82%. All 12 interleaved blocks reduced both times.
+Median savings exceeded the larger arm spread at every length.
+Sampled process-tree peaks fell 3.19–3.66%. DiT physical peaks
+fell 3.29–4.55%. Sampling may miss brief peaks. Storage and file
+cache state can affect timing.
+
+All 48 timed edits matched pinned hashes. The 1,100-token teapot
+request used seed 42. The other three lettering requests used
+seed 777. All used one gallery teapot, six dense steps, bypassed
+vision and VAE caches and FP32 VAE. Both builds reused serial
+buffers and read 91,680,082,496 logical weight bytes per edit.
+
+[Contract and controls](../kernel-agent/contract-disabled-reference-indexed.md) ·
+[Timings, hashes and exclusions](../benchmarks/results/m5-max-36gb-disabled-reference-indexed-v1.json)
