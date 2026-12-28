@@ -450,7 +450,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
       : PerformanceReferencePolicy{};
   // The short path also covers other memory sizes, cache states and prefetch settings.
   const bool pipeline_reference = performance_m5 && width == 1024 && height == 1024 &&
-      (bounded_dit_reference(references.grids, text_count) || reference_policy.long_reference_depth == 2);
+      (bounded_dit_reference(references.grids, text_count) || reference_policy.pipeline_long_reference);
   const bool sparse_attention = options.dit_block_sparse && fast_dit && width == 4096;
   std::array<DiTAttentionMask, kSamplingSteps> attention_masks;
   double mask_build_ms = 0;
@@ -478,7 +478,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
   const bool metal_gate = fast_dit || (metal_gate_env && std::string_view(metal_gate_env) == "1");
   const char* graph_batch_env = std::getenv("ONYX_DIT_GRAPH_BATCH");
   const std::string_view graph_batch_setting = managed
-      ? (fast_dit || pipeline_reference ? "2" : reference_policy.long_reference_depth == 1 ? "1" : "0")
+      ? (fast_dit || pipeline_reference ? "2" : "0")
       : (graph_batch_env ? graph_batch_env : "0");
   const bool graph_pipeline = graph_batch_setting == "2";
   const bool graph_split = graph_batch_setting == "split";

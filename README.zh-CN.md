@@ -113,7 +113,7 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
 
 反复编辑同一组图片时，加上 `--priority performance` 可复用本地视觉特征。默认每次请求都会重新编码参考图。再加上 [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) 可复用采样前的均值和对数方差。每张图仍按输入顺序独立采样。
 
-上表的单参考图测试使用了已预热的视觉和参考图 VAE 缓存。保持这两个缓存命中，在同一条 1,280 token 请求上，[首次写入 DiT 调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills)时整图耗时中位数为 **29.28 秒**，[关闭调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)时为 **29.89 秒**。[使用一张或两张参考图的加速条件](docs/PROFILES.md#user-priorities)
+上表的单参考图测试使用了已预热的视觉和参考图 VAE 缓存。保持这两个缓存命中，在同一条 1,280 token 请求上，[首次写入 DiT 调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills)时整图耗时中位数为 **29.28 秒**，[关闭调制缓存](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits)时为 **27.66 秒**。[使用一张或两张参考图的加速条件](docs/PROFILES.md#user-priorities)
 
 [参考图编辑指南](docs/QUICKSTART.md#edit-with-reference-images)说明了安装、输入限制、回放用法和 DiT 实验性内存优化开关。
 

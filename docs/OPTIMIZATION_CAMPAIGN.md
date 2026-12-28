@@ -1263,10 +1263,10 @@ Process-tree sampling can miss short peaks.
 ## One-block submission with modulation caching disabled
 
 On M5 Max 36 GiB, H3 W4 performance edits with one 32×32 grid,
-1024² output and 1,186–1,280 combined tokens now submit one
-DiT block at a time when `--no-modulation-cache` is set. Each
-block finishes before the next. This requires MPSGraph linears,
-prefetch and zero weight cache budget. The first step computes
+1024² output and 1,186–1,280 combined tokens were tested with
+one DiT block per submission and `--no-modulation-cache`. Each
+block finished before the next. The test used MPSGraph linears,
+prefetch and zero weight cache budget. The first step computed
 modulation tables as needed. Both arms of this study used gathered modulation
 and MPSGraph Q4. [A later comparison](#nax-with-modulation-caching-disabled)
 changed the projection path at depth one.
@@ -1292,7 +1292,8 @@ through 1,185 tokens remains unchanged.
 A separate two-block trial reduced wall time by 15.93% and 16.56%
 against its own baseline. Both tree peaks exceeded 10 GiB and
 grew over 35%, above the preset limits. We kept the one-block
-version for this range.
+version for MPSGraph Q4. [Retesting with NAX](#two-block-submission-on-longer-lazy-nax-edits)
+changed the decision for eligible edits.
 
 [Contract and controls](../kernel-agent/contract-lazy-reference-depth.md) ·
 [One-block samples](../benchmarks/results/m5-max-36gb-lazy-reference-block-v1.json) ·
@@ -1344,8 +1345,9 @@ edits now use FP32-scale NAX for eligible DiT projections at
 1,186–1,280 combined text and vision tokens. This requires M5 Max
 36 GiB, 1024² output, a single 32×32 reference grid, the MPSGraph
 linear backend, prefetch and zero weight cache budget. The first
-step still produces tables on demand. All six steps gather
-modulation and wait for each block to finish.
+step still produces tables on demand. In this comparison all six steps gathered
+modulation and waited for each block to finish. A [later
+comparison](#two-block-submission-on-longer-lazy-nax-edits) changed only the submission depth.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1466,3 +1468,50 @@ NAX and eight stayed on MPSGraph.
 
 [Contract and controls](../kernel-agent/contract-short-lazy-nax.md) ·
 [Timings and exclusions](../benchmarks/results/m5-max-36gb-short-lazy-nax-v1.json)
+
+## Two-block submission on longer lazy NAX edits
+
+With `--no-modulation-cache`, H3 W4S64 performance edits now
+pipeline two DiT blocks at 1,186–1,280 combined text and vision
+tokens. This requires M5 Max 36 GiB, one 32×32 reference grid,
+1024² output, MPSGraph linears, prefetch and zero weight cache
+budget. The first step produces tables on demand. All six steps
+keep gathered modulation. Failed writes and unavailable caches
+keep individual submissions in this range.
+
+| Tokens | Metric | A depth one | B depth two | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,186 | Full edit (s) | 29.505 | 27.203 | −7.80% |
+| 1,186 | DiT (s) | 24.242 | 21.932 | −9.53% |
+| 1,186 | Sampled tree peak (GiB) | 5.786 | 6.778 | +17.15% |
+| 1,186 | DiT physical peak (GiB) | 5.753 | 6.728 | +16.94% |
+| 1,280 | Full edit (s) | 30.001 | 27.660 | −7.80% |
+| 1,280 | DiT (s) | 24.636 | 22.294 | −9.51% |
+| 1,280 | Sampled tree peak (GiB) | 5.823 | 6.857 | +17.77% |
+| 1,280 | DiT physical peak (GiB) | 5.808 | 6.809 | +17.24% |
+
+At 1,186 and 1,280 tokens, wall time fell 7.80% and 7.80%.
+Sampled tree peaks rose by 0.992 and 1.035 GiB. All six
+interleaved blocks improved wall and DiT time. Gains exceeded
+the larger arm spread at both lengths. Both physical peaks
+passed the same three limits that ruled out depth two with
+MPSGraph Q4. Tree sampling can miss brief peaks.
+
+Each physical peak must stay at or below 9.75 GiB, 105% of B
+at 1,185 tokens and 130% of A at the same length.
+
+| Tokens | B tree (GiB) | B DiT (GiB) | Tree vs short | DiT vs short |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,185 | 6.781 | 6.760 | — | — |
+| 1,186 | 6.778 | 6.728 | −0.04% | −0.48% |
+| 1,280 | 6.857 | 6.809 | +1.13% | +0.72% |
+
+The two lettering prompts used seed 777, the gallery teapot,
+warm vision and VAE caches and FP32 decoding. All 36 timed
+edits matched pinned outputs. Both builds used 1,200 FP32-scale NAX and eight MPSGraph Q4
+calls, retained scales and 85,658,962,496 logical weight bytes
+per timed edit. At 1,185 tokens both arms kept depth two. This
+control supplies the short reference for memory.
+
+[Contract and controls](../kernel-agent/contract-lazy-nax-depth.md) ·
+[Timings and exclusions](../benchmarks/results/m5-max-36gb-lazy-nax-depth-v1.json)

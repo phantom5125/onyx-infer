@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With `--no-modulation-cache`, eligible 1024² performance edits on M5 Max 36 GiB now [pipeline two DiT blocks at 1,186–1,280 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits) with a single 32×32 reference. This trades higher peak memory for lower latency.
+
 - On M5 Max 36 GiB, H3 W4 performance edits with one 32×32 reference at 1024² now use [FP32-scale NAX through 1,185 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-modulation-caching-disabled) with `--no-modulation-cache`. The two-block pipeline stays enabled.
 
 - Low-memory H3 W4 edits with `--no-modulation-cache` now [index in-memory modulation tables](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode) on M5 Max 36 GiB at 1024² with one 32×32 reference grid and up to 1,280 combined tokens.

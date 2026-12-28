@@ -149,7 +149,7 @@ int main(int argc, char* argv[]) {
   @autoreleasepool {
     try {
       if (argc < 2 || argc > 4) {
-        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--gathered-depth|--gathered-block|--block|--split]");
+        throw std::runtime_error("Usage: onyx-dit-modulation-probe ROWS [--verify-only] [--text-only|--pipeline|--indexed-depth|--gathered-depth|--gathered-block|--gathered-pipeline|--block|--split]");
       }
       const int64_t rows = std::stoll(argv[1]);
       bool verify_only = false;
@@ -159,7 +159,8 @@ int main(int argc, char* argv[]) {
         if (option == "--verify-only" && !verify_only) verify_only = true;
         else if (mode.empty() && (option == "--text-only" || option == "--pipeline" ||
                                   option == "--indexed-depth" || option == "--gathered-depth" ||
-                                  option == "--gathered-block" || option == "--block" || option == "--split")) mode = option;
+                                  option == "--gathered-block" || option == "--gathered-pipeline" ||
+                                  option == "--block" || option == "--split")) mode = option;
         else throw std::runtime_error("Invalid probe options");
       }
       if (rows < 1) throw std::runtime_error("Probe row count must be positive");
@@ -228,14 +229,16 @@ int main(int argc, char* argv[]) {
 
       // Submit two different tables and carry the first residual into the second batch.
       const bool blocking = mode == "--gathered-block";
-      const bool compare_depth = blocking || mode == "--indexed-depth" || mode == "--gathered-depth";
+      const bool gathered_pipeline = mode == "--gathered-pipeline";
+      const bool compare_depth = gathered_pipeline || blocking || mode == "--indexed-depth" || mode == "--gathered-depth";
       if (mode == "--pipeline" || compare_depth) {
         const auto next_table = bf16_tensor(device, {18, kHidden}, 7);
-        const auto pair = [&](bool indexed, bool batch) {
+        const auto pair = [&](bool indexed, unsigned depth) {
+          const bool batch = depth != 0;
           if (batch) session.begin_graph_batch();
           auto first = block(indexed, x, table);
           if (batch) {
-            session.finish_graph_batch(!blocking);
+            session.finish_graph_batch(depth == 2);
             session.begin_graph_batch();
           }
           auto second = block(indexed, first.back(), next_table);
@@ -243,11 +246,13 @@ int main(int argc, char* argv[]) {
           return std::array{first, second};
         };
         const auto run = [&](bool candidate) {
-          if (compare_depth) return pair(mode == "--indexed-depth", candidate);
-          return pair(candidate, true);
+          if (!compare_depth) return pair(candidate, 2);
+          const unsigned baseline_depth = gathered_pipeline ? 1 : 0;
+          const unsigned candidate_depth = blocking ? 1 : 2;
+          return pair(mode == "--indexed-depth", candidate ? candidate_depth : baseline_depth);
         };
         @autoreleasepool {
-          const auto expected = pair(false, false);
+          const auto expected = pair(false, 0);
           for (bool candidate : {false, true}) {
             const auto actual = run(candidate);
             for (size_t i = 0; i < expected.size(); ++i) {

@@ -60,7 +60,7 @@ inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, 
 struct PerformanceReferencePolicy {
   bool nax = false;
   bool indexed = false;
-  uint32_t long_reference_depth = 0;
+  bool pipeline_long_reference = false;
 };
 
 // get_modulations reports "miss" only after saving the freshly computed tables.
@@ -69,11 +69,9 @@ inline PerformanceReferencePolicy performance_reference_policy(
   const bool cached = cache_status == "hit" || cache_status == "miss";
   if (cached && bounded_dit_reference_pair(grids, tokens)) return {true, true};
   if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
-  const bool longer = !bounded_dit_reference(grids, tokens);
-  if (cached) return {true, cache_status == "hit", longer ? 2u : 0u};
-  // Lazy edits gather the in-memory tables. Only longer requests wait after each block.
-  if (cache_status == "disabled") return {true, false, longer ? 1u : 0u};
-  return {};
+  if (!cached && cache_status != "disabled") return {};
+  // Lazy and freshly saved tables use gathered modulation. Only hits index the table.
+  return {true, cache_status == "hit", !bounded_dit_reference(grids, tokens)};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

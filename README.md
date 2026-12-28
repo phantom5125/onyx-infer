@@ -122,7 +122,7 @@ uv run --frozen --no-dev --extra reference onyx native-generate \
 
 For repeated edits, add `--priority performance` to reuse local vision features. By default the VAE encodes each image on every request. Add [`--reference-vae-cache DIR`](docs/PROFILES.md#reference-vae-conditioning) to reuse the image’s VAE parameters before sampling. Each reference still gets a fresh draw in input order.
 
-The single-reference test above reused both vision features and reference VAE parameters. With those caches warm, the same 1,280-token edit took a median **29.28 s** on the [first DiT modulation cache write](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills) and **29.89 s** with [modulation caching disabled](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled). [Fast paths for one and two references](docs/PROFILES.md#user-priorities)
+The single-reference test above reused both vision features and reference VAE parameters. With those caches warm, the same 1,280-token edit took a median **29.28 s** on the [first DiT modulation cache write](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills) and **27.66 s** with [modulation caching disabled](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits). [Fast paths for one and two references](docs/PROFILES.md#user-priorities)
 
 The [reference-image guide](docs/QUICKSTART.md#edit-with-reference-images) covers setup, input limits, replay, and the experimental DiT memory option.
 
