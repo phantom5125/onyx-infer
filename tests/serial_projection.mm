@@ -40,7 +40,7 @@ void check_performance_reference_policy() {
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");
     const auto lazy = performance_reference_policy(one, tokens, "disabled");
-    check(lazy.long_reference_depth == 1 && !lazy.nax && !lazy.indexed, "lazy block keeps MPSGraph and gathers");
+    check(lazy.long_reference_depth == 1 && lazy.nax && !lazy.indexed, "lazy block uses NAX and gathers");
     for (const auto* status : {"write_failed", "unavailable"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
     }

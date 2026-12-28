@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With `--no-modulation-cache`, H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled) at 1024² with one 32×32 reference grid and 1,186–1,280 combined tokens. Each DiT block still completes before the next.
+
 ## 0.6.0
 
 - [Reuse a text prompt across seeds](docs/QUICKSTART.md#reuse-a-prompt-across-seeds) with `--text-cache DIR`. On a warm hit, median 1024² generation fell from 11.26 to 8.69 s on M5 Max 36 GiB. The first request still encodes the prompt.
