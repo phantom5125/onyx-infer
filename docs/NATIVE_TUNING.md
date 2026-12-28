@@ -117,8 +117,8 @@ conditioning run again.
 With the same settings, a [successful cache fill](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills)
 uses the same projection split at depth two. The DiT stage reports
 `miss` only after it saves the modulation tables. Both `norm_mode`
-and `gate_mode` stay `gathered` on that request. Disabled caching,
-an unavailable cache or a failed write keeps MPSGraph Q4.
+and `gate_mode` stay `gathered` on that request. An unavailable
+cache or a failed write keeps MPSGraph Q4.
 
 For [1,186 through 1,280 conditioning tokens](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills)
 with one 32×32 grid and the same device, resolution and weight
@@ -131,8 +131,9 @@ Above 1,280 tokens both paths use MPSGraph Q4 and gathered modulation.
 
 When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling
-step computes tables on demand. Through 1,185 tokens, MPSGraph Q4
-runs at depth two. At 1,186–1,280 tokens, the runtime uses
+step computes tables on demand. Through 1,185 tokens, the runtime
+uses [FP32-scale NAX at depth two](OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-modulation-caching-disabled).
+At 1,186–1,280 tokens, the runtime uses
 [FP32-scale NAX for eligible projections](OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)
 and waits for [each block](OPTIMIZATION_CAMPAIGN.md#one-block-submission-with-modulation-caching-disabled)
 to finish before submitting the next. Failed writes and unavailable
