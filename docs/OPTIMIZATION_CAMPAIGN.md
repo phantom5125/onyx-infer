@@ -1627,12 +1627,13 @@ within each arm. Results cover three requests on one machine.
 ## One submission per block on long lazy NAX edits
 
 For H3 W4S64 performance edits with explicit `--no-modulation-cache`
-and 1,281–1,536 combined text and vision tokens, DiT now submits
-one graph batch per block and waits before starting the next
-block. This requires M5 Max 36 GiB, 1024² output, one 32×32
-reference grid, prefetch, zero weight cache budget and MPSGraph
-linears. Both builds keep FP32-scale NAX, first-step table
-production and gathered modulation.
+and 1,281–1,536 combined text and vision tokens, this experiment
+batched each block and waited for it to complete. The [next
+experiment](#two-blocks-in-flight-on-long-lazy-nax-edits) increased the depth to two.
+Both builds in this comparison used M5 Max 36 GiB, 1024² output,
+one 32×32 reference grid, prefetch, zero weight cache budget,
+MPSGraph linears, FP32-scale NAX, first-step table production and
+gathered modulation.
 
 | Tokens | Metric | A individual | B one block | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1683,3 +1684,65 @@ arm. Results cover these requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-lazy-long-block.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-lazy-long-block-v1.json)
+
+## Two blocks in flight on long lazy NAX edits
+
+H3 W4S64 performance edits with explicit `--no-modulation-cache`
+now allow two DiT blocks in flight at 1,281–1,536 combined text
+and vision tokens. The runtime submits one batch per block and
+waits for outstanding work before the final layer of each step.
+This requires M5 Max 36 GiB, 1024² output, one 32×32 reference
+grid, prefetch, zero weight cache budget and MPSGraph linears.
+Both builds use FP32-scale NAX, produce tables during the first
+step and gather modulation rows. At these lengths, successful
+saves, cache hits and write failures keep individual submissions.
+
+| Tokens | Metric | A depth one | B depth two | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 30.265 | 27.916 | −7.76% |
+| 1,281 | DiT (s) | 24.937 | 22.553 | −9.56% |
+| 1,281 | Sampled tree peak (GiB) | 5.814 | 6.861 | +18.01% |
+| 1,281 | DiT physical peak (GiB) | 5.809 | 6.831 | +17.59% |
+| 1,408 | Full edit (s) | 30.930 | 28.531 | −7.76% |
+| 1,408 | DiT (s) | 25.462 | 23.031 | −9.55% |
+| 1,408 | Sampled tree peak (GiB) | 5.890 | 6.968 | +18.30% |
+| 1,408 | DiT physical peak (GiB) | 5.891 | 6.938 | +17.76% |
+| 1,536 | Full edit (s) | 31.818 | 29.397 | −7.61% |
+| 1,536 | DiT (s) | 26.204 | 23.765 | −9.31% |
+| 1,536 | Sampled tree peak (GiB) | 6.020 | 7.086 | +17.70% |
+| 1,536 | DiT physical peak (GiB) | 5.971 | 7.066 | +18.33% |
+
+All nine interleaved blocks improved wall and DiT times.
+Wall time fell 7.61–7.76% and DiT time fell 9.31–9.56%.
+At each length, these gains exceeded the spread in either arm.
+Sampled process-tree peaks rose by 1.047–1.078 GiB (17.70–18.30%).
+Sampling can miss brief peaks. Host prefetch wait increased by
+9–39 ms and can overlap GPU work.
+
+At each changed length both median physical peaks stayed below
+9.75 GiB, 105% of B at 1,280 tokens and 130% of A at the same
+length. The 1,280-token control used depth two in both builds.
+At 1,536 tokens the DiT peak was 3.79% above this control.
+
+| Tokens | B tree (GiB) | B DiT (GiB) | Tree vs 1,280 | DiT vs 1,280 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,280 | 6.861 | 6.808 | — | — |
+| 1,281 | 6.861 | 6.831 | +0.01% | +0.34% |
+| 1,408 | 6.968 | 6.938 | +1.56% | +1.91% |
+| 1,536 | 7.086 | 7.066 | +3.28% | +3.79% |
+
+All 48 timed edits matched the pinned conditioning, embeddings,
+noise, latent and PNG hashes. Both builds made 1,200 FP32-scale
+NAX and eight MPSGraph Q4 calls per timed edit and read
+85,658,962,496 logical weight bytes. The four lettering prompts
+used the gallery teapot, seed 777, warm private vision and VAE
+caches, six dense PDD evaluations and FP32 decoding.
+
+Each edit ran in a fresh unprofiled process including launch,
+tensor hashing and exit. After matched warmups, the order at
+each length was ABBA, BAAB, ABBA. Values are medians of the
+three block medians. Spread is max/min minus one within each
+arm. Results cover these requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-lazy-long-pipeline.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-lazy-long-pipeline-v1.json)

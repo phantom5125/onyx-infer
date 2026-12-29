@@ -16,16 +16,16 @@ void check_performance_reference_policy() {
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   const std::vector<onyx::ReferenceGrid> pair{{32, 32}, {32, 32}};
   const auto fallback = [](onyx::PerformanceReferencePolicy policy) {
-    return !policy.nax && !policy.indexed && policy.long_reference_depth == 0;
+    return !policy.nax && !policy.indexed && !policy.pipeline_long_reference;
   };
   for (const std::string_view status : {"hit", "miss"}) {
     const auto single = performance_reference_policy(one, 1185, status);
-    check(onyx::bounded_dit_reference(one, 1185) && single.long_reference_depth == 0,
+    check(onyx::bounded_dit_reference(one, 1185) && !single.pipeline_long_reference,
           "short reference uses the original pipeline bound");
     check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
     const auto both = performance_reference_policy(pair, 2216, status);
-    check(both.nax && both.indexed && both.long_reference_depth == 0, "two references index on hit and successful save");
-    check(fallback(performance_reference_policy(one, 1281, status)), "above single-reference NAX limit");
+    check(both.nax && both.indexed && !both.pipeline_long_reference, "two references index on hit and successful save");
+    check(fallback(performance_reference_policy(one, 1281, status)), "above cached single-reference NAX limit");
     check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
     check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
     check(fallback(performance_reference_policy({{16, 64}}, 1100, status)), "different grid of equal area");
@@ -35,12 +35,12 @@ void check_performance_reference_policy() {
   for (const auto tokens : {1186, 1229, 1280}) {
     for (const std::string_view status : {"hit", "miss"}) {
       const auto policy = performance_reference_policy(one, tokens, status);
-      check(policy.long_reference_depth == 2, "long reference pipelines on hit and successful save");
+      check(policy.pipeline_long_reference, "long reference pipelines on hit and successful save");
       check(policy.nax && policy.indexed == (status == "hit"), "long reference indexes only on hit");
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");
     const auto lazy = performance_reference_policy(one, tokens, "disabled");
-    check(lazy.long_reference_depth == 2 && lazy.nax && !lazy.indexed, "lazy reference pipelines with NAX and gathers");
+    check(lazy.pipeline_long_reference && lazy.nax && !lazy.indexed, "lazy reference pipelines with NAX and gathers");
     for (const auto* status : {"write_failed", "unavailable"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
     }
@@ -48,7 +48,7 @@ void check_performance_reference_policy() {
   for (const auto tokens : {1100, 1142, 1185}) {
     const auto lazy = performance_reference_policy(one, tokens, "disabled");
     check(lazy.nax && !lazy.indexed, "short lazy reference uses NAX and gathers");
-    check(onyx::bounded_dit_reference(one, tokens) && lazy.long_reference_depth == 0,
+    check(onyx::bounded_dit_reference(one, tokens) && !lazy.pipeline_long_reference,
           "short lazy reference keeps the original two-block pipeline");
     for (const auto* status : {"write_failed", "unavailable"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "short cache failure keeps MPSGraph");
@@ -56,9 +56,9 @@ void check_performance_reference_policy() {
   }
   for (const auto tokens : {1281, 1408, 1536}) {
     const auto lazy = performance_reference_policy(one, tokens, "disabled");
-    check(lazy.nax && !lazy.indexed && lazy.long_reference_depth == 1 &&
+    check(lazy.nax && !lazy.indexed && lazy.pipeline_long_reference &&
               !onyx::bounded_dit_reference(one, tokens),
-          "long lazy reference uses NAX with one blocking submission per block");
+          "long lazy reference pipelines two blocks with NAX and gathered modulation");
     for (const auto* status : {"hit", "miss", "unavailable", "write_failed"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "longer cached edits keep MPSGraph");
     }
