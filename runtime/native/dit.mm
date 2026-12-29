@@ -536,6 +536,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     @autoreleasepool {
     const DiTAttentionMask* attention_mask = sparse_attention && kBlockSparseRadii[step] > 0
         ? &attention_masks[step] : nullptr;
+    if (profile_weight_reads && step == 0) store.profile_first_step(true);
     const auto wait_start = store.prefetch_wait_ns();
     const auto step_began = std::chrono::steady_clock::now();
     Tensor image = session.linear(store, "video_patch_proj", patches);
@@ -653,7 +654,10 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
     velocity = session.add(velocity, bias);
     Tensor delta = scalar(sigmas[step] - sigmas[step + 1], MPSDataTypeFloat32);
     patches = session.add(patches, session.multiply(velocity, delta));
-    if (profile_weight_reads) step_waits.push_back(store.prefetch_wait_ns() - wait_start);
+    if (profile_weight_reads) {
+      step_waits.push_back(store.prefetch_wait_ns() - wait_start);
+      if (step == 0) store.profile_first_step(false);
+    }
     const double step_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - step_began).count();
     std::fprintf(stderr, "native DiT step %u/6, %.3f s, Metal allocated %.2f GiB\n", step + 1, step_seconds,
                  device.currentAllocatedSize / 1073741824.0);

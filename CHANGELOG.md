@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+- The optional [DiT weight profile](docs/NATIVE_TUNING.md) now reports `first_step_prefetch_wait_ns` per tensor, separating the first sampling step from setup and later steps.
+
 - With `--no-modulation-cache`, eligible 1024² performance edits on M5 Max 36 GiB now [pipeline two DiT blocks at 1,186–1,280 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits) with a single 32×32 reference. This trades higher peak memory for lower latency.
 
 - On M5 Max 36 GiB, H3 W4 performance edits with one 32×32 reference at 1024² now use [FP32-scale NAX through 1,185 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-modulation-caching-disabled) with `--no-modulation-cache`. The two-block pipeline stays enabled.
 
 - Low-memory H3 W4 edits with `--no-modulation-cache` now [index in-memory modulation tables](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode) on M5 Max 36 GiB at 1024² with one 32×32 reference grid and up to 1,280 combined tokens.
 
-- With `--no-modulation-cache`, H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled) at 1024² with one 32×32 reference grid and 1,186–1,280 combined tokens. Each DiT block still completes before the next.
+- With `--no-modulation-cache`, H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled) at 1024² with one 32×32 reference grid and 1,186–1,280 combined tokens. The later two-block change above keeps this precision path.
 
 ## 0.6.0
 

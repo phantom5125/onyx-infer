@@ -137,6 +137,7 @@ class WeightStore {
   double prefetch_wait_seconds() const { return prefetch_wait_ns() / 1e9; }
   // Enable before reading. Live payload includes background buffers and retained scales.
   void enable_foreground_read_profiling();
+  void profile_first_step(bool active) { profiling_first_step_ = active; }
   std::string foreground_read_profile_json(const std::vector<uint64_t>& step_waits = {},
                                            uint64_t pre_step_wait_ns = 0) const;
   uint64_t bytes_read() const { return bytes_read_; }
@@ -192,11 +193,13 @@ class WeightStore {
     uint64_t direct_bytes = 0;
     uint64_t direct_ns = 0;
     uint64_t prefetch_wait_ns = 0;
+    uint64_t first_step_prefetch_wait_ns = 0;
     uint64_t consumed_prefetch_bytes = 0;
     uint64_t blocked_calls = 0;
     uint64_t blocked_ns = 0;
   };
   std::shared_ptr<WeightReadProfile> read_profile_;
+  bool profiling_first_step_ = false;
   uint64_t prefetch_drain_ns_ = 0;
   std::map<std::string, ForegroundRead> foreground_reads_;
   // Reader pipeline. The reader threads share only the queue, the in-flight count, the

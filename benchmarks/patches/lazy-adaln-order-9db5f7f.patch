@@ -1,0 +1,23 @@
+diff --git a/runtime/native/dit.mm b/runtime/native/dit.mm
+index 203dd75..67989a9 100644
+--- a/runtime/native/dit.mm
++++ b/runtime/native/dit.mm
+@@ -577,6 +577,9 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+     Tensor h = modulate(x, store.tensor("blocks.0.norm1.weight"), kAttentionShift);
+     for (uint32_t layer = 0; layer < kDiTBlocks; ++layer) {
+       @autoreleasepool {
++      const bool table_first = lazy_modulation && step == 0 && reference_policy.nax &&
++          layer + 2 < kDiTBlocks;
++      if (table_first) queue_modulation_table(store, layer + 2);
+       if (layer + 1 < kDiTBlocks) {
+         queue_block(layer + 1, step == 0 ? first_scan : kBlockTensors);
+       } else if (step + 1 < kSamplingSteps) {
+@@ -585,7 +588,7 @@ Tensor denoise_image(const std::string& model, const std::string& embedding_path
+       if (lazy_modulation && step == 0) {
+         // The first step fills the tables and the other five reuse them. The next block's
+         // table is needed at the end of this block, where its first norm already begins.
+-        queue_modulation_table(store, layer + 2);
++        if (!table_first) queue_modulation_table(store, layer + 2);
+         if (layer + 1 < kDiTBlocks && !modulations[layer + 1].buffer) {
+           modulations[layer + 1] = modulation_table(session, store, layer + 1, temb);
+         }
