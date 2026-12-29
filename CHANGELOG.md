@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- With `--no-modulation-cache`, H3 W4 performance edits at 1024² on M5 Max 36 GiB now use [FP32-scale NAX at 1,281–1,536 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-individual-submissions-on-lazy-edits) with one 32×32 reference grid. Graphs still run individually.
+- With `--no-modulation-cache`, H3 W4 performance edits at 1024² on M5 Max 36 GiB now use [FP32-scale NAX at 1,281–1,536 combined tokens](docs/OPTIMIZATION_CAMPAIGN.md#nax-with-individual-submissions-on-lazy-edits) with one 32×32 reference grid. The runtime [submits one batch per DiT block](docs/OPTIMIZATION_CAMPAIGN.md#one-submission-per-block-on-long-lazy-nax-edits) to reduce latency at a higher memory peak.
 
 - The optional [DiT weight profile](docs/NATIVE_TUNING.md) now reports `first_step_prefetch_wait_ns` per tensor, separating the first sampling step from setup and later steps.
 
