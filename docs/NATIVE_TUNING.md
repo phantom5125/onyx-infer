@@ -136,8 +136,11 @@ uses [FP32-scale NAX at depth two](OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-m
 At 1,186–1,280 tokens, the runtime keeps
 [FP32-scale NAX for eligible projections](OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)
 and [pipelines two blocks](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits) to reduce latency at a higher
-peak. Failed writes and unavailable caches keep individual
-MPSGraph Q4 submissions at these longer lengths.
+peak. At 1,281–1,536 tokens, [eligible projections use NAX
+at depth zero](OPTIMIZATION_CAMPAIGN.md#nax-with-individual-submissions-on-lazy-edits).
+Above 1,536 tokens the single-reference path uses MPSGraph Q4.
+Failed writes and unavailable caches keep individual MPSGraph Q4
+submissions above 1,185 tokens.
 
 For exactly two 32×32 grids and up to 2,216 combined text and vision
 tokens, `--priority performance` on M5 Max 36 GiB uses indexed

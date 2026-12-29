@@ -68,7 +68,9 @@ inline PerformanceReferencePolicy performance_reference_policy(
     const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
   const bool cached = cache_status == "hit" || cache_status == "miss";
   if (cached && bounded_dit_reference_pair(grids, tokens)) return {true, true};
-  if (!single_dit_reference_grid(grids) || tokens > 1280) return {};
+  if (!single_dit_reference_grid(grids)) return {};
+  // Longer lazy edits use NAX with individual submissions and gathered modulation.
+  if (tokens > 1280) return {cache_status == "disabled" && tokens <= 1536};
   if (!cached && cache_status != "disabled") return {};
   // Lazy and freshly saved tables use gathered modulation. Only hits index the table.
   return {true, cache_status == "hit", !bounded_dit_reference(grids, tokens)};

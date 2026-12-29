@@ -54,7 +54,19 @@ void check_performance_reference_policy() {
       check(fallback(performance_reference_policy(one, tokens, status)), "short cache failure keeps MPSGraph");
     }
   }
-  check(fallback(performance_reference_policy(one, 1281, "disabled")), "above lazy block limit");
+  for (const auto tokens : {1281, 1408, 1536}) {
+    const auto lazy = performance_reference_policy(one, tokens, "disabled");
+    check(lazy.nax && !lazy.indexed && !lazy.pipeline_long_reference &&
+              !onyx::bounded_dit_reference(one, tokens),
+          "long lazy reference uses NAX with individual submissions");
+    for (const auto* status : {"hit", "miss", "unavailable", "write_failed"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "longer cached edits keep MPSGraph");
+    }
+    check(fallback(performance_reference_policy(pair, tokens, "disabled")), "long lazy reference requires one grid");
+    check(fallback(performance_reference_policy({{16, 64}}, tokens, "disabled")), "wrong long lazy grid");
+    check(fallback(performance_reference_policy({}, tokens, "disabled")), "text-only long prompt");
+  }
+  check(fallback(performance_reference_policy(one, 1537, "disabled")), "above lazy NAX limit");
   check(fallback(performance_reference_policy({{16, 64}}, 1186, "disabled")), "different lazy grid");
   check(fallback(performance_reference_policy(pair, 1186, "disabled")), "lazy block requires one grid");
   check(fallback(performance_reference_policy({}, 1186, "disabled")), "lazy text-only request");

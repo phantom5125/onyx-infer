@@ -1572,3 +1572,53 @@ growth limit at every length. Keep the existing queue order.
 
 [Contract, controls and default-path costs](../kernel-agent/contract-lazy-adaln-order.md) ·
 [Timings, per-layer waits and exclusions](../benchmarks/results/m5-max-36gb-lazy-adaln-order-v1.json)
+
+## NAX with individual submissions on lazy edits
+
+H3 W4S64 performance edits with one 32×32 reference grid now use
+FP32-scale NAX for eligible Q4 projections at 1,281–1,536 combined
+text and vision tokens with explicit `--no-modulation-cache`.
+This requires M5 Max 36 GiB, 1024² output, MPSGraph linears,
+prefetch and zero weight cache budget. Both builds keep individual
+submissions (depth zero), lazy first-step tables and gathered
+modulation. At these lengths, cache hits, successful saves,
+unavailable caches and failed writes keep MPSGraph Q4.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 37.402 | 35.695 | −4.57% |
+| 1,281 | DiT (s) | 32.109 | 30.388 | −5.36% |
+| 1,281 | Sampled tree peak (GiB) | 7.700 | 5.508 | −28.47% |
+| 1,281 | DiT physical peak (GiB) | 7.731 | 5.562 | −28.06% |
+| 1,408 | Full edit (s) | 38.384 | 36.767 | −4.21% |
+| 1,408 | DiT (s) | 32.891 | 31.294 | −4.85% |
+| 1,408 | Sampled tree peak (GiB) | 7.754 | 5.612 | −27.63% |
+| 1,408 | DiT physical peak (GiB) | 7.806 | 5.604 | −28.21% |
+| 1,536 | Full edit (s) | 39.755 | 38.093 | −4.18% |
+| 1,536 | DiT (s) | 34.121 | 32.489 | −4.78% |
+| 1,536 | Sampled tree peak (GiB) | 7.866 | 5.708 | −27.44% |
+| 1,536 | DiT physical peak (GiB) | 7.867 | 5.710 | −27.42% |
+
+All nine blocks improved both wall time and DiT time. Wall
+time fell 4.18–4.57% and sampled process-tree peaks fell
+27.44–28.47%. Tree sampling can miss brief peaks. The 1,281-token
+edit spent more time waiting for prefetch (2.7 to 55.4 ms).
+Wait varied across blocks and can overlap GPU work.
+
+A used 1,208 MPSGraph Q4 calls. B used 1,200 FP32-scale NAX
+and eight MPSGraph Q4 calls. Both read 85,658,962,496 logical
+weight bytes per timed edit. All 36 timed edits matched the
+incumbent conditioning, embeddings, noise, latent and PNG hashes.
+These results measure the Q4 change at fixed depth. Shorter
+edits through 1,280 tokens still pipeline two blocks.
+
+The three lettering prompts used the gallery teapot, seed 777,
+warm private vision and VAE caches, six dense PDD evaluations
+and FP32 decoding. Each edit ran in a fresh unprofiled process.
+Wall time includes launch, tensor hashing and exit. After matched
+warmups at each length, we rotated ABBA, BAAB, ABBA. Values
+are medians of three block medians. Spread is max/min minus one
+within each arm. Results cover three requests on one machine.
+
+[Contract and projection checks](../kernel-agent/contract-lazy-individual-nax.md) ·
+[Prompts, hashes and timings](../benchmarks/results/m5-max-36gb-lazy-individual-nax-v1.json)
