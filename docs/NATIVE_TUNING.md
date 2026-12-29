@@ -136,8 +136,10 @@ uses [FP32-scale NAX at depth two](OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-m
 At 1,186–1,280 tokens, the runtime keeps
 [FP32-scale NAX for eligible projections](OPTIMIZATION_CAMPAIGN.md#nax-with-modulation-caching-disabled)
 and [pipelines two blocks](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits) to reduce latency at a higher
-peak. At 1,281–1,536 tokens, [eligible projections use NAX
-at depth zero](OPTIMIZATION_CAMPAIGN.md#nax-with-individual-submissions-on-lazy-edits).
+peak. At 1,281–1,536 tokens the runtime keeps NAX and uses
+[one blocking submission per DiT block](OPTIMIZATION_CAMPAIGN.md#one-submission-per-block-on-long-lazy-nax-edits).
+The reported depth is one. This lowers latency at a higher
+physical peak compared with submitting each operation separately.
 Above 1,536 tokens the single-reference path uses MPSGraph Q4.
 Failed writes and unavailable caches keep individual MPSGraph Q4
 submissions above 1,185 tokens.

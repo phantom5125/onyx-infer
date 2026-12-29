@@ -180,6 +180,8 @@ add_test(NAME onyx_dit_modulation_reference_pipeline COMMAND onyx-dit-modulation
 add_test(NAME onyx_dit_modulation_indexed_depth COMMAND onyx-dit-modulation-probe 3328 --indexed-depth --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_depth COMMAND onyx-dit-modulation-probe 3328 --gathered-depth --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_block COMMAND onyx-dit-modulation-probe 3328 --gathered-block --verify-only)
+add_test(NAME onyx_dit_modulation_gathered_block_first COMMAND onyx-dit-modulation-probe 3329 --gathered-block --verify-only)
+add_test(NAME onyx_dit_modulation_gathered_block_last COMMAND onyx-dit-modulation-probe 3584 --gathered-block --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_pipeline COMMAND onyx-dit-modulation-probe 3234 --gathered-pipeline --verify-only)
 add_test(NAME onyx_dit_modulation_text_offsets COMMAND onyx-dit-modulation-probe 17 --text-only --verify-only)
 add_test(NAME onyx_dit_metal_gate_single COMMAND onyx-dit-gate-probe 1 --verify-only)
