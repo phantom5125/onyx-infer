@@ -225,6 +225,7 @@ std::string WeightStore::foreground_read_profile_json(const std::vector<uint64_t
     groups[[NSString stringWithUTF8String:name.c_str()]] = @{
         @"direct_calls": @(read.direct_calls), @"direct_bytes": @(read.direct_bytes),
         @"direct_ns": @(read.direct_ns), @"prefetch_wait_ns": @(read.prefetch_wait_ns),
+        @"first_step_prefetch_wait_ns": @(read.first_step_prefetch_wait_ns),
         @"consumed_prefetch_bytes": @(read.consumed_prefetch_bytes),
         @"blocked_prefetch_calls": @(read.blocked_calls),
         @"blocked_prefetch_ns": @(read.blocked_ns)};
@@ -379,6 +380,7 @@ Tensor WeightStore::take_prefetched(const std::string& key) {
   if (read_profile_) {
     auto& read = foreground_reads_[key];
     read.prefetch_wait_ns += wait_ns;
+    if (profiling_first_step_) read.first_step_prefetch_wait_ns += wait_ns;
     if (blocked) {
       ++read.blocked_calls;
       read.blocked_ns += wait_ns;

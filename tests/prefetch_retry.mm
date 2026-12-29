@@ -62,11 +62,13 @@ int main() {
       @autoreleasepool {
         const float first_value = *static_cast<const float*>(store.tensor("first").data());
         before_step = store.prefetch_wait_ns() - drain;
+        store.profile_first_step(true);
         if (first_value != first || *static_cast<const float*>(store.tensor("last").data()) != last ||
             store.read_calls() != 2) {
           throw std::runtime_error("Missing or incorrect prefetched result after retry");
         }
       }
+      store.profile_first_step(false);
       check_payload(store, 0, 8);
       // Both results were ready after the drain. Their checks still contribute to total wait.
       const uint64_t step = store.prefetch_wait_ns() - drain - before_step;
@@ -81,13 +83,29 @@ int main() {
       uint64_t wait = drain;
       for (NSString* key in @[@"first", @"last"]) {
         NSDictionary* group = profile[@"groups"][key];
-        if (![group[@"consumed_prefetch_bytes"] isEqual:@4] ||
+        const uint64_t first_step = [key isEqual:@"last"] ? step : 0;
+        if (![group[@"first_step_prefetch_wait_ns"] isEqual:@(first_step)] ||
+            ![group[@"consumed_prefetch_bytes"] isEqual:@4] ||
             ![group[@"blocked_prefetch_calls"] isEqual:@0] || !group[@"prefetch_wait_ns"]) {
           throw std::runtime_error("Unexpected ready read accounting: " + json);
         }
         wait += [group[@"prefetch_wait_ns"] unsignedLongLongValue];
       }
       if (wait != store.prefetch_wait_ns()) throw std::runtime_error("Prefetch wait mismatch");
+
+      // Consuming the same key again in a later step must leave step one unchanged.
+      store.prefetch("", {"last"});
+      store.tensor("last");
+      const uint64_t later = store.prefetch_wait_ns() - wait;
+      const auto repeated = store.foreground_read_profile_json({step, later}, before_step);
+      NSDictionary* updated = [NSJSONSerialization JSONObjectWithData:
+          [NSData dataWithBytes:repeated.data() length:repeated.size()] options:0 error:nil];
+      NSDictionary* group = updated[@"groups"][@"last"];
+      if (![group[@"first_step_prefetch_wait_ns"] isEqual:@(step)] ||
+          ![group[@"prefetch_wait_ns"] isEqual:@(step + later)] ||
+          ![group[@"consumed_prefetch_bytes"] isEqual:@8]) {
+        throw std::runtime_error("Unexpected repeated read accounting: " + repeated);
+      }
 
       // Eviction removes the cache entry, but a caller can hold the same Metal
       // buffer until after the store has been destroyed.

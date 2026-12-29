@@ -1515,3 +1515,60 @@ control supplies the short reference for memory.
 
 [Contract and controls](../kernel-agent/contract-lazy-nax-depth.md) ·
 [Timings and exclusions](../benchmarks/results/m5-max-36gb-lazy-nax-depth-v1.json)
+
+## AdaLN prefetch order on lazy reference edits
+
+With explicit `--no-modulation-cache`, the first sampling step
+computes AdaLN tables on demand. On H3 W4S64, M5 Max 36 GiB,
+performance priority, 1024² output and one 32×32 reference grid,
+the two readers normally receive the next block's projections
+before the table two layers ahead. We tried reversing those
+requests for AdaLN weights 2–49. Both builds used two blocks
+in flight. The initial pair, final table and later steps kept
+the same order.
+
+| Tokens | Metric | A projections first | B AdaLN first | Change | Spread A / B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1,100 | Full edit (s) | 26.579 | 26.607 | +0.105% | 0.249% / 0.548% |
+| 1,100 | DiT (s) | 21.470 | 21.482 | +0.059% | 0.078% / 0.227% |
+| 1,185 | Full edit (s) | 27.179 | 27.149 | −0.110% | 0.181% / 0.076% |
+| 1,185 | DiT (s) | 21.912 | 21.924 | +0.052% | 0.156% / 0.046% |
+| 1,186 | Full edit (s) | 27.169 | 27.122 | −0.172% | 0.099% / 0.169% |
+| 1,186 | DiT (s) | 21.947 | 21.902 | −0.205% | 0.146% / 0.011% |
+| 1,280 | Full edit (s) | 27.645 | 27.602 | −0.157% | 0.343% / 0.186% |
+| 1,280 | DiT (s) | 22.355 | 22.293 | −0.277% | 0.250% / 0.204% |
+
+Each length used fresh unprofiled processes, matched warmups,
+then ABBA, BAAB, ABBA. Values are medians of three block
+medians. Spread is max/min minus one per arm. A separate
+series at 1,186 tokens enabled the [per-tensor counters](NATIVE_TUNING.md)
+to measure the first step.
+
+| First step at 1,186 tokens | A (ms) | B (ms) |
+| --- | ---: | ---: |
+| All tensors | 1197.170 | 1171.578 |
+| AdaLN weights (0–49) | 1196.877 | 1150.489 |
+| AdaLN weights (2–49) | 1196.876 | 1150.489 |
+| QKV, output, FC1, FC2 weights | 0.017 | 18.554 |
+| QKV weights | 0.006 | 1.143 |
+| FC1 weights | 0.004 | 15.694 |
+
+In the first step, queuing AdaLN earlier cut the median wait
+for the 48 moved weights by 46.4 ms. Projection waits rose
+from 0.017 to 18.554 ms, including 15.694 ms at FC1 in B.
+The first step saved 25.6 ms of host wait overall. These
+medians are computed independently and can overlap GPU work.
+The profiled transformer payload peak fell from 2,711,687,744
+to 2,552,718,912 bytes in all six samples per arm. This
+counter excludes activations and allocator overhead.
+
+Only 1,186 tokens passed both timing gates. Its wall gain
+of 0.172% barely exceeded the larger spread of 0.169%.
+At 1,100 tokens both medians rose. At 1,185 tokens DiT rose
+and the wall gain fell inside the spread. At 1,280 tokens
+prefetch wait fell by 7.24% but only two of three blocks
+improved wall and DiT. Both physical peaks passed the 1%
+growth limit at every length. Keep the existing queue order.
+
+[Contract, controls and default-path costs](../kernel-agent/contract-lazy-adaln-order.md) ·
+[Timings, per-layer waits and exclusions](../benchmarks/results/m5-max-36gb-lazy-adaln-order-v1.json)
