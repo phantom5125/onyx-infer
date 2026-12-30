@@ -63,8 +63,12 @@ void check_performance_reference_policy() {
     check(hit.nax && hit.indexed && hit.pipeline_long_reference,
           "long hit pipelines two blocks with NAX and indexed modulation");
     check(fallback(performance_reference_policy({{16, 64}}, tokens, "hit")), "wrong long hit grid");
-    for (const auto* status : {"miss", "unavailable", "write_failed"}) {
-      check(fallback(performance_reference_policy(one, tokens, status)), "long fills and failures keep MPSGraph");
+    const auto fill = performance_reference_policy(one, tokens, "miss");
+    check(fill.nax && !fill.indexed && !fill.pipeline_long_reference,
+          "long fill uses NAX with gathered modulation and individual submissions");
+    check(fallback(performance_reference_policy({{16, 64}}, tokens, "miss")), "wrong long fill grid");
+    for (const auto* status : {"unavailable", "write_failed"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "long cache failures keep MPSGraph");
     }
     check(fallback(performance_reference_policy(pair, tokens, "disabled")), "long lazy reference requires one grid");
     check(fallback(performance_reference_policy({{16, 64}}, tokens, "disabled")), "wrong long lazy grid");
