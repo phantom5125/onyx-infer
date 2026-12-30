@@ -164,7 +164,7 @@ For repeated edits with `--priority performance`, add `--reference-vae-cache "$H
 On M5 Max 36 GiB, eligible 1024² edits with `--priority performance` use FP32-scale NAX projections for the cases below. Each reference has a 32×32 grid. Token counts combine text and vision.
 
 - **One reference, up to 1,280 tokens.** [Cache hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) index the modulation table. [Successful saves](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) gather rows. Both keep two blocks in flight.
-- **One reference, 1,281–1,536 tokens.** [Cache hits](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-hits) use NAX. Successful saves keep MPSGraph Q4. Both gather modulation rows and submit individually.
+- **One reference, 1,281–1,536 tokens.** [Cache hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits) use NAX and index the modulation table. Successful saves use MPSGraph Q4 and gather rows. Both submit individually.
 - **One reference with `--no-modulation-cache`.** Edits use gathered modulation and [keep two blocks in flight through 1,536 tokens](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-lazy-nax-edits).
 - **Two references, up to 2,216 tokens.** Cache hits and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) index the table and submit individually.
 

@@ -129,11 +129,13 @@ and [indexed modulation on hits](OPTIMIZATION_CAMPAIGN.md#two-block-submission-o
 The extra block in flight increases peak memory and reduces latency.
 
 At [1,281–1,536 tokens](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-hits)
-a hit uses FP32-scale NAX for eligible projections with gathered
-modulation and individual submissions. In the measured edits
-the DiT stage reported 1,200 `q4.nax.fp32-scale` calls, eight
-`q4.mpsgraph.f32` calls and depth zero. A successful save uses
-MPSGraph Q4 throughout, also with gathered modulation at depth zero.
+a hit uses FP32-scale NAX for eligible projections and
+[indexes the modulation table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits).
+The DiT stage reports `indexed` for both `norm_mode` and
+`gate_mode`. The measured hits used 1,200 `q4.nax.fp32-scale`
+calls and eight `q4.mpsgraph.f32` calls. A successful save uses
+MPSGraph Q4 with gathered modulation. Both paths use individual
+submissions (depth zero).
 
 When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling

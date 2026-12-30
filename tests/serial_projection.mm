@@ -60,8 +60,8 @@ void check_performance_reference_policy() {
               !onyx::bounded_dit_reference(one, tokens),
           "long lazy reference pipelines two blocks with NAX and gathered modulation");
     const auto hit = performance_reference_policy(one, tokens, "hit");
-    check(hit.nax && !hit.indexed && !hit.pipeline_long_reference,
-          "long hit uses NAX with gathered modulation and individual submissions");
+    check(hit.nax && hit.indexed && !hit.pipeline_long_reference,
+          "long hit uses NAX with indexed modulation and individual submissions");
     check(fallback(performance_reference_policy({{16, 64}}, tokens, "hit")), "wrong long hit grid");
     for (const auto* status : {"miss", "unavailable", "write_failed"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "long fills and failures keep MPSGraph");
