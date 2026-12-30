@@ -133,9 +133,12 @@ a hit uses FP32-scale NAX for eligible projections and
 [indexes the modulation table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits).
 The DiT stage reports `indexed` for both `norm_mode` and
 `gate_mode`. The measured hits used 1,200 `q4.nax.fp32-scale`
-calls and eight `q4.mpsgraph.f32` calls. A successful save uses
-MPSGraph Q4 with gathered modulation. Both paths use individual
-submissions (depth zero).
+calls and eight `q4.mpsgraph.f32` calls. Hits now
+[keep two blocks in flight](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-indexed-cache-hits).
+Compared with individual submissions, the sampled process-tree
+peak rose 1.36–1.44 GiB and wall time fell 22.62–22.81%.
+A successful save uses MPSGraph Q4 with gathered modulation
+and individual submissions (depth zero).
 
 When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling

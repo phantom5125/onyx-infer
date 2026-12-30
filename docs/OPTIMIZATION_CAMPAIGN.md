@@ -1807,9 +1807,11 @@ H3 W4S64 performance edits now index the compact modulation
 table in both RMS norms and both gated residuals on cache hits
 at 1,281–1,536 combined text and vision tokens. This requires
 M5 Max 36 GiB, 1024² output, one 32×32 reference grid, MPSGraph
-linears, prefetch and a zero weight cache budget. Hits keep
-FP32-scale NAX and individual submissions. Successful saves
-and failed writes keep MPSGraph Q4 with gathered modulation.
+linears, prefetch and a zero weight cache budget. Both builds
+in this comparison used FP32-scale NAX and individual submissions.
+A [later experiment](#two-blocks-in-flight-on-long-indexed-cache-hits) increased
+the depth to two on hits. Successful saves and failed writes
+keep MPSGraph Q4 with gathered modulation.
 Explicitly disabled caching keeps gathered NAX at depth two.
 
 | Tokens | Metric | A gathered | B indexed | Change |
@@ -1850,3 +1852,67 @@ within each arm. These results cover three requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-hit-indexed.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-hit-indexed-v1.json)
+
+## Two blocks in flight on long indexed cache hits
+
+H3 W4S64 performance edits now keep two DiT blocks in flight
+on modulation cache hits at 1,281–1,536 combined text and vision
+tokens. This requires M5 Max 36 GiB, 1024² output, one 32×32
+reference grid, MPSGraph linears, prefetch and zero weight cache
+budget. The runtime submits one batch per block and drains the
+queue before the final layer of each step. Successful saves and
+failed writes at these lengths still use individual MPSGraph Q4
+submissions. Explicitly disabled caching keeps gathered NAX at
+depth two.
+
+| Tokens | Metric | A individual | B depth two | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 33.128 | 25.583 | −22.78% |
+| 1,281 | DiT (s) | 27.979 | 20.415 | −27.04% |
+| 1,281 | Sampled tree peak (GiB) | 5.016 | 6.374 | +27.07% |
+| 1,281 | DiT physical peak (GiB) | 5.022 | 6.354 | +26.53% |
+| 1,408 | Full edit (s) | 34.099 | 26.320 | −22.81% |
+| 1,408 | DiT (s) | 28.762 | 20.970 | −27.09% |
+| 1,408 | Sampled tree peak (GiB) | 5.067 | 6.449 | +27.28% |
+| 1,408 | DiT physical peak (GiB) | 5.061 | 6.426 | +26.98% |
+| 1,536 | Full edit (s) | 35.296 | 27.314 | −22.62% |
+| 1,536 | DiT (s) | 29.806 | 21.824 | −26.78% |
+| 1,536 | Sampled tree peak (GiB) | 5.109 | 6.550 | +28.20% |
+| 1,536 | DiT physical peak (GiB) | 5.128 | 6.519 | +27.11% |
+
+All nine interleaved blocks improved wall and DiT times.
+Full edits took 7.55–7.98 s less (22.62–22.81%) and DiT time
+fell 26.78–27.09%. At every length the median gains exceeded
+both timing spreads. Host prefetch wait rose from 0.51–0.60 ms
+to 50–52 ms. This wait can overlap GPU work and is included in
+DiT time.
+
+Sampled process-tree peaks rose by 1.36–1.44 GiB (27.07–28.20%)
+and DiT physical peaks rose by 26.53–27.11%. Sampling can miss
+brief peaks. Both median peaks stayed below 6.75 GiB and 105%
+of the corresponding B median at 1,280 tokens. This control
+used two blocks in flight on both builds.
+
+| Tokens | B tree (GiB) | B DiT (GiB) | Tree vs 1,280 | DiT vs 1,280 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,280 | 6.356 | 6.337 | — | — |
+| 1,281 | 6.374 | 6.354 | +0.30% | +0.27% |
+| 1,408 | 6.449 | 6.426 | +1.47% | +1.40% |
+| 1,536 | 6.550 | 6.519 | +3.06% | +2.86% |
+
+All 48 timed edits matched the pinned conditioning, embedding,
+noise, latent and PNG hashes. Each hit preserved the table file's
+checksum, inode, size and modification time. Both builds used
+indexed modulation, 1,200 FP32-scale NAX and eight MPSGraph Q4
+calls per edit and read 59,516,883,008 logical weight bytes.
+
+The four lettering prompts used the gallery teapot, seed 777,
+warm private vision, VAE and modulation caches, six dense PDD
+evaluations and FP32 decoding. Each edit ran in a fresh unprofiled
+process including launch, tensor hashing and exit. After matched
+warmups at each length, the order was ABBA, BAAB, ABBA. Values
+are medians of three block medians. Spread is max/min minus one
+within each arm. Results cover these requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-hit-depth.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-hit-depth-v1.json)

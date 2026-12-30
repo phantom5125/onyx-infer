@@ -180,6 +180,8 @@ add_test(NAME onyx_dit_modulation_pipeline COMMAND onyx-dit-modulation-probe 17 
 # At the 1,185-token limit, check both dependent blocks with the single-reference tag layout.
 add_test(NAME onyx_dit_modulation_reference_pipeline COMMAND onyx-dit-modulation-probe 3233 --pipeline --verify-only)
 add_test(NAME onyx_dit_modulation_indexed_depth COMMAND onyx-dit-modulation-probe 3328 --indexed-depth --verify-only)
+add_test(NAME onyx_dit_modulation_indexed_depth_first COMMAND onyx-dit-modulation-probe 3329 --indexed-depth --verify-only)
+add_test(NAME onyx_dit_modulation_indexed_depth_last COMMAND onyx-dit-modulation-probe 3584 --indexed-depth --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_depth COMMAND onyx-dit-modulation-probe 3328 --gathered-depth --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_block COMMAND onyx-dit-modulation-probe 3328 --gathered-block --verify-only)
 add_test(NAME onyx_dit_modulation_gathered_block_first COMMAND onyx-dit-modulation-probe 3329 --gathered-block --verify-only)

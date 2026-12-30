@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, eligible H3 W4 performance edits at 1024² with one 32×32 reference grid now [keep two DiT blocks in flight on modulation cache hits](docs/OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-indexed-cache-hits) at 1,281–1,536 combined tokens. Compared with individual submissions on the indexed path, measured wall time fell 22.62–22.81% and sampled peak memory rose 1.36–1.44 GiB.
+
 - On M5 Max 36 GiB, eligible H3 W4 performance edits with one 32×32 reference grid and 1024² output now [index the modulation table on cache hits](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits) at 1,281–1,536 combined tokens. Measured wall time fell 4.25–4.42% and sampled peak memory fell 216–229 MiB.
 
 - H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX on modulation cache hits](docs/OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-hits) at 1,281–1,536 combined tokens with one 32×32 reference grid and 1024² output. The measured edits took 4.27–4.72% less time and used 2.11–2.17 GiB less sampled peak memory.
