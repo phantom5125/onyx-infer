@@ -67,13 +67,16 @@ struct PerformanceReferencePolicy {
 // get_modulations reports "miss" only after saving the freshly computed tables.
 inline PerformanceReferencePolicy performance_reference_policy(
     const std::vector<ReferenceGrid>& grids, int64_t tokens, std::string_view cache_status) {
-  const bool cached = cache_status == "hit" || cache_status == "miss";
+  const bool hit = cache_status == "hit";
+  const bool cached = hit || cache_status == "miss";
   if (cached && bounded_dit_reference_pair(grids, tokens)) return {true, true};
   const bool lazy = cache_status == "disabled";
   if (!single_dit_reference_grid(grids) || (!cached && !lazy)) return {};
-  if (tokens > (lazy ? 1536 : 1280)) return {};
-  // Lazy and freshly saved tables use gathered modulation. Only hits index the table.
-  return {true, cache_status == "hit", !bounded_dit_reference(grids, tokens)};
+  if (tokens > 1536) return {};
+  // Longer hits use NAX with gathered modulation and individual submissions.
+  // Only the lazy path pipelines blocks here. Fresh saves keep MPSGraph.
+  if (tokens > 1280) return {hit || lazy, false, lazy};
+  return {true, hit, !bounded_dit_reference(grids, tokens)};
 }
 
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,

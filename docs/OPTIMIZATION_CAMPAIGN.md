@@ -1142,7 +1142,8 @@ H3 W4 performance priority now pipelines two DiT blocks on
 [eligible successful saves](#longer-single-reference-fills)
 at 1,186–1,280 combined tokens. This requires M5 Max 36 GiB,
 1024² output, one 32×32 grid, MPSGraph linears, prefetch and zero
-weight cache budget. Longer hits keep indexed modulation at depth two.
+weight cache budget. Hits at 1,186–1,280 tokens keep indexed
+modulation at depth two.
 A submitted individually and B used depth two.
 
 | Tokens | Metric | A | B | Change |
@@ -1582,8 +1583,9 @@ This requires M5 Max 36 GiB, 1024² output, MPSGraph linears,
 performance priority, prefetch and zero weight cache budget. Both
 builds in this comparison used individual submissions (depth zero),
 lazy first-step tables and gathered modulation. The [next experiment](#one-submission-per-block-on-long-lazy-nax-edits)
-changed submission depth. At these lengths, cache hits, successful
-saves, unavailable caches and failed writes keep MPSGraph Q4.
+changed submission depth. Both builds kept MPSGraph Q4 on cache
+hits, successful saves, unavailable caches and failed writes.
+A [later comparison](#nax-on-long-single-reference-cache-hits) extended NAX to cache hits.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1746,3 +1748,54 @@ arm. Results cover these requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-lazy-long-pipeline.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-lazy-long-pipeline-v1.json)
+
+## NAX on long single-reference cache hits
+
+H3 W4S64 performance edits now use FP32-scale NAX on modulation
+cache hits at 1,281–1,536 combined text and vision tokens with
+one 32×32 reference grid. This requires M5 Max 36 GiB, 1024²
+output, MPSGraph linears, prefetch and a zero weight cache budget.
+The runtime keeps gathered modulation and individual submissions
+(depth zero). At these lengths successful saves and failed writes
+keep MPSGraph Q4. Explicitly disabled caching keeps NAX with
+two blocks in flight.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 35.751 | 34.064 | −4.72% |
+| 1,281 | DiT (s) | 30.653 | 28.998 | −5.40% |
+| 1,281 | Sampled tree peak (GiB) | 7.366 | 5.206 | −29.33% |
+| 1,281 | DiT physical peak (GiB) | 7.361 | 5.237 | −28.85% |
+| 1,408 | Full edit (s) | 36.671 | 35.105 | −4.27% |
+| 1,408 | DiT (s) | 31.387 | 29.834 | −4.95% |
+| 1,408 | Sampled tree peak (GiB) | 7.423 | 5.309 | −28.47% |
+| 1,408 | DiT physical peak (GiB) | 7.426 | 5.289 | −28.78% |
+| 1,536 | Full edit (s) | 38.017 | 36.393 | −4.27% |
+| 1,536 | DiT (s) | 32.585 | 30.947 | −5.03% |
+| 1,536 | Sampled tree peak (GiB) | 7.514 | 5.344 | −28.88% |
+| 1,536 | DiT physical peak (GiB) | 7.510 | 5.389 | −28.24% |
+
+All nine interleaved blocks improved wall and DiT time. At each
+length the median gains exceeded the timing spread of both builds.
+Full edits took 1.57–1.69 s less (4.27–4.72%) and DiT time fell
+4.95–5.40%. Sampled process-tree peaks fell by 2.11–2.17 GiB
+(28.47–29.33%). Sampling can miss brief peaks. Median host
+prefetch wait increased by 0.008–0.054 ms and stayed below
+0.56 ms in both builds.
+
+A issued 1,208 MPSGraph Q4 calls. B issued 1,200 FP32-scale NAX
+and eight MPSGraph Q4 calls. Each timed hit read 59,516,883,008
+logical weight bytes. All 36 edits matched the pinned conditioning,
+embedding, noise, latent and PNG hashes. Each cache file kept its
+checksum, inode, size and modification time.
+
+The three lettering prompts used the gallery teapot, seed 777,
+warm private vision, VAE and modulation caches, six dense PDD
+evaluations and FP32 decoding. Each edit ran in a fresh unprofiled
+process including launch, tensor hashing and exit. After matched
+warmups at each length, the order was ABBA, BAAB, ABBA. Values
+are medians of three block medians. Spread is max/min minus one
+within each arm. These results cover three requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-hit-q4.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-hit-q4-v1.json)

@@ -25,7 +25,7 @@ void check_performance_reference_policy() {
     check(single.nax && single.indexed == (status == "hit"), "single reference indexes only on hit");
     const auto both = performance_reference_policy(pair, 2216, status);
     check(both.nax && both.indexed && !both.pipeline_long_reference, "two references index on hit and successful save");
-    check(fallback(performance_reference_policy(one, 1281, status)), "above cached single-reference NAX limit");
+    check(fallback(performance_reference_policy(one, 1537, status)), "above single-reference NAX limit");
     check(fallback(performance_reference_policy(pair, 2217, status)), "long two-reference prompt");
     check(fallback(performance_reference_policy({}, 69, status)), "text-only request");
     check(fallback(performance_reference_policy({{16, 64}}, 1100, status)), "different grid of equal area");
@@ -59,8 +59,12 @@ void check_performance_reference_policy() {
     check(lazy.nax && !lazy.indexed && lazy.pipeline_long_reference &&
               !onyx::bounded_dit_reference(one, tokens),
           "long lazy reference pipelines two blocks with NAX and gathered modulation");
-    for (const auto* status : {"hit", "miss", "unavailable", "write_failed"}) {
-      check(fallback(performance_reference_policy(one, tokens, status)), "longer cached edits keep MPSGraph");
+    const auto hit = performance_reference_policy(one, tokens, "hit");
+    check(hit.nax && !hit.indexed && !hit.pipeline_long_reference,
+          "long hit uses NAX with gathered modulation and individual submissions");
+    check(fallback(performance_reference_policy({{16, 64}}, tokens, "hit")), "wrong long hit grid");
+    for (const auto* status : {"miss", "unavailable", "write_failed"}) {
+      check(fallback(performance_reference_policy(one, tokens, status)), "long fills and failures keep MPSGraph");
     }
     check(fallback(performance_reference_policy(pair, tokens, "disabled")), "long lazy reference requires one grid");
     check(fallback(performance_reference_policy({{16, 64}}, tokens, "disabled")), "wrong long lazy grid");
