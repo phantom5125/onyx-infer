@@ -73,9 +73,9 @@ inline PerformanceReferencePolicy performance_reference_policy(
   const bool lazy = cache_status == "disabled";
   if (!single_dit_reference_grid(grids) || (!cached && !lazy)) return {};
   if (tokens > 1536) return {};
-  // Longer hits use NAX with gathered modulation and individual submissions.
+  // Above 1,280 tokens hits index the table with individual submissions.
   // Only the lazy path pipelines blocks here. Fresh saves keep MPSGraph.
-  if (tokens > 1280) return {hit || lazy, false, lazy};
+  if (tokens > 1280) return {hit || lazy, hit, lazy};
   return {true, hit, !bounded_dit_reference(grids, tokens)};
 }
 
