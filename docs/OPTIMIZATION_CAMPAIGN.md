@@ -1757,8 +1757,9 @@ one 32×32 reference grid. This requires M5 Max 36 GiB, 1024²
 output, MPSGraph linears, prefetch and a zero weight cache budget.
 Both builds in this experiment gathered modulation and used
 individual submissions (depth zero). A [later comparison](#indexed-modulation-on-long-single-reference-cache-hits)
-changed hits to indexed modulation. Successful saves and failed
-writes keep MPSGraph Q4. Explicitly disabled caching keeps NAX
+changed hits to indexed modulation. Both builds used MPSGraph Q4
+on successful saves and failed writes. A [separate comparison](#nax-on-long-single-reference-cache-fills)
+extended NAX to successful saves. Explicitly disabled caching keeps NAX
 with two blocks in flight.
 
 | Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
@@ -1810,8 +1811,8 @@ M5 Max 36 GiB, 1024² output, one 32×32 reference grid, MPSGraph
 linears, prefetch and a zero weight cache budget. Both builds
 in this comparison used FP32-scale NAX and individual submissions.
 A [later experiment](#two-blocks-in-flight-on-long-indexed-cache-hits) increased
-the depth to two on hits. Successful saves and failed writes
-keep MPSGraph Q4 with gathered modulation.
+the depth to two on hits. Both builds used MPSGraph Q4 with
+gathered modulation for successful saves and failed writes.
 Explicitly disabled caching keeps gathered NAX at depth two.
 
 | Tokens | Metric | A gathered | B indexed | Change |
@@ -1860,10 +1861,11 @@ on modulation cache hits at 1,281–1,536 combined text and vision
 tokens. This requires M5 Max 36 GiB, 1024² output, one 32×32
 reference grid, MPSGraph linears, prefetch and zero weight cache
 budget. The runtime submits one batch per block and drains the
-queue before the final layer of each step. Successful saves and
-failed writes at these lengths still use individual MPSGraph Q4
-submissions. Explicitly disabled caching keeps gathered NAX at
-depth two.
+queue before the final layer of each step. Both builds used
+individual MPSGraph Q4 submissions on saves and failed writes.
+A [later experiment](#nax-on-long-single-reference-cache-fills) changed
+successful saves to NAX. Explicitly disabled caching keeps
+gathered NAX at depth two.
 
 | Tokens | Metric | A individual | B depth two | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -1916,3 +1918,58 @@ within each arm. Results cover these requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-hit-depth.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-hit-depth-v1.json)
+
+## NAX on long single-reference cache fills
+
+H3 W4S64 performance edits now use FP32-scale NAX for eligible
+projections after saving a new modulation table at 1,281–1,536
+combined text and vision tokens. This requires M5 Max 36 GiB,
+1024² output, one 32×32 reference grid, MPSGraph linears,
+prefetch and zero weight cache budget. Saves keep gathered
+modulation and individual submissions. Cache hits keep indexed
+modulation at depth two. Failed writes keep MPSGraph Q4.
+Explicitly disabled caching keeps gathered NAX at depth two.
+
+| Tokens | Metric | A MPSGraph | B NAX with fallback | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 39.965 | 38.487 | −3.70% |
+| 1,281 | DiT (s) | 34.795 | 33.333 | −4.20% |
+| 1,281 | Sampled tree peak (GiB) | 7.469 | 5.340 | −28.51% |
+| 1,281 | DiT physical peak (GiB) | 7.440 | 5.349 | −28.10% |
+| 1,408 | Full edit (s) | 40.944 | 39.494 | −3.54% |
+| 1,408 | DiT (s) | 35.573 | 34.140 | −4.03% |
+| 1,408 | Sampled tree peak (GiB) | 7.545 | 5.370 | −28.82% |
+| 1,408 | DiT physical peak (GiB) | 7.532 | 5.376 | −28.62% |
+| 1,536 | Full edit (s) | 42.245 | 40.894 | −3.20% |
+| 1,536 | DiT (s) | 36.759 | 35.377 | −3.76% |
+| 1,536 | Sampled tree peak (GiB) | 7.571 | 5.395 | −28.73% |
+| 1,536 | DiT physical peak (GiB) | 7.586 | 5.405 | −28.75% |
+
+All nine interleaved blocks improved wall and DiT times. At each
+length the median gains exceeded the timing spread of both builds.
+Full edits took 1.35–1.48 s less (3.20–3.70%) and DiT time fell
+3.76–4.20%. Sampled process-tree peaks fell by 2.13–2.18 GiB
+(28.51–28.82%). Sampling can miss brief peaks. Host prefetch
+wait remained around 3.15 s. It rose by 14 and 19 ms at the
+first two lengths and fell by 3 ms at 1,536 tokens.
+
+A issued 1,208 MPSGraph Q4 calls. B issued 1,200 FP32-scale NAX
+and eight MPSGraph Q4 calls. Each timed fill read 85,658,962,496
+logical weight bytes. All 36 matched the pinned conditioning,
+embedding, noise, latent, PNG and modulation table payload hashes.
+All 36 files reopened as indexed hits at depth two. Each reopen
+preserved the checksum, inode, size and modification time and
+reproduced the original latent and PNG.
+
+The three lettering prompts used the gallery teapot, seed 777,
+warm private vision and VAE caches, six dense PDD evaluations
+and FP32 decoding. Every fill used a new empty modulation cache
+directory and a fresh unprofiled process. Wall time includes
+launch, tensor hashing, the save and exit. File integrity checks
+and reopens ran separately. After matched warmups at each length,
+the order was ABBA, BAAB, ABBA. Values are medians of three
+block medians. Spread is max/min minus one within each arm.
+These results cover three requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-fill-q4.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-fill-q4-v1.json)

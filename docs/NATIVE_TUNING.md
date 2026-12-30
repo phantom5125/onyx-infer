@@ -137,8 +137,12 @@ calls and eight `q4.mpsgraph.f32` calls. Hits now
 [keep two blocks in flight](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-indexed-cache-hits).
 Compared with individual submissions, the sampled process-tree
 peak rose 1.36–1.44 GiB and wall time fell 22.62–22.81%.
-A successful save uses MPSGraph Q4 with gathered modulation
-and individual submissions (depth zero).
+A [successful save](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-fills)
+uses the same NAX projections with gathered modulation and
+individual submissions (depth zero). The measured fills read
+85,658,962,496 logical weight bytes and reported `miss`. Each
+reopen reported `hit` and switched to indexed modulation at
+depth two.
 
 When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling
