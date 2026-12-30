@@ -21,7 +21,10 @@ For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 10
 | --- | ---: | --- | --- | ---: |
 | One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 |
 | One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) | 2 |
+| One | 1,281–1,536 | MPSGraph Q4, gathered | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-hits) | 0 |
 | Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 |
+
+Above 1,536 tokens, single-reference fills and hits use individual MPSGraph Q4 submissions with gathered modulation.
 
 With `--no-modulation-cache`, reference edits use gathered modulation. Under the same conditions, one grid uses [NAX at depth two through 1,185 tokens](OPTIMIZATION_CAMPAIGN.md#two-block-nax-with-modulation-caching-disabled) and [the same path at 1,186–1,280 tokens](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-lazy-nax-edits). The [1,281–1,536 token comparison](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-lazy-nax-edits) also supports depth two with NAX. Other reference edits with caching disabled keep MPSGraph Q4. Unavailable caches and failed writes keep depth two through 1,185 tokens for one grid. All other reference requests outside these rules use depth zero (individual submissions).
 

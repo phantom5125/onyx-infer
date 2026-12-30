@@ -127,7 +127,13 @@ enable the same NAX projections. Both use depth two with
 [gathered modulation on saves](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills)
 and [indexed modulation on hits](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-hits).
 The extra block in flight increases peak memory and reduces latency.
-Above 1,280 tokens both paths use MPSGraph Q4 and gathered modulation.
+
+At [1,281–1,536 tokens](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-hits)
+a hit uses FP32-scale NAX for eligible projections with gathered
+modulation and individual submissions. In the measured edits
+the DiT stage reported 1,200 `q4.nax.fp32-scale` calls, eight
+`q4.mpsgraph.f32` calls and depth zero. A successful save uses
+MPSGraph Q4 throughout, also with gathered modulation at depth zero.
 
 When `--no-modulation-cache` is explicit under the same settings,
 a single reference uses gathered modulation. The first sampling
