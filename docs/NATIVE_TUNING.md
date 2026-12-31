@@ -96,8 +96,11 @@ the same extra 6,021,120,000 logical scale bytes.
 At [1,281–1,536 tokens](OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-long-low-memory-cache-fills)
 a successful save (`miss`) also reuses the two buffers. The
 measured fills read 91,680,082,496 logical weight bytes and
-reduced the DiT peak by 1.19–1.29 GiB. Hits at these lengths
-retain scales. Both paths gather modulation rows and report
+reduced the DiT peak by 1.19–1.29 GiB. [Cache hits](OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-long-low-memory-cache-hits)
+also reuse the two buffers. The measured hits read 65,538,003,008
+logical weight bytes, including 6,021,120,000 extra scale bytes.
+DiT peaks fell 1.20–1.28 GiB relative to retaining scales.
+Both paths gather modulation rows and report
 `gathered` for `norm_mode` and `gate_mode`. Above 1,536 tokens
 both retain scales and gather modulation. These low-memory
 paths use blocking MPSGraph projections and bypass conditioning
