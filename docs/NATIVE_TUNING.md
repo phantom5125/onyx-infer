@@ -91,9 +91,17 @@ successful writes and [cache hits](OPTIMIZATION_CAMPAIGN.md#serial-buffers-on-lo
 reuse the serial buffers. [Hits](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-hits)
 and [successful saves](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-low-memory-fills)
 index the compact table in both norms and residuals. Both reread
-the same extra 6,021,120,000 logical scale bytes. Above 1,280 tokens
-both paths retain scales and gather modulation. These low-memory paths use
-blocking MPSGraph projections and bypass conditioning caches.
+the same extra 6,021,120,000 logical scale bytes.
+
+At [1,281–1,536 tokens](OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-long-low-memory-cache-fills)
+a successful save (`miss`) also reuses the two buffers. The
+measured fills read 91,680,082,496 logical weight bytes and
+reduced the DiT peak by 1.19–1.29 GiB. Hits at these lengths
+retain scales. Both paths gather modulation rows and report
+`gathered` for `norm_mode` and `gate_mode`. Above 1,536 tokens
+both retain scales and gather modulation. These low-memory
+paths use blocking MPSGraph projections and bypass conditioning
+caches.
 
 With `--no-modulation-cache` and the same low-memory settings,
 [one reference through 1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled)

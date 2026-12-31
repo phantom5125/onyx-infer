@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with one 32×32 grid now [reuse DiT projection buffers on successful modulation saves](docs/OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-long-low-memory-cache-fills) at 1,281–1,536 combined tokens. DiT peaks fell 15.71–17.35% and wall time fell 4.92–5.23% in the measured edits. Rereading scales adds 6,021,120,000 logical bytes per fill.
+
 - On M5 Max 36 GiB, H3 W4 performance edits with one 32×32 grid and 1024² output now [keep two DiT blocks in flight on successful modulation saves](docs/OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-single-reference-cache-fills) at 1,281–1,536 combined tokens. Against individual NAX submissions, wall time fell 23.46–23.89% and sampled peak memory rose 1.63–1.72 GiB.
 
 - H3 W4 performance edits on M5 Max 36 GiB now use [FP32-scale NAX on successful modulation cache saves](docs/OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-fills) at 1,281–1,536 combined tokens with one 32×32 reference grid and 1024² output. In the projection comparison both builds used individual submissions. Wall time fell 3.20–3.70% and sampled process-tree peaks fell 2.13–2.18 GiB.
