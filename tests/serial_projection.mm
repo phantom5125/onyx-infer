@@ -92,10 +92,13 @@ void check_serial_policy() {
     for (const auto tokens : {1281, 1408, 1536}) {
       check(allows_serial_dit_reuse(one, tokens, status) == (status == "hit" || status == "miss"),
             "long hits and successful saves reuse serial buffers");
-      check(!allows_serial_reference_indexing(one, tokens, status), "long saves and hits still gather");
+      check(allows_serial_reference_indexing(one, tokens, status) == (status == "hit"),
+            "only long cache hits index modulation");
+      check(!allows_serial_reference_indexing({{16, 64}}, tokens, status), "wrong long indexing grid");
       check(!allows_serial_dit_reuse({{16, 64}}, tokens, status), "wrong long reference grid");
     }
     check(!allows_serial_dit_reuse(one, 1537, status), "above serial reuse limit");
+    check(!allows_serial_reference_indexing(one, 1537, status), "above serial indexing limit");
     check(!allows_serial_reference_indexing({}, 69, status), "no reference");
     check(!allows_serial_reference_indexing({{16, 64}}, 1186, status), "different grid");
     check(!allows_serial_reference_indexing(pair, 2131, status), "two references gather");
