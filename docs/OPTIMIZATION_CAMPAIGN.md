@@ -1925,8 +1925,9 @@ H3 W4S64 performance edits now use FP32-scale NAX for eligible
 projections after saving a new modulation table at 1,281–1,536
 combined text and vision tokens. This requires M5 Max 36 GiB,
 1024² output, one 32×32 reference grid, MPSGraph linears,
-prefetch and zero weight cache budget. Saves keep gathered
-modulation and individual submissions. Cache hits keep indexed
+prefetch and zero weight cache budget. Both builds used gathered
+modulation and individual submissions on saves. A [later comparison](#two-blocks-in-flight-on-long-single-reference-cache-fills)
+extended depth two to saves. Cache hits keep indexed
 modulation at depth two. Failed writes keep MPSGraph Q4.
 Explicitly disabled caching keeps gathered NAX at depth two.
 
@@ -1973,3 +1974,71 @@ These results cover three requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-fill-q4.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-fill-q4-v1.json)
+
+## Two blocks in flight on long single-reference cache fills
+
+H3 W4S64 performance edits now keep two DiT blocks in flight
+after a successful modulation save at 1,281–1,536 combined
+text and vision tokens. This requires M5 Max 36 GiB, 1024²
+output, one 32×32 reference grid, MPSGraph linears, prefetch
+and zero weight cache budget. The existing queue submits one
+batch per block and drains before the final layer of each step.
+Saves keep gathered modulation. Hits keep indexed modulation
+at depth two. Failed writes keep individual MPSGraph Q4
+submissions. Explicitly disabled caching keeps gathered NAX
+at depth two.
+
+We measured fresh unprofiled edits with the gallery teapot, lettering
+prompts, seed 777, six dense PDD evaluations and FP32 VAE. Vision
+and VAE caches were warm and private to each build. Each edit
+started a new process with an empty modulation directory. Wall
+time includes launch, tensor hashing, the save and exit. File
+verification, reopens and weight profiles ran separately.
+
+At 1,280 tokens both builds used depth two as a memory control.
+At 1,281, 1,408 and 1,536 tokens A used individual submissions and
+B kept two blocks in flight. After matched warmups at each length
+the order was ABBA, BAAB, ABBA. We compare medians of three block
+medians. Spread is max/min minus one within each arm.
+
+| Tokens | Metric | A | B depth two | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,280 | Full edit (s) | 29.075 | 29.035 | −0.14% |
+| 1,280 | DiT (s) | 23.951 | 23.930 | −0.09% |
+| 1,280 | Sampled tree peak (GiB) | 6.929 | 6.928 | −0.01% |
+| 1,280 | DiT physical peak (GiB) | 6.878 | 6.895 | +0.25% |
+| 1,281 | Full edit (s) | 38.722 | 29.470 | −23.89% |
+| 1,281 | DiT (s) | 33.490 | 24.227 | −27.66% |
+| 1,281 | Sampled tree peak (GiB) | 5.296 | 6.926 | +30.78% |
+| 1,281 | DiT physical peak (GiB) | 5.270 | 6.900 | +30.92% |
+| 1,408 | Full edit (s) | 39.734 | 30.269 | −23.82% |
+| 1,408 | DiT (s) | 34.321 | 24.840 | −27.62% |
+| 1,408 | Sampled tree peak (GiB) | 5.358 | 7.027 | +31.14% |
+| 1,408 | DiT physical peak (GiB) | 5.356 | 6.972 | +30.17% |
+| 1,536 | Full edit (s) | 40.846 | 31.264 | −23.46% |
+| 1,536 | DiT (s) | 35.293 | 25.672 | −27.26% |
+| 1,536 | Sampled tree peak (GiB) | 5.422 | 7.144 | +31.78% |
+| 1,536 | DiT physical peak (GiB) | 5.423 | 7.118 | +31.26% |
+
+Across the three changed lengths, wall time fell 9.25–9.58 s
+(23.46–23.89%) and DiT time fell 27.26–27.66%. Both improved in
+all nine interleaved blocks. Each median gain exceeded the timing
+spread of both builds. Host prefetch wait increased 43–53 ms.
+
+The sampled process-tree peak rose 1.63–1.72 GiB (30.78–31.78%).
+The highest B medians were 7.144 GiB for the tree and 7.118 GiB
+for DiT. Both were below 7.25 GiB and 105% of the corresponding
+1,280-token B median (6.928 GiB for the tree and 6.895 GiB for
+DiT). These limits apply to medians. One of the six timed B
+saves at 1,536 tokens reached 7.255 GiB in the sampled tree.
+That sample is included. Sampling can miss brief peaks. The
+low-memory policy is unchanged.
+
+All 48 timed saves matched the pinned conditioning, embedding,
+noise, latent, PNG and table payload hashes. Each read
+85,658,962,496 logical weight bytes and issued 1,200 FP32-scale
+NAX and eight MPSGraph Q4 calls. These results cover the tested
+prompts on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-fill-depth.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-fill-depth-v1.json)

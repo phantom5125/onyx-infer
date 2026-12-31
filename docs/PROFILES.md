@@ -13,7 +13,7 @@ Use `onyx native-generate --priority performance` or `--priority low-memory` wit
 | `batch` | Requires a backend that schedules multiple requests together. H3 native-generate accepts one image per request and rejects this priority up front. |
 | `ttft` | Targets time to first output token. H3 returns an image and rejects this priority up front. |
 
-On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. On the 36 GiB model, [successful saves](OPTIMIZATION_CAMPAIGN.md#two-block-submission-on-longer-single-reference-fills) extend this limit to 1,280 tokens. Eligible [cache hits](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-indexed-cache-hits) and edits with [explicitly disabled caching](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-lazy-nax-edits) extend it to 1,536 tokens. Two blocks in flight reduce latency at a higher memory peak.
+On M5 Max with at least 36 GiB, performance priority uses two-block submission for a 1024² edit with one 32×32 reference grid and up to 1,185 combined text and vision tokens. On the 36 GiB model, eligible [successful saves](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-single-reference-cache-fills), [cache hits](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-indexed-cache-hits) and edits with [explicitly disabled caching](OPTIMIZATION_CAMPAIGN.md#two-blocks-in-flight-on-long-lazy-nax-edits) extend it to 1,536 tokens. Two blocks in flight reduce latency at a higher memory peak.
 
 For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 1024² edits with 32×32 grids, MPSGraph linears, prefetch and zero weight cache budget. Tokens count text and vision together. A fill means the DiT stage successfully saved the modulation table. NAX uses FP32 scales and falls back to MPSGraph for unsupported projections.
 
@@ -21,7 +21,7 @@ For `performance` on M5 Max with exactly 36 GiB, the following rules apply to 10
 | --- | ---: | --- | --- | ---: | ---: |
 | One | ≤ 1,185 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#single-reference-modulation-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-one-reference) | 2 | 2 |
 | One | 1,186–1,280 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#longer-single-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-longer-single-reference-hits) | 2 | 2 |
-| One | 1,281–1,536 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits) | 0 | 2 |
+| One | 1,281–1,536 | [NAX, gathered](OPTIMIZATION_CAMPAIGN.md#nax-on-long-single-reference-cache-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-single-reference-cache-hits) | 2 | 2 |
 | Two | ≤ 2,216 | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-fills) | [NAX, indexed](OPTIMIZATION_CAMPAIGN.md#fp32-scale-nax-for-two-references) | 0 | 0 |
 
 Above 1,536 tokens, single-reference fills and hits use individual MPSGraph Q4 submissions with gathered modulation.
