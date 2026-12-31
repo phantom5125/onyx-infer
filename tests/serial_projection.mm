@@ -90,8 +90,8 @@ void check_serial_policy() {
             "single reference indexes loaded, saved and in-memory tables");
     }
     for (const auto tokens : {1281, 1408, 1536}) {
-      check(allows_serial_dit_reuse(one, tokens, status) == (status == "miss"),
-            "only successful long saves reuse serial buffers");
+      check(allows_serial_dit_reuse(one, tokens, status) == (status == "hit" || status == "miss"),
+            "long hits and successful saves reuse serial buffers");
       check(!allows_serial_reference_indexing(one, tokens, status), "long saves and hits still gather");
       check(!allows_serial_dit_reuse({{16, 64}}, tokens, status), "wrong long reference grid");
     }

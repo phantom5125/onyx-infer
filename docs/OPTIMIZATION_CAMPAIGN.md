@@ -2051,7 +2051,8 @@ existing weight and scale buffers after a successful modulation
 save at 1,281–1,536 combined text and vision tokens. This requires
 1024² output, one 32×32 reference grid, blocking MPSGraph linears,
 no prefetch and zero weight cache budget. The runtime still gathers
-modulation rows. Hits, disabled caching and failed saves at these
+modulation rows. Both builds retained scales on hits. A [later study](#serial-projection-buffers-on-long-low-memory-cache-hits)
+extended reuse to hits. Disabled caching and failed saves at these
 lengths keep the scales. Performance priority is unchanged.
 
 We compared retained main scales (A) with serial buffer reuse (B).
@@ -2099,3 +2100,60 @@ requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-save-serial.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-save-serial-v1.json)
+
+## Serial projection buffers on long low-memory cache hits
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits now reuse the
+serial weight and scale buffers on modulation cache hits at
+1,281–1,536 combined text and vision tokens. This requires
+1024² output, one 32×32 reference grid, blocking MPSGraph
+linears, no prefetch and zero weight cache budget. Hits and
+successful saves both gather modulation rows at these lengths.
+Disabled caching and failed writes retain scales. Performance
+priority is unchanged.
+
+We compared retained main scales (A) with serial buffer reuse (B).
+Both builds used the gallery teapot, lettering prompts, seed 777,
+six dense PDD evaluations and FP32 VAE. Low-memory mode bypassed
+the vision and reference VAE caches. We primed one private
+modulation table per build and verified its integrity before and
+after each hit. Each edit started a fresh unprofiled process.
+Wall time includes launch, tensor hashing, the cache hit and exit.
+Priming, file checks and weight profiles ran separately.
+
+After matched warmups at each length, the order was ABBA, BAAB,
+ABBA. Values are medians of three block medians. Spread is
+max/min minus one within each arm.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 44.704 | 42.300 | −5.38% |
+| 1,281 | DiT (s) | 35.446 | 33.062 | −6.73% |
+| 1,281 | Sampled tree peak (GiB) | 7.322 | 6.106 | −16.60% |
+| 1,281 | DiT physical peak (GiB) | 7.381 | 6.160 | −16.54% |
+| 1,408 | Full edit (s) | 45.439 | 43.110 | −5.12% |
+| 1,408 | DiT (s) | 35.993 | 33.597 | −6.66% |
+| 1,408 | Sampled tree peak (GiB) | 7.377 | 6.168 | −16.40% |
+| 1,408 | DiT physical peak (GiB) | 7.418 | 6.140 | −17.23% |
+| 1,536 | Full edit (s) | 46.860 | 44.421 | −5.20% |
+| 1,536 | DiT (s) | 37.162 | 34.743 | −6.51% |
+| 1,536 | Sampled tree peak (GiB) | 7.444 | 6.217 | −16.48% |
+| 1,536 | DiT physical peak (GiB) | 7.446 | 6.251 | −16.05% |
+
+DiT physical peaks fell 1.20–1.28 GiB (16.05–17.23%) and sampled
+process-tree peaks fell 1.21–1.23 GiB (16.40–16.60%). Full edits
+took 2.33–2.44 s less (5.12–5.38%) and DiT time fell 6.51–6.73%.
+All four metrics improved in all nine interleaved blocks. Each
+median reduction exceeded the corresponding spread of both builds.
+
+All 36 timed hits matched the pinned conditioning, embedding,
+noise, latent, PNG and table payload hashes. Each issued 1,208
+MPSGraph Q4 calls with individual submissions. Logical weight
+reads rose from 59,516,883,008 to 65,538,003,008 bytes per hit.
+Reusing the scale buffer means rereading 6,021,120,000 bytes
+across the five later passes. Physical storage traffic depends
+on the OS file cache. Sampling can miss short peaks. These
+results cover three requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-read-serial.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-read-serial-v1.json)
