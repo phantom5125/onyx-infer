@@ -2107,8 +2107,9 @@ On M5 Max 36 GiB, H3 W4S64 low-memory edits now reuse the
 serial weight and scale buffers on modulation cache hits at
 1,281–1,536 combined text and vision tokens. This requires
 1024² output, one 32×32 reference grid, blocking MPSGraph
-linears, no prefetch and zero weight cache budget. Hits and
-successful saves both gather modulation rows at these lengths.
+linears, no prefetch and zero weight cache budget. Both builds
+gathered modulation rows on hits and successful saves at these
+lengths. A [later experiment](#indexed-modulation-on-long-low-memory-cache-hits) changed hits to direct indexing.
 Disabled caching and failed writes retain scales. Performance
 priority is unchanged.
 
@@ -2157,3 +2158,58 @@ results cover three requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-read-serial.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-read-serial-v1.json)
+
+## Indexed modulation on long low-memory cache hits
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits now index the
+compact modulation table in both norms and gated residuals
+on cache hits at 1,281–1,536 combined text and vision tokens.
+This requires 1024² output, one 32×32 reference grid, blocking
+MPSGraph linears, no prefetch and zero weight cache budget.
+Successful saves at these lengths still gather modulation rows.
+Disabled caching, failed writes and performance priority are
+unchanged.
+
+We compared gathered rows (A) with direct indexing (B).
+Both builds used the gallery teapot, lettering prompts, seed 777,
+six dense PDD evaluations and FP32 VAE. Low-memory mode bypassed
+the vision and reference VAE caches. We primed one private
+modulation table per build and verified its integrity before and
+after each hit. Each edit started a fresh unprofiled process.
+Wall time includes launch, tensor hashing, the cache hit and exit.
+Priming, file checks and weight profiles ran separately.
+
+After matched warmups at each length, the order was ABBA, BAAB,
+ABBA. Values are medians of three block medians. Spread is
+max/min minus one within each arm.
+
+| Tokens | Metric | A gathered | B indexed | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 41.733 | 40.495 | −2.97% |
+| 1,281 | DiT (s) | 32.541 | 31.354 | −3.65% |
+| 1,281 | Sampled tree peak (GiB) | 6.102 | 5.903 | −3.27% |
+| 1,281 | DiT physical peak (GiB) | 6.156 | 5.844 | −5.06% |
+| 1,408 | Full edit (s) | 42.785 | 41.505 | −2.99% |
+| 1,408 | DiT (s) | 33.344 | 32.086 | −3.77% |
+| 1,408 | Sampled tree peak (GiB) | 6.162 | 5.949 | −3.45% |
+| 1,408 | DiT physical peak (GiB) | 6.158 | 5.910 | −4.04% |
+| 1,536 | Full edit (s) | 44.086 | 42.757 | −3.02% |
+| 1,536 | DiT (s) | 34.416 | 33.120 | −3.77% |
+| 1,536 | Sampled tree peak (GiB) | 6.217 | 6.002 | −3.45% |
+| 1,536 | DiT physical peak (GiB) | 6.271 | 5.945 | −5.20% |
+
+Full edits took 1.24–1.33 s less (2.97–3.02%) and DiT time fell
+3.65–3.77%. Sampled process-tree peaks fell 204–220 MiB
+(3.27–3.45%) and DiT physical peaks fell 255–334 MiB (4.04–5.20%).
+All four metrics improved in all nine interleaved blocks.
+Each median reduction exceeded the corresponding spread of
+both builds. Sampling can miss brief peaks.
+
+All 36 timed hits matched the pinned conditioning, embedding,
+noise, latent, PNG and table payload hashes. Both builds reused
+the serial projection buffers, issued 1,208 MPSGraph Q4 calls
+with individual submissions and read 65,538,003,008 logical
+weight bytes per hit. Results cover three requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-read-index.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-read-index-v1.json)

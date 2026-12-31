@@ -100,8 +100,13 @@ reduced the DiT peak by 1.19–1.29 GiB. [Cache hits](OPTIMIZATION_CAMPAIGN.md#s
 also reuse the two buffers. The measured hits read 65,538,003,008
 logical weight bytes, including 6,021,120,000 extra scale bytes.
 DiT peaks fell 1.20–1.28 GiB relative to retaining scales.
-Both paths gather modulation rows and report
-`gathered` for `norm_mode` and `gate_mode`. Above 1,536 tokens
+Both builds in that comparison gathered modulation rows.
+
+At these lengths, [hits now index the compact table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-low-memory-cache-hits)
+and report `indexed` for both `norm_mode` and `gate_mode`. With
+serial buffers in both builds, indexing reduced measured wall
+time by 2.97–3.02% and DiT peaks by 255–334 MiB. Successful saves
+still report `gathered` for both modes. Above 1,536 tokens
 both retain scales and gather modulation. These low-memory
 paths use blocking MPSGraph projections and bypass conditioning
 caches.
