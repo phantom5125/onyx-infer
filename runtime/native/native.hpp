@@ -73,8 +73,6 @@ inline PerformanceReferencePolicy performance_reference_policy(
   const bool lazy = cache_status == "disabled";
   if (!single_dit_reference_grid(grids) || (!cached && !lazy)) return {};
   if (tokens > 1536) return {};
-  // Longer fills use NAX with gathered modulation and individual submissions.
-  if (tokens > 1280) return {true, hit, hit || lazy};
   return {true, hit, !bounded_dit_reference(grids, tokens)};
 }
 

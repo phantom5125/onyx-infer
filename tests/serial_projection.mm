@@ -32,15 +32,19 @@ void check_performance_reference_policy() {
     check(fallback(performance_reference_policy({{32, 32}, {16, 64}}, 2131, status)), "different second grid");
     check(fallback(performance_reference_policy({{32, 32}, {32, 32}, {32, 32}}, 2131, status)), "third grid");
   }
-  for (const auto tokens : {1186, 1229, 1280}) {
+  for (const auto tokens : {1186, 1229, 1280, 1281, 1408, 1536}) {
     for (const std::string_view status : {"hit", "miss"}) {
       const auto policy = performance_reference_policy(one, tokens, status);
       check(policy.pipeline_long_reference, "long reference pipelines on hit and successful save");
+      check(fallback(performance_reference_policy({{16, 64}}, tokens, status)), "wrong long reference grid");
       check(policy.nax && policy.indexed == (status == "hit"), "long reference indexes only on hit");
     }
     check(!onyx::bounded_dit_reference(one, tokens), "long reference exceeds the unconditional pipeline bound");
     const auto lazy = performance_reference_policy(one, tokens, "disabled");
     check(lazy.pipeline_long_reference && lazy.nax && !lazy.indexed, "lazy reference pipelines with NAX and gathers");
+    check(fallback(performance_reference_policy(pair, tokens, "disabled")), "long lazy reference requires one grid");
+    check(fallback(performance_reference_policy({{16, 64}}, tokens, "disabled")), "wrong long lazy grid");
+    check(fallback(performance_reference_policy({}, tokens, "disabled")), "text-only long prompt");
     for (const auto* status : {"write_failed", "unavailable"}) {
       check(fallback(performance_reference_policy(one, tokens, status)), "failed caches keep individual submissions");
     }
@@ -54,30 +58,7 @@ void check_performance_reference_policy() {
       check(fallback(performance_reference_policy(one, tokens, status)), "short cache failure keeps MPSGraph");
     }
   }
-  for (const auto tokens : {1281, 1408, 1536}) {
-    const auto lazy = performance_reference_policy(one, tokens, "disabled");
-    check(lazy.nax && !lazy.indexed && lazy.pipeline_long_reference &&
-              !onyx::bounded_dit_reference(one, tokens),
-          "long lazy reference pipelines two blocks with NAX and gathered modulation");
-    const auto hit = performance_reference_policy(one, tokens, "hit");
-    check(hit.nax && hit.indexed && hit.pipeline_long_reference,
-          "long hit pipelines two blocks with NAX and indexed modulation");
-    check(fallback(performance_reference_policy({{16, 64}}, tokens, "hit")), "wrong long hit grid");
-    const auto fill = performance_reference_policy(one, tokens, "miss");
-    check(fill.nax && !fill.indexed && !fill.pipeline_long_reference,
-          "long fill uses NAX with gathered modulation and individual submissions");
-    check(fallback(performance_reference_policy({{16, 64}}, tokens, "miss")), "wrong long fill grid");
-    for (const auto* status : {"unavailable", "write_failed"}) {
-      check(fallback(performance_reference_policy(one, tokens, status)), "long cache failures keep MPSGraph");
-    }
-    check(fallback(performance_reference_policy(pair, tokens, "disabled")), "long lazy reference requires one grid");
-    check(fallback(performance_reference_policy({{16, 64}}, tokens, "disabled")), "wrong long lazy grid");
-    check(fallback(performance_reference_policy({}, tokens, "disabled")), "text-only long prompt");
-  }
   check(fallback(performance_reference_policy(one, 1537, "disabled")), "above lazy NAX limit");
-  check(fallback(performance_reference_policy({{16, 64}}, 1186, "disabled")), "different lazy grid");
-  check(fallback(performance_reference_policy(pair, 1186, "disabled")), "lazy block requires one grid");
-  check(fallback(performance_reference_policy({}, 1186, "disabled")), "lazy text-only request");
   for (const auto* status : {"disabled", "write_failed", "unavailable"}) {
     check(fallback(performance_reference_policy(pair, 2131, status)), "pair requires saved tables");
   }
