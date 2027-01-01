@@ -13,8 +13,9 @@ def main(directory: Path):
     request = json.loads((directory / "reference-request.json").read_text())
     device = mx.device_info()
     if device.get("device_name") == "Apple M5 Max" and device.get("memory_size") == 36 << 30:
-        # Bound free buffers retained between VAE tiles in this dedicated child.
-        mx.set_cache_limit(1536 << 20)
+        # Two images can reuse more free buffers while staying below the measured DiT peak.
+        limit_mib = 4096 if len(request["paths"]) == 2 else 1536
+        mx.set_cache_limit(limit_mib << 20)
     prepare(Path(request["models"]), directory, request["prompt_ids"], request["paths"], request["seed"])
 
 

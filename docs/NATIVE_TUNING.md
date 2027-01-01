@@ -58,6 +58,18 @@ bytes over retaining scales in this mode. A failed save or unavailable
 cache retains the scales. The default on-disk cache policy is unchanged.
 [Timing and footprint](OPTIMIZATION_CAMPAIGN.md#serial-dit-without-a-modulation-cache)
 
+## Reference preparation memory
+
+On M5 Max 36 GiB, `--priority low-memory` at 1024² limits MLX
+free-buffer caching in the dedicated reference worker. The
+[one-image limit](OPTIMIZATION_CAMPAIGN.md#single-reference-preparation)
+is 1,536 MiB and the [two-image limit](OPTIMIZATION_CAMPAIGN.md#two-reference-preparation)
+is 4,096 MiB. These settings only affect the child process.
+For two images the sampled tree peak fell from 12.35 to 8.14 GiB
+and full wall time increased 1.39%. The measured DiT peak stayed
+near 8.1 GiB. Compare the whole process tree when evaluating
+changes to this stage.
+
 ## DiT modulation for reference edits
 
 With `--priority low-memory`, a warm modulation table permits reuse of

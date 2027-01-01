@@ -173,12 +173,15 @@ def test_reference_posterior_cache_reuses_parameters_before_sampling(monkeypatch
     assert conditioning.posterior_identity(new_id, {"different": 1}) != new_key
 
 
-@pytest.mark.parametrize("chip,gib,limits", [
-    ("Apple M5 Max", 36, [1536 << 20]),
-    ("Apple M5 Max", 48, []),
-    ("Apple M4 Max", 36, []),
+@pytest.mark.parametrize("chip,gib,count,limits", [
+    ("Apple M5 Max", 36, 1, [1536 << 20]),
+    ("Apple M5 Max", 36, 2, [4096 << 20]),
+    ("Apple M5 Max", 48, 1, []),
+    ("Apple M5 Max", 48, 2, []),
+    ("Apple M4 Max", 36, 1, []),
+    ("Apple M4 Max", 36, 2, []),
 ])
-def test_low_memory_reference_worker(monkeypatch, tmp_path, chip, gib, limits):
+def test_low_memory_reference_worker(monkeypatch, tmp_path, chip, gib, count, limits):
     mx = pytest.importorskip("mlx.core")
     from onyx.reference import low_memory_conditioning as worker
 
@@ -186,18 +189,22 @@ def test_low_memory_reference_worker(monkeypatch, tmp_path, chip, gib, limits):
     monkeypatch.setattr(mx, "device_info", lambda: {"device_name": chip, "memory_size": gib << 30})
     monkeypatch.setattr(mx, "set_cache_limit", calls.append)
     monkeypatch.setattr(worker, "prepare", lambda *args: calls.append(args))
+    paths = ["first.jpg", "second.jpg"][:count]
     request = {
-        "models": str(tmp_path), "paths": ["single.jpg"],
+        "models": str(tmp_path), "paths": paths,
         "prompt_ids": [42, 7], "seed": 0, "vision_cache": None, "vae_cache": None,
     }
     (tmp_path / "reference-request.json").write_text(json.dumps(request))
     worker.main(tmp_path)
-    assert calls == [*limits, (tmp_path, tmp_path, [42, 7], ["single.jpg"], 0)]
+    assert calls == [*limits, (tmp_path, tmp_path, [42, 7], paths, 0)]
 
 
-def test_reference_worker_is_limited_to_single_low_memory_edits():
-    assert reference_worker("low-memory", 1, 1024, 1024) == "onyx.reference.low_memory_conditioning"
-    for priority, count in [("performance", 1), ("low-memory", 2), ("low-memory", 16), (None, 1)]:
-        assert reference_worker(priority, count, 1024, 1024) == "onyx.reference.conditioning"
-    for width, height in [(4096, 4096), (1024, 768), (768, 1024)]:
-        assert reference_worker("low-memory", 1, width, height) == "onyx.reference.conditioning"
+def test_reference_worker_is_limited_to_one_or_two_low_memory_images():
+    for count in (1, 2):
+        assert reference_worker("low-memory", count, 1024, 1024) == "onyx.reference.low_memory_conditioning"
+        for priority in ("performance", "batch", "ttft", None):
+            assert reference_worker(priority, count, 1024, 1024) == "onyx.reference.conditioning"
+        for width, height in [(4096, 4096), (1024, 768), (768, 1024)]:
+            assert reference_worker("low-memory", count, width, height) == "onyx.reference.conditioning"
+    for count in (0, 3, 16):
+        assert reference_worker("low-memory", count, 1024, 1024) == "onyx.reference.conditioning"

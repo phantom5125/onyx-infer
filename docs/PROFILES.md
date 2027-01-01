@@ -67,13 +67,22 @@ The native launcher reports `reference_vae_cache` in reference order with `hit`,
 
 ### Low-memory reference preparation
 
-In 0.6.0, a 1024² edit with one reference under
-`--priority low-memory` on M5 Max 36 GiB runs preparation in a child
-with a 1,536 MiB MLX free-buffer cache limit. The allocator can reclaim excess cached bytes on a later
-allocation. Active tensors and the full process can exceed this size.
-Other output sizes, multiple references and other priorities keep their
-existing settings. The parent and native stages are unaffected. The child receives the same
-prompt tokens, image path and seed. [Measurements and tradeoffs](OPTIMIZATION_CAMPAIGN.md#single-reference-preparation)
+For 1024² output on M5 Max 36 GiB, `--priority low-memory`
+limits how much memory MLX can keep in free buffers during
+reference preparation. The limit depends on the image count.
+
+| References | MLX free-buffer limit | Sampled full-edit peak | Full wall change |
+| --- | ---: | ---: | ---: |
+| [One](OPTIMIZATION_CAMPAIGN.md#single-reference-preparation) | 1,536 MiB | 12.16 → 6.03 GiB | +0.56 s |
+| [Two](OPTIMIZATION_CAMPAIGN.md#two-reference-preparation) | 4,096 MiB | 12.35 → 8.14 GiB | +0.93 s |
+
+Each row compares the limited worker with its own baseline.
+The one-image edit used a warm modulation cache. The two-image
+edit disabled it. The allocator can reclaim excess cached bytes
+on later allocations. Active tensors and total memory can exceed
+the limit. Only the preparation child changes its allocator
+settings. Other counts, resolutions, priorities and devices keep
+their existing settings.
 
 ## DiT numerical paths
 

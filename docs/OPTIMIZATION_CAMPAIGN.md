@@ -558,9 +558,11 @@ warm modulation table, one gallery teapot image and seed 42.
 All three interleaved blocks reduced the full peak. All 12 timed
 edits matched the conditioning, embeddings, noise, latent and PNG.
 The memory savings cost about 0.56 s per edit. Forcing this limit
-on two images added about 1.3 s in isolated checks. Multi-image
-requests retain their existing policy. On a 4096² edit the DiT peak
-exceeded 12.9 GiB, so that resolution also keeps the original worker.
+on two images added about 1.3 s in isolated checks. A later
+[two-reference study](#two-reference-preparation) tested a larger
+free-buffer limit. Three or more images keep the standard worker.
+On a 4096² edit the DiT peak exceeded 12.9 GiB, so that resolution
+also keeps the original worker.
 
 [Procedure and scope](../kernel-agent/contract-reference-preparation.md) ·
 [Raw measurements](../benchmarks/results/m5-max-36gb-reference-preparation-v1.json)
@@ -2387,3 +2389,52 @@ bytes per edit. Results cover three requests on one device.
 
 [Contract, probes and controls](../kernel-agent/contract-long-off-index.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-off-index-v1.json)
+
+## Two-reference preparation
+
+For a 1024² H3 W4S64 edit with two references and low-memory
+priority on M5 Max 36 GiB, the reference worker now limits the
+MLX free-buffer cache to 4,096 MiB. This setting applies only
+to that child. Active allocations and total footprint can exceed
+the limit. The single-reference limit remains 1,536 MiB.
+
+In a separate diagnostic edit, the reference worker accounted
+for 12.199 GiB of the 12.272 GiB sampled peak. After the second
+VAE encode, MLX reported 1.414 GiB active and 10.295 GiB cached
+in the stock worker. Of four limits tested in both orders,
+4,096 MiB was the largest that kept both worker peaks below
+the previous 8.190 GiB DiT peak.
+
+We compared the standard worker (A) with the limited worker (B)
+on the seed-42 teapot prompt, gallery teapot first and Moka pot
+second. Both used uncached references, disabled modulation caching,
+six dense PDD evaluations, FP32 VAE and identical native binaries.
+Isolated and full runs each used fresh processes, a warmup per
+arm and ABBA, BAAB, ABBA. Values are medians of three block
+medians.
+
+| Metric | A standard | B limited | Change |
+| --- | ---: | ---: | ---: |
+| Isolated physical peak (GiB) | 12.276 | 6.925 | −43.59% |
+| Isolated wall (s) | 2.684 | 3.412 | +27.12% |
+| Full sampled tree peak (GiB) | 12.349 | 8.144 | −34.05% |
+| Full wall (s) | 66.656 | 67.584 | +1.39% |
+| Preparation in full edit (s) | 3.000 | 3.756 | +25.22% |
+| DiT physical peak (GiB) | 8.104 | 8.130 | +0.32% |
+| DiT wall (s) | 55.682 | 55.849 | +0.30% |
+
+The full edit used 4.21 GiB less at the sampled peak and took
+0.93 s longer. Both peak reductions exceeded the corresponding
+spreads, with lower peaks in every block. The 1.39% wall increase
+was within the 2% low-memory budget. The isolated worker was
+0.73 s slower. The full edit includes launch, tensor hashing and
+exit. Tree sampling can miss short peaks. These timings cover one
+request on one device.
+
+All 12 timed edits matched the pinned nine conditioning tensors,
+tokens, embedding, noise, latent and PNG. Each kept individual
+submissions, 1,208 MPSGraph Q4 calls and 85,658,962,496 logical
+DiT weight bytes. The DiT peak now sits close to the overall peak.
+
+[Contract, screen and controls](../kernel-agent/contract-pair-preparation.md) ·
+[Raw measurements and hashes](../benchmarks/results/m5-max-36gb-pair-preparation-v1.json)
