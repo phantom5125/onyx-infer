@@ -39,7 +39,7 @@ DIT_ATTENTION_MODES = ("dense", "block-sparse")
 
 def reference_worker(priority: str | None, reference_count: int, width: int, height: int) -> str:
     # Keep the source-hashed performance cache implementation unchanged.
-    if priority == "low-memory" and reference_count == 1 and width == height == 1024:
+    if priority == "low-memory" and reference_count in (1, 2) and width == height == 1024:
         return "onyx.reference.low_memory_conditioning"
     return "onyx.reference.conditioning"
 
