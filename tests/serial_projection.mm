@@ -84,25 +84,17 @@ void check_serial_policy() {
   }
   const std::vector<onyx::ReferenceGrid> one{{32, 32}};
   for (const std::string_view status : {"hit", "miss", "disabled"}) {
-    for (const auto tokens : {1100, 1185, 1186, 1229, 1280}) {
+    for (const auto tokens : {1100, 1185, 1186, 1229, 1280, 1281, 1408, 1536}) {
       check(allows_serial_dit_reuse(one, tokens, status), "single reference reuses serial buffers");
       check(allows_serial_reference_indexing(one, tokens, status),
             "single reference indexes loaded, saved and in-memory tables");
-    }
-    for (const auto tokens : {1281, 1408, 1536}) {
-      check(allows_serial_dit_reuse(one, tokens, status),
-            "long hits, successful saves and disabled caching reuse serial buffers");
-      check(allows_serial_reference_indexing(one, tokens, status) == (status == "hit" || status == "miss"),
-            "long cache hits and successful saves index modulation");
-      check(!allows_serial_reference_indexing({{16, 64}}, tokens, status), "wrong long indexing grid");
-      check(!allows_serial_dit_reuse({{16, 64}}, tokens, status), "wrong long reference grid");
+      check(!allows_serial_reference_indexing({{16, 64}}, tokens, status), "wrong indexing grid");
+      check(!allows_serial_dit_reuse({{16, 64}}, tokens, status), "different grid with equal area");
     }
     check(!allows_serial_dit_reuse(one, 1537, status), "above serial reuse limit");
     check(!allows_serial_reference_indexing(one, 1537, status), "above serial indexing limit");
     check(!allows_serial_reference_indexing({}, 69, status), "no reference");
-    check(!allows_serial_reference_indexing({{16, 64}}, 1186, status), "different grid");
     check(!allows_serial_reference_indexing(pair, 2131, status), "two references gather");
-    check(!allows_serial_dit_reuse({{16, 64}}, 1100, status), "different grid with equal area");
     check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
   }
   for (const auto tokens : {1100, 1185, 1186, 1229, 1280, 1281, 1408, 1536, 1537}) {

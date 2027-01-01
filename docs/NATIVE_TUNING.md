@@ -114,17 +114,21 @@ paths use blocking MPSGraph projections and bypass conditioning
 caches.
 
 With `--no-modulation-cache` and the same low-memory settings,
-one 32×32 grid reuses both projection buffers through 1,536
-combined tokens. The runtime computes tables before sampling
-and reports `disabled` for the cache. Rereading main scales
-adds 6,021,120,000 logical bytes per edit.
+one 32×32 grid reuses both projection buffers and indexes the
+in-memory table through 1,536 combined tokens. The runtime computes
+tables before sampling and reports `disabled` for the cache.
+Both `norm_mode` and `gate_mode` report `indexed`. Rereading main
+scales adds 6,021,120,000 logical bytes per edit.
 
-- [Through 1,280 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled),
-  both `norm_mode` and `gate_mode` report `indexed` for
-  [direct access to the in-memory table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode).
-- [At 1,281–1,536 tokens](OPTIMIZATION_CAMPAIGN.md#serial-buffers-for-long-edits-with-modulation-caching-disabled),
-  both report `gathered`. Reusing buffers reduced measured DiT
-  peaks by 1.17–1.26 GiB and wall time by 4.17–4.44%.
+We measured [buffer reuse](OPTIMIZATION_CAMPAIGN.md#serial-buffers-with-modulation-caching-disabled)
+and [direct indexing](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-with-caching-disabled-in-low-memory-mode)
+separately through 1,280 tokens. At 1,281–1,536 tokens,
+[buffer reuse](OPTIMIZATION_CAMPAIGN.md#serial-buffers-for-long-edits-with-modulation-caching-disabled)
+reduced measured DiT peaks by 1.17–1.26 GiB and wall time by
+4.17–4.44%. With reuse enabled on both builds,
+[direct indexing](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-long-edits-with-caching-disabled)
+reduced measured wall time by 2.99–3.25% and DiT peaks by
+310–332 MiB without changing logical weight reads.
 
 Longer requests, other grids, multiple references and larger
 outputs keep the original scale retention policy.
