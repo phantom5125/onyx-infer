@@ -515,9 +515,9 @@ On M5 Max 36 GiB, low-memory 1024² edits with one 32×32 reference
 grid and at most 1,185 conditioning tokens can reuse the same two
 serial projection buffers on a modulation cache hit. Vision and VAE
 conditioning run for each request. A [later study](#serial-buffers-on-single-reference-fills)
-extends reuse to successful first fills. [Longer hits](#serial-buffers-on-longer-low-memory-hits)
-also reuse buffers through 1,280 tokens. [Explicitly disabled
-caching](#serial-buffers-with-modulation-caching-disabled) now permits reuse over the same range.
+extends reuse to successful first fills. Subsequent measurements
+extended reuse through 1,536 tokens on [hits](#serial-projection-buffers-on-long-low-memory-cache-hits)
+and [with caching disabled](#serial-buffers-for-long-edits-with-modulation-caching-disabled).
 Other reference shapes and multiple images retain scales.
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
@@ -1308,7 +1308,8 @@ at 1024² now reuse serial projection buffers through 1,280
 combined tokens with `--no-modulation-cache`. Both arms computed
 tables in memory before sampling and used gathered modulation,
 blocking MPSGraph Q4 projections and no prefetch. A [later study](#indexed-modulation-with-caching-disabled-in-low-memory-mode)
-changed how these edits read the tables.
+changed how these edits read the tables. A [separate comparison](#serial-buffers-for-long-edits-with-modulation-caching-disabled)
+extended buffer reuse through 1,536 tokens.
 
 | Tokens | Metric | A retain | B reuse | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -2054,8 +2055,9 @@ no prefetch and zero weight cache budget. Both builds gathered
 modulation rows and retained scales on hits. Later experiments
 extended [buffer reuse to hits](#serial-projection-buffers-on-long-low-memory-cache-hits)
 and [direct indexing to saves](#indexed-modulation-on-long-low-memory-cache-fills).
-Disabled caching and failed saves at these lengths keep the
-scales. Performance priority is unchanged.
+Both builds retained scales with caching disabled and after failed
+saves. [A later study](#serial-buffers-for-long-edits-with-modulation-caching-disabled) extended reuse to explicitly
+disabled caching. Failed writes and performance priority are unchanged.
 
 We compared retained main scales (A) with serial buffer reuse (B).
 Both builds used the gallery teapot, lettering prompts, seed 777,
@@ -2112,8 +2114,8 @@ serial weight and scale buffers on modulation cache hits at
 linears, no prefetch and zero weight cache budget. Both builds
 gathered modulation rows on hits and successful saves at these
 lengths. A [later experiment](#indexed-modulation-on-long-low-memory-cache-hits) changed hits to direct indexing.
-Disabled caching and failed writes retain scales. Performance
-priority is unchanged.
+Both builds retained scales with caching disabled and after
+failed writes. Performance priority is unchanged.
 
 We compared retained main scales (A) with serial buffer reuse (B).
 Both builds used the gallery teapot, lettering prompts, seed 777,
@@ -2273,3 +2275,60 @@ and output hashes.
 
 [Contract, probes and controls](../kernel-agent/contract-long-save-index.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-save-index-v1.json)
+
+## Serial buffers for long edits with modulation caching disabled
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with
+`--no-modulation-cache` now reuse the existing weight and scale
+buffers at 1,281–1,536 combined text and vision tokens. This
+requires 1024² output, one 32×32 reference grid, blocking
+MPSGraph linears, no prefetch and zero weight cache budget.
+The runtime still computes the compact tables before sampling
+and gathers modulation rows at these lengths. Hits, saves,
+cache failures and performance priority are unchanged.
+
+We compared retained main scales and fresh projection buffers
+(A) with serial buffer reuse (B). Both builds used the gallery
+teapot, lettering prompts, seed 777, six dense PDD evaluations
+and FP32 VAE. Low-memory mode bypassed the vision and reference
+VAE caches. Each edit started a fresh unprofiled process. Wall
+time includes launch, tensor hashing and exit. Weight profiles
+ran separately.
+
+After matched warmups at each length, the order was ABBA, BAAB,
+ABBA. Values are medians of three block medians. Spread is
+max/min minus one within each arm.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 49.300 | 47.134 | −4.39% |
+| 1,281 | DiT (s) | 39.913 | 37.814 | −5.26% |
+| 1,281 | Sampled tree peak (GiB) | 7.387 | 6.179 | −16.35% |
+| 1,281 | DiT physical peak (GiB) | 7.369 | 6.181 | −16.12% |
+| 1,408 | Full edit (s) | 50.372 | 48.270 | −4.17% |
+| 1,408 | DiT (s) | 40.794 | 38.624 | −5.32% |
+| 1,408 | Sampled tree peak (GiB) | 7.455 | 6.227 | −16.48% |
+| 1,408 | DiT physical peak (GiB) | 7.484 | 6.228 | −16.78% |
+| 1,536 | Full edit (s) | 51.848 | 49.544 | −4.44% |
+| 1,536 | DiT (s) | 41.891 | 39.719 | −5.19% |
+| 1,536 | Sampled tree peak (GiB) | 7.516 | 6.288 | −16.33% |
+| 1,536 | DiT physical peak (GiB) | 7.530 | 6.356 | −15.59% |
+
+DiT physical peaks fell 1.17–1.26 GiB (15.59–16.78%) and sampled
+process-tree peaks fell 1.21–1.23 GiB (16.33–16.48%).
+Full edits took 2.10–2.30 s less (4.17–4.44%) and DiT time fell
+5.19–5.32%. All four metrics improved in all nine interleaved
+blocks. Each median reduction exceeded the corresponding spread
+of both builds. Sampling can miss brief peaks.
+
+All 36 timed edits matched pinned conditioning, embedding,
+noise, latent and PNG hashes. Each ran 1,208 MPSGraph Q4 calls
+with individual submissions and used gathered modulation.
+Logical weight reads rose from 85,658,962,496 to 91,680,082,496
+bytes per edit. Rereading main scales across the five later
+passes adds 6,021,120,000 bytes. Physical storage traffic and
+latency depend on the OS file cache. Results cover three
+requests on one device.
+
+[Contract, projections and controls](../kernel-agent/contract-long-off-serial.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-off-serial-v1.json)

@@ -79,13 +79,13 @@ inline PerformanceReferencePolicy performance_reference_policy(
 inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int64_t tokens,
                                     std::string_view cache_status) {
   if (cache_status != "hit" && cache_status != "miss" && cache_status != "disabled") return false;
-  const int64_t limit = cache_status == "disabled" ? 1280 : 1536;
-  return grids.empty() || (single_dit_reference_grid(grids) && tokens <= limit);
+  return grids.empty() || (single_dit_reference_grid(grids) && tokens <= 1536);
 }
 
 inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
                                               int64_t tokens, std::string_view cache_status) {
-  // With caching disabled, low-memory mode still prepares the compact tables before sampling.
+  // Longer edits with caching disabled reuse projection buffers but still gather rows.
+  if (cache_status == "disabled" && tokens > 1280) return false;
   return !grids.empty() && allows_serial_dit_reuse(grids, tokens, cache_status);
 }
 
