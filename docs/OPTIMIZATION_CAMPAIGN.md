@@ -1395,6 +1395,7 @@ The runtime computes the tables before sampling. Both norms and
 gated residuals read them directly, avoiding six expanded tensors
 per block. Modulation caching stays disabled. This requires serial
 MPSGraph Q4 projections, no prefetch and zero weight cache budget.
+A [later study](#indexed-modulation-for-long-edits-with-caching-disabled) extended indexing through 1,536 tokens.
 
 | Tokens | Metric | A gather | B index | Change |
 | ---: | --- | ---: | ---: | ---: |
@@ -2283,9 +2284,10 @@ On M5 Max 36 GiB, H3 W4S64 low-memory edits with
 buffers at 1,281–1,536 combined text and vision tokens. This
 requires 1024² output, one 32×32 reference grid, blocking
 MPSGraph linears, no prefetch and zero weight cache budget.
-The runtime still computes the compact tables before sampling
-and gathers modulation rows at these lengths. Hits, saves,
-cache failures and performance priority are unchanged.
+Both builds computed the compact tables before sampling and
+gathered modulation rows at these lengths. A [later comparison](#indexed-modulation-for-long-edits-with-caching-disabled)
+enabled direct indexing. Hits, saves, cache failures and
+performance priority are unchanged.
 
 We compared retained main scales and fresh projection buffers
 (A) with serial buffer reuse (B). Both builds used the gallery
@@ -2332,3 +2334,56 @@ requests on one device.
 
 [Contract, projections and controls](../kernel-agent/contract-long-off-serial.md) ·
 [Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-off-serial-v1.json)
+
+## Indexed modulation for long edits with caching disabled
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with
+`--no-modulation-cache` now index the in-memory modulation table
+in both norms and gated residuals at 1,281–1,536 combined text
+and vision tokens. This requires 1024² output, one 32×32
+reference grid, blocking MPSGraph linears, no prefetch and zero
+weight cache budget. The runtime computes tables before sampling.
+Cache hits, successful saves, failed writes and performance
+priority are unchanged.
+
+We compared gathered rows (A) with direct indexing (B).
+Both builds used the gallery teapot, lettering prompts, seed 777,
+six dense PDD evaluations and FP32 VAE. Low-memory mode bypassed the vision and reference
+VAE caches. Each edit started a fresh unprofiled process. Wall
+time includes launch, tensor hashing and exit. Weight profiles
+ran separately.
+
+After matched warmups at each length, the order was ABBA, BAAB,
+ABBA. Values are medians of three block medians. Spread is
+max/min minus one within each arm.
+
+| Tokens | Metric | A gathered | B indexed | Change |
+| ---: | --- | ---: | ---: | ---: |
+| 1,281 | Full edit (s) | 47.177 | 45.767 | −2.99% |
+| 1,281 | DiT (s) | 37.860 | 36.403 | −3.85% |
+| 1,281 | Sampled tree peak (GiB) | 6.188 | 5.984 | −3.31% |
+| 1,281 | DiT physical peak (GiB) | 6.226 | 5.922 | −4.87% |
+| 1,408 | Full edit (s) | 48.246 | 46.677 | −3.25% |
+| 1,408 | DiT (s) | 38.598 | 37.138 | −3.78% |
+| 1,408 | Sampled tree peak (GiB) | 6.242 | 6.016 | −3.62% |
+| 1,408 | DiT physical peak (GiB) | 6.274 | 5.958 | −5.04% |
+| 1,536 | Full edit (s) | 49.616 | 48.016 | −3.22% |
+| 1,536 | DiT (s) | 39.708 | 38.131 | −3.97% |
+| 1,536 | Sampled tree peak (GiB) | 6.294 | 6.086 | −3.31% |
+| 1,536 | DiT physical peak (GiB) | 6.352 | 6.028 | −5.10% |
+
+Full edits took 1.41–1.60 s less (2.99–3.25%) and DiT time fell
+3.78–3.97%. Sampled process-tree peaks fell 210–231 MiB
+(3.31–3.62%) and DiT physical peaks fell 310–332 MiB (4.87–5.10%).
+All four metrics improved in all nine interleaved blocks.
+Each median reduction exceeded the corresponding spread of
+both builds. Sampling can miss brief peaks.
+
+All 36 timed edits matched the pinned conditioning, embedding,
+noise, latent and PNG hashes. Both builds reused
+serial projection buffers, issued 1,208 MPSGraph Q4 calls with
+individual submissions and read 91,680,082,496 logical weight
+bytes per edit. Results cover three requests on one device.
+
+[Contract, probes and controls](../kernel-agent/contract-long-off-index.md) ·
+[Prompts, timings and exclusions](../benchmarks/results/m5-max-36gb-long-off-index-v1.json)

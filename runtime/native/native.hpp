@@ -84,8 +84,6 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
 
 inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
                                               int64_t tokens, std::string_view cache_status) {
-  // Longer edits with caching disabled reuse projection buffers but still gather rows.
-  if (cache_status == "disabled" && tokens > 1280) return false;
   return !grids.empty() && allows_serial_dit_reuse(grids, tokens, cache_status);
 }
 
