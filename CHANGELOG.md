@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with one 32×32 grid now [index the modulation table after a successful save](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-low-memory-cache-fills) at 1,281–1,536 combined tokens. Measured wall time fell 2.33–2.80% and DiT physical peaks fell 318–357 MiB.
+
 - On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with one 32×32 grid now [index the modulation table on hits](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-long-low-memory-cache-hits) at 1,281–1,536 combined tokens. Measured wall time fell 2.97–3.02% and DiT physical peaks fell 255–334 MiB.
 
 - On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with one 32×32 grid now [reuse DiT projection buffers on modulation hits](docs/OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-long-low-memory-cache-hits) at 1,281–1,536 combined tokens. DiT peaks fell 16.05–17.23% and wall time fell 5.12–5.38% in the measured edits. Rereading scales adds 6,021,120,000 logical bytes per hit.
