@@ -518,7 +518,8 @@ conditioning run for each request. A [later study](#serial-buffers-on-single-ref
 extends reuse to successful first fills. Subsequent measurements
 extended reuse through 1,536 tokens on [hits](#serial-projection-buffers-on-long-low-memory-cache-hits)
 and [with caching disabled](#serial-buffers-for-long-edits-with-modulation-caching-disabled).
-Other reference shapes and multiple images retain scales.
+For [two references](#serial-buffers-for-two-references-with-modulation-caching-disabled),
+serial reuse requires explicitly disabled modulation caching.
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
 | --- | ---: | ---: | ---: |
@@ -927,9 +928,9 @@ noise, latent and PNG hashes. Tree sampling can miss short peaks.
 The five later passes reread 6,021,120,000 logical scale bytes in
 total. File cache and storage performance may affect latency. The
 timings cover one edit on this machine. A [later comparison](#serial-buffers-with-modulation-caching-disabled)
-covers disabled caching. Failed writes, unavailable caches,
-multiple references, other grids and higher
-resolutions retain the previous behavior. A [separate study](#serial-buffers-on-longer-low-memory-fills)
+covers disabled caching. For successful saves, multiple references,
+other grids and higher resolutions retain the previous behavior.
+Failed writes and unavailable caches also retain scales. A [separate study](#serial-buffers-on-longer-low-memory-fills)
 covers successful saves at 1,186–1,280 tokens. A [later comparison](#serial-projection-buffers-on-long-low-memory-cache-fills)
 extends reuse to successful saves at 1,281–1,536 tokens.
 
@@ -2434,7 +2435,65 @@ request on one device.
 All 12 timed edits matched the pinned nine conditioning tensors,
 tokens, embedding, noise, latent and PNG. Each kept individual
 submissions, 1,208 MPSGraph Q4 calls and 85,658,962,496 logical
-DiT weight bytes. The DiT peak now sits close to the overall peak.
+DiT weight bytes. The DiT peak was close to the overall peak.
+A [follow-up study](#serial-buffers-for-two-references-with-modulation-caching-disabled)
+changed DiT buffer reuse while keeping this worker fixed.
 
 [Contract, screen and controls](../kernel-agent/contract-pair-preparation.md) ·
 [Raw measurements and hashes](../benchmarks/results/m5-max-36gb-pair-preparation-v1.json)
+
+## Serial buffers for two references with modulation caching disabled
+
+On M5 Max 36 GiB, 1024² H3 W4S64 low-memory edits with
+`--no-modulation-cache` now reuse the serial DiT weight and scale
+buffers for two 32×32 grids through 2,216 combined text and vision
+tokens. This requires individual blocking MPSGraph projections,
+no prefetch and a zero weight cache budget. Both normalization
+and gated residuals still gather modulation rows. Cache hits,
+successful saves, failed writes, other image counts and
+performance priority keep their previous behavior.
+
+We compared fresh projection buffers with retained main scales
+(A) against serial buffer reuse (B). The teapot prompt used the
+gallery teapot then Moka pot, seed 42 (2,131 tokens). The lettering
+prompt used Moka pot then teapot, seed 777 (2,216 tokens). Both
+builds used the same 4,096 MiB MLX free-buffer limit, bypassed
+conditioning caches, eager modulation, six dense PDD evaluations
+and FP32 VAE.
+
+Each length used a warmup per build followed by ABBA, BAAB, ABBA.
+Each unprofiled edit ran in a fresh process. Full time includes
+launch, tensor hashing and exit. Values are medians of three block
+medians. Spread is max/min minus one within each build.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change | Spread A / B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,131 | Full edit (s) | 69.537 | 66.863 | −3.85% | 0.46% / 0.13% |
+| 2,131 | DiT (s) | 57.476 | 54.979 | −4.34% | 0.08% / 0.33% |
+| 2,131 | Preparation (s) | 3.909 | 3.843 | −1.68% | 1.66% / 1.21% |
+| 2,131 | Sampled tree peak (GiB) | 8.153 | 6.939 | −14.88% | 0.56% / 0.56% |
+| 2,131 | DiT physical peak (GiB) | 8.121 | 6.917 | −14.82% | 1.30% / 0.94% |
+| 2,216 | Full edit (s) | 70.414 | 67.789 | −3.73% | 1.46% / 0.94% |
+| 2,216 | DiT (s) | 58.470 | 55.793 | −4.58% | 1.58% / 1.02% |
+| 2,216 | Preparation (s) | 3.920 | 3.856 | −1.62% | 2.60% / 1.89% |
+| 2,216 | Sampled tree peak (GiB) | 8.204 | 6.988 | −14.83% | 0.55% / 0.74% |
+| 2,216 | DiT physical peak (GiB) | 8.208 | 6.957 | −15.25% | 1.73% / 0.89% |
+
+The sampled process-tree peak fell 1.21–1.22 GiB and DiT physical
+peak fell 1.20–1.25 GiB. Full wall time fell 2.62–2.67 s and DiT
+time fell 4.34–4.58%. Both peaks and both times improved in every
+block. Each median reduction exceeded both corresponding spreads.
+Preparation used the same code in both builds. Independent peak
+sampling can miss short spikes, so the tree estimate can be
+slightly below the DiT value.
+
+All 24 timed edits matched pinned tokens, conditioning, embedding,
+noise, latent and PNG hashes. Each ran 1,208 MPSGraph Q4 calls.
+DiT logical weight reads rose from 85,658,962,496 to 91,680,082,496
+bytes. Rereading scales on five later passes adds 6,021,120,000
+logical bytes per edit. Physical storage traffic and latency
+depend on the OS file cache. These results cover two requests
+on one machine.
+
+[Contract and reproduction](../kernel-agent/contract-pair-off-serial.md) ·
+[Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-off-serial-v1.json)
