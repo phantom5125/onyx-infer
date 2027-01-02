@@ -2570,9 +2570,11 @@ On M5 Max 36 GiB, H3 W4S64 low-memory edits with two 32×32
 reference grids now reuse the serial DiT weight and scale buffers
 on a modulation cache hit through 2,216 combined text and vision
 tokens. This requires 1024² output, individual blocking MPSGraph
-projections, no prefetch and zero weight cache budget. Hits still
-gather modulation rows. Successful saves, cache failures, disabled
-caching, other reference counts and performance are unchanged.
+projections, no prefetch and zero weight cache budget. Both
+builds gathered modulation rows on hits in this comparison.
+A [later study](#indexed-modulation-on-two-reference-low-memory-cache-hits)
+enabled indexing. This experiment preserved successful saves,
+cache failures, disabled caching, other counts and performance.
 
 We compared fresh projection buffers with retained main scales
 (A) against serial reuse (B). We primed a private directory per
@@ -2620,3 +2622,70 @@ machine.
 
 [Contract and reproduction](../kernel-agent/contract-pair-hit-serial.md) ·
 [Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-hit-serial-v1.json)
+
+## Indexed modulation on two-reference low-memory cache hits
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with two 32×32
+reference grids now index the saved BF16 modulation table in
+both norms and gated residuals on a cache hit. This requires
+1024² output, at most 2,216 combined text and vision tokens,
+individual blocking MPSGraph submissions, no prefetch and zero
+weight cache budget. Successful saves, failed writes, disabled
+caching, other image counts and performance priority are unchanged.
+
+We compared gathered rows (A) with direct indexing (B), keeping
+serial projection buffers on both builds. We primed a private
+directory per build with the teapot prompt, gallery teapot then
+Moka pot and seed 42. Each build reopened its own file for that
+request (2,131 tokens) and the lettering prompt with Moka pot
+then teapot and seed 777 (2,216 tokens). Both builds used a
+4,096 MiB MLX free-buffer limit during preparation, bypassed vision
+and reference VAE caches, six dense PDD evaluations and FP32 VAE.
+
+Each length used a warmup per build followed by ABBA, BAAB, ABBA
+in fresh unprofiled processes. Full time includes launch, tensor
+hashing and exit. We checked cache file integrity outside the
+timed region. Values are medians of three block medians.
+Spread is max/min minus one within each build.
+
+| Tokens | Metric | A gathered | B indexed | Change | Spread A / B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,131 | Full edit (s) | 62.099 | 60.200 | −3.06% | 0.10% / 0.52% |
+| 2,131 | DiT (s) | 50.285 | 48.414 | −3.72% | 0.22% / 0.55% |
+| 2,131 | Preparation (s) | 3.796 | 3.737 | −1.56% | 2.45% / 1.49% |
+| 2,131 | Sampled tree peak (GiB) | 6.901 | 6.791 | −1.59% | 0.45% / 0.49% |
+| 2,131 | DiT physical peak (GiB) | 6.860 | 6.523 | −4.92% | 1.59% / 1.00% |
+| 2,216 | Full edit (s) | 62.846 | 61.007 | −2.93% | 0.13% / 0.19% |
+| 2,216 | DiT (s) | 50.967 | 49.135 | −3.60% | 0.04% / 0.14% |
+| 2,216 | Preparation (s) | 3.808 | 3.783 | −0.66% | 2.10% / 0.77% |
+| 2,216 | Sampled tree peak (GiB) | 6.909 | 6.885 | −0.34% | 0.64% / 1.89% |
+| 2,216 | DiT physical peak (GiB) | 6.877 | 6.534 | −4.99% | 0.51% / 0.41% |
+
+Full wall time fell 1.84–1.90 s (2.93–3.06%) and DiT time fell
+3.60–3.72%. Both times improved in all six blocks with median
+reductions above both corresponding spreads. DiT physical peaks
+fell 346–351 MiB. The sampled process-tree peak fell 112 MiB at
+2,131 tokens. At 2,216 tokens the 24 MiB (0.34%) difference was
+smaller than the spread of either build. Tree sampling can miss
+short peaks. These results cover two requests on one device.
+
+All 24 timed hits matched pinned tokens, conditioning, embedding,
+noise, latent, PNG and table payload hashes. Both builds issued
+1,208 MPSGraph Q4 calls and read 65,538,003,008 logical DiT
+weight bytes per hit. Separate 2,131-token profiles confirmed
+1,200 main weight reads and 1,200 main scale reads on each build.
+
+Direct indexing avoids six expanded BF16 outputs per block.
+The operator probe measures both norms and gated residuals,
+excluding attention, projections and weight reads. All four
+outputs matched bitwise at both shapes. Avoided output counts
+six tensors of shape [rows, 5376] per block. Physical memory
+depends on tensor lifetimes and allocator reuse.
+
+| Rows | A gathered (ms) | B indexed (ms) | Change | Avoided output (MiB) |
+| ---: | ---: | ---: | ---: | ---: |
+| 5,203 | 13.151 | 8.234 | −37.39% | 320.11 |
+| 5,288 | 13.720 | 8.256 | −39.83% | 325.34 |
+
+[Contract and reproduction](../kernel-agent/contract-pair-hit-index.md) ·
+[Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-hit-index-v1.json)

@@ -157,11 +157,16 @@ logical weight reads.
 
 [Two-reference cache hits](OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-two-reference-modulation-cache-hits)
 also reuse both buffers through 2,216 tokens under the same
-low-memory settings. Both `norm_mode` and `gate_mode` report
-`gathered`. Rereading scales on five later passes adds
+low-memory settings. Both builds in the buffer comparison gathered
+modulation rows. Rereading scales on five later passes adds
 6,021,120,000 logical bytes for a total of 65,538,003,008 per
 hit. Measured DiT peaks fell 1.18–1.36 GiB and full wall time
 fell 3.90–4.04%. File cache state can affect latency.
+
+Within these limits, two-reference hits now [index the saved table](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-on-two-reference-low-memory-cache-hits).
+Both `norm_mode` and `gate_mode` report `indexed`. With serial buffers
+in both builds, indexing reduced measured wall time by 2.93–3.06%
+and DiT physical peaks by 346–351 MiB. Logical reads were unchanged.
 
 Two-reference saves retain scales. Requests above the
 respective token limits, other grids, three or more references
