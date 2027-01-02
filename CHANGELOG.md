@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with two 32×32 grids [reuse DiT projection buffers](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-for-two-references-with-modulation-caching-disabled) through 2,216 combined tokens with `--no-modulation-cache`. Sampled process-tree peaks fell 14.83–14.88% and wall time fell 3.73–3.85%. Each edit reads 6,021,120,000 additional logical scale bytes.
+
 - On M5 Max 36 GiB, 1024² low-memory edits with two references now [limit MLX free-buffer retention during preparation](docs/OPTIMIZATION_CAMPAIGN.md#two-reference-preparation). The measured edit used 4.21 GiB less at the sampled peak and took 0.93 s longer.
 
 - On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with one 32×32 grid now [index the in-memory modulation table](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-long-edits-with-caching-disabled) at 1,281–1,536 combined tokens with caching disabled. Measured wall time fell 2.99–3.25% and DiT physical peaks fell 310–332 MiB.

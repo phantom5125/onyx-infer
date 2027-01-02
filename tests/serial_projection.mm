@@ -94,8 +94,16 @@ void check_serial_policy() {
     check(!allows_serial_dit_reuse(one, 1537, status), "above serial reuse limit");
     check(!allows_serial_reference_indexing(one, 1537, status), "above serial indexing limit");
     check(!allows_serial_reference_indexing({}, 69, status), "no reference");
-    check(!allows_serial_reference_indexing(pair, 2131, status), "two references gather");
-    check(!allows_serial_dit_reuse(pair, 2131, status), "two references");
+  }
+  for (const std::string_view status : {"hit", "miss", "disabled", "write_failed", "unavailable"}) {
+    for (const auto tokens : {2131, 2216, 2217}) {
+      check(allows_serial_dit_reuse(pair, tokens, status) == (status == "disabled" && tokens <= 2216),
+            "only bounded uncached pairs reuse serial buffers");
+      check(!allows_serial_reference_indexing(pair, tokens, status), "two references gather");
+    }
+    check(!allows_serial_dit_reuse({{16, 64}, {32, 32}}, 2131, status), "wrong first grid");
+    check(!allows_serial_dit_reuse({{32, 32}, {64, 16}}, 2131, status), "wrong second grid");
+    check(!allows_serial_dit_reuse({{32, 32}, {32, 32}, {32, 32}}, 2131, status), "third grid");
   }
   for (const auto tokens : {1100, 1185, 1186, 1229, 1280, 1281, 1408, 1536, 1537}) {
     for (const auto* status : {"write_failed", "unavailable"}) {
