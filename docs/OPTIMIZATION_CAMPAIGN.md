@@ -2448,8 +2448,9 @@ On M5 Max 36 GiB, 1024² H3 W4S64 low-memory edits with
 `--no-modulation-cache` now reuse the serial DiT weight and scale
 buffers for two 32×32 grids through 2,216 combined text and vision
 tokens. This requires individual blocking MPSGraph projections,
-no prefetch and a zero weight cache budget. Both normalization
-and gated residuals still gather modulation rows. Cache hits,
+no prefetch and a zero weight cache budget. Both builds gathered
+modulation rows in this comparison. A [later study](#indexed-modulation-for-two-references-with-caching-disabled)
+enabled indexing with the same buffers. Cache hits,
 successful saves, failed writes, other image counts and
 performance priority keep their previous behavior.
 
@@ -2497,3 +2498,67 @@ on one machine.
 
 [Contract and reproduction](../kernel-agent/contract-pair-off-serial.md) ·
 [Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-off-serial-v1.json)
+
+## Indexed modulation for two references with caching disabled
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with two 32×32
+reference grids and `--no-modulation-cache` now index the compact
+BF16 table in both normalization and gated residuals. This requires
+1024² output, at most 2,216 combined text and vision tokens,
+individual blocking MPSGraph submissions, no prefetch and zero
+weight cache budget. Cache hits, saves, failed writes, other
+reference counts and performance priority are unchanged.
+
+We compared gathered rows (A) with direct indexing (B).
+The 2,131-token request used the teapot prompt, teapot then
+Moka pot and seed 42. The 2,216-token request used the lettering
+prompt, Moka pot then teapot and seed 777. Both builds used
+serial projection buffers, the 4,096 MiB MLX free-buffer limit
+during preparation, bypassed conditioning caches, eager table
+computation, six dense PDD evaluations and FP32 VAE.
+
+Each length used a warmup per build followed by ABBA, BAAB, ABBA
+in fresh unprofiled processes. Full time includes launch, tensor
+hashing and exit. Values are medians of three block medians.
+Spread is max/min minus one within each build.
+
+| Tokens | Metric | A gathered | B indexed | Change | Spread A / B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,131 | Full edit (s) | 66.322 | 64.346 | −2.98% | 0.16% / 0.10% |
+| 2,131 | DiT (s) | 54.429 | 52.463 | −3.61% | 0.11% / 0.12% |
+| 2,131 | Preparation (s) | 3.849 | 3.854 | +0.14% | 0.96% / 0.40% |
+| 2,131 | Sampled tree peak (GiB) | 6.965 | 6.804 | −2.32% | 1.06% / 0.57% |
+| 2,131 | DiT physical peak (GiB) | 6.913 | 6.608 | −4.42% | 0.29% / 0.64% |
+| 2,216 | Full edit (s) | 67.126 | 65.424 | −2.54% | 0.15% / 0.31% |
+| 2,216 | DiT (s) | 55.064 | 53.435 | −2.96% | 0.34% / 0.48% |
+| 2,216 | Preparation (s) | 3.894 | 3.881 | −0.33% | 0.96% / 1.27% |
+| 2,216 | Sampled tree peak (GiB) | 6.970 | 6.784 | −2.66% | 0.20% / 0.47% |
+| 2,216 | DiT physical peak (GiB) | 6.965 | 6.600 | −5.25% | 1.72% / 0.00% |
+
+Full wall time fell 1.70–1.98 s (2.54–2.98%) and DiT time fell
+2.96–3.61%. Both improved in all six blocks, with median gains
+above both corresponding spreads. The DiT physical peak fell
+313–374 MiB and the sampled process-tree peak fell 165–190 MiB.
+Tree sampling can miss short peaks. These measurements cover
+two requests on one device.
+
+All 24 timed edits matched the pinned tokens, conditioning,
+embedding, noise, latent and PNG hashes. Both builds ran 1,208
+MPSGraph Q4 calls and read 91,680,082,496 logical DiT weight
+bytes per edit. Separate 2,131-token profiles confirmed 1,200
+main weight reads and 1,200 main scale reads on each build.
+
+Direct indexing avoids six expanded BF16 outputs per block.
+The operator probe measures both norms and gated residuals,
+excluding attention, projections and weight reads. All four
+outputs matched bitwise at both shapes. Avoided output counts
+six tensors of shape [rows, 5376] per block. Physical memory
+depends on tensor lifetimes and allocator reuse.
+
+| Rows | A gathered (ms) | B indexed (ms) | Change | Avoided output (MiB) |
+| ---: | ---: | ---: | ---: | ---: |
+| 5,203 | 17.989 | 11.146 | −38.04% | 320.11 |
+| 5,288 | 18.000 | 11.141 | −38.11% | 325.34 |
+
+[Contract and reproduction](../kernel-agent/contract-pair-off-index.md) ·
+[Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-off-index-v1.json)
