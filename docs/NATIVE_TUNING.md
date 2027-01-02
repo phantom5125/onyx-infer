@@ -144,10 +144,16 @@ reduced measured wall time by 2.99–3.25% and DiT peaks by
 
 With two 32×32 grids and `--no-modulation-cache`, the same
 low-memory 1024² path on M5 Max 36 GiB [reuses both buffers](OPTIMIZATION_CAMPAIGN.md#serial-buffers-for-two-references-with-modulation-caching-disabled)
-through 2,216 combined tokens. Both `norm_mode` and `gate_mode`
-report `gathered`. The measured DiT peaks fell 1.20–1.25 GiB.
-Each edit read 91,680,082,496 logical weight bytes, including
-6,021,120,000 additional scale bytes.
+through 2,216 combined tokens. Buffer reuse reduced measured
+DiT peaks by 1.20–1.25 GiB with gathered modulation. Each edit
+read 91,680,082,496 logical weight bytes, including 6,021,120,000
+additional scale bytes.
+
+Within those limits, `norm_mode` and `gate_mode` now report
+`indexed`. A [separate comparison](OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-two-references-with-caching-disabled)
+kept serial buffers on both builds. Direct indexing reduced wall
+time by 2.54–2.98% and DiT peaks by 313–374 MiB with unchanged
+logical weight reads.
 
 Two-reference hits and saves retain scales. Requests above the
 respective token limits, other grids, three or more references
