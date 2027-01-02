@@ -85,9 +85,7 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
 
 inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
                                               int64_t tokens, std::string_view cache_status) {
-  // Two-reference hits reuse projection buffers but still gather modulation rows.
-  return (grids.size() == 1 || (grids.size() == 2 && cache_status == "disabled")) &&
-      allows_serial_dit_reuse(grids, tokens, cache_status);
+  return !grids.empty() && allows_serial_dit_reuse(grids, tokens, cache_status);
 }
 
 StageOptions parse_stage_options(int argc, char** argv);
