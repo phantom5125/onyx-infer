@@ -97,10 +97,11 @@ void check_serial_policy() {
   }
   for (const std::string_view status : {"hit", "miss", "disabled", "write_failed", "unavailable"}) {
     for (const auto tokens : {2131, 2216, 2217}) {
-      const bool eligible = status == "disabled" && tokens <= 2216;
-      check(allows_serial_dit_reuse(pair, tokens, status) == eligible,
-            "only bounded uncached pairs reuse serial buffers");
-      check(allows_serial_reference_indexing(pair, tokens, status) == eligible,
+      const bool reuse = (status == "hit" || status == "disabled") && tokens <= 2216;
+      const bool indexed = status == "disabled" && tokens <= 2216;
+      check(allows_serial_dit_reuse(pair, tokens, status) == reuse,
+            "bounded pairs reuse serial buffers on hits and with caching disabled");
+      check(allows_serial_reference_indexing(pair, tokens, status) == indexed,
             "only bounded uncached pairs index in-memory modulation");
     }
     check(!allows_serial_reference_indexing({{16, 64}, {32, 32}}, 2131, status), "wrong first grid");

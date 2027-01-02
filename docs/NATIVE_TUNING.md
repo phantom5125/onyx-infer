@@ -155,7 +155,15 @@ kept serial buffers on both builds. Direct indexing reduced wall
 time by 2.54–2.98% and DiT peaks by 313–374 MiB with unchanged
 logical weight reads.
 
-Two-reference hits and saves retain scales. Requests above the
+[Two-reference cache hits](OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-two-reference-modulation-cache-hits)
+also reuse both buffers through 2,216 tokens under the same
+low-memory settings. Both `norm_mode` and `gate_mode` report
+`gathered`. Rereading scales on five later passes adds
+6,021,120,000 logical bytes for a total of 65,538,003,008 per
+hit. Measured DiT peaks fell 1.18–1.36 GiB and full wall time
+fell 3.90–4.04%. File cache state can affect latency.
+
+Two-reference saves retain scales. Requests above the
 respective token limits, other grids, three or more references
 and larger outputs also retain scales.
 

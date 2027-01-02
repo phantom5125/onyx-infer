@@ -518,8 +518,8 @@ conditioning run for each request. A [later study](#serial-buffers-on-single-ref
 extends reuse to successful first fills. Subsequent measurements
 extended reuse through 1,536 tokens on [hits](#serial-projection-buffers-on-long-low-memory-cache-hits)
 and [with caching disabled](#serial-buffers-for-long-edits-with-modulation-caching-disabled).
-For [two references](#serial-buffers-for-two-references-with-modulation-caching-disabled),
-serial reuse requires explicitly disabled modulation caching.
+Two references can reuse serial buffers on [hits](#serial-projection-buffers-on-two-reference-modulation-cache-hits)
+and [with caching disabled](#serial-buffers-for-two-references-with-modulation-caching-disabled).
 
 | Seed-42 teapot, one reference | Stock | Reuse | Change |
 | --- | ---: | ---: | ---: |
@@ -2450,9 +2450,9 @@ buffers for two 32×32 grids through 2,216 combined text and vision
 tokens. This requires individual blocking MPSGraph projections,
 no prefetch and a zero weight cache budget. Both builds gathered
 modulation rows in this comparison. A [later study](#indexed-modulation-for-two-references-with-caching-disabled)
-enabled indexing with the same buffers. Cache hits,
-successful saves, failed writes, other image counts and
-performance priority keep their previous behavior.
+enabled indexing with the same buffers. A [separate comparison](#serial-projection-buffers-on-two-reference-modulation-cache-hits)
+covers cache hits. This experiment kept successful saves, failed
+writes, other image counts and performance priority unchanged.
 
 We compared fresh projection buffers with retained main scales
 (A) against serial buffer reuse (B). The teapot prompt used the
@@ -2506,8 +2506,9 @@ reference grids and `--no-modulation-cache` now index the compact
 BF16 table in both normalization and gated residuals. This requires
 1024² output, at most 2,216 combined text and vision tokens,
 individual blocking MPSGraph submissions, no prefetch and zero
-weight cache budget. Cache hits, saves, failed writes, other
-reference counts and performance priority are unchanged.
+weight cache budget. Both builds kept the same behavior on hits,
+saves, failed writes, other reference counts and performance priority.
+A [later study](#serial-projection-buffers-on-two-reference-modulation-cache-hits) changed buffer reuse on hits.
 
 We compared gathered rows (A) with direct indexing (B).
 The 2,131-token request used the teapot prompt, teapot then
@@ -2562,3 +2563,60 @@ depends on tensor lifetimes and allocator reuse.
 
 [Contract and reproduction](../kernel-agent/contract-pair-off-index.md) ·
 [Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-off-index-v1.json)
+
+## Serial projection buffers on two-reference modulation cache hits
+
+On M5 Max 36 GiB, H3 W4S64 low-memory edits with two 32×32
+reference grids now reuse the serial DiT weight and scale buffers
+on a modulation cache hit through 2,216 combined text and vision
+tokens. This requires 1024² output, individual blocking MPSGraph
+projections, no prefetch and zero weight cache budget. Hits still
+gather modulation rows. Successful saves, cache failures, disabled
+caching, other reference counts and performance are unchanged.
+
+We compared fresh projection buffers with retained main scales
+(A) against serial reuse (B). We primed a private directory per
+build with the teapot prompt, gallery teapot then Moka pot and
+seed 42. Each build reopened its own file for that request
+(2,131 tokens) and the lettering prompt with Moka pot then
+teapot and seed 777 (2,216 tokens). Both builds used a 4,096 MiB
+MLX free-buffer limit during preparation, bypassed vision and
+reference VAE caches, six dense PDD evaluations and FP32 VAE.
+
+Each length used a warmup per build followed by ABBA, BAAB, ABBA
+in fresh unprofiled processes. Full time includes launch, tensor
+hashing and exit. We checked cache file integrity outside the
+timed region. Values are medians of three block medians.
+Spread is max/min minus one within each build.
+
+| Tokens | Metric | A retained scales | B serial buffers | Change | Spread A / B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2,131 | Full edit (s) | 64.770 | 62.151 | −4.04% | 0.21% / 0.30% |
+| 2,131 | DiT (s) | 52.980 | 50.382 | −4.90% | 0.41% / 0.32% |
+| 2,131 | Preparation (s) | 3.765 | 3.783 | +0.48% | 1.19% / 0.55% |
+| 2,131 | Sampled tree peak (GiB) | 8.087 | 6.865 | −15.11% | 0.42% / 0.05% |
+| 2,131 | DiT physical peak (GiB) | 8.099 | 6.921 | −14.54% | 1.08% / 0.44% |
+| 2,216 | Full edit (s) | 65.566 | 63.006 | −3.90% | 0.10% / 0.13% |
+| 2,216 | DiT (s) | 53.674 | 51.068 | −4.86% | 0.08% / 0.32% |
+| 2,216 | Preparation (s) | 3.729 | 3.798 | +1.86% | 0.78% / 0.83% |
+| 2,216 | Sampled tree peak (GiB) | 8.137 | 6.909 | −15.10% | 0.23% / 0.23% |
+| 2,216 | DiT physical peak (GiB) | 8.258 | 6.900 | −16.44% | 2.29% / 1.92% |
+
+The sampled process-tree peak fell 1.22–1.23 GiB and the DiT
+physical peak fell 1.18–1.36 GiB. Full wall time fell 2.56–2.62 s
+(3.90–4.04%) and DiT time fell 4.86–4.90%. All four metrics
+improved in every block, with median gains above the corresponding
+spreads of both builds. Preparation used the same code and took
+0.02–0.07 s longer on B. The sampled tree can miss brief peaks
+and read below the DiT lifetime peak.
+
+All 24 timed hits matched pinned tokens, conditioning, embedding,
+noise, latent, PNG and table payload hashes. Each ran 1,208
+MPSGraph Q4 calls. Logical DiT weight reads rose from 59,516,883,008
+to 65,538,003,008 bytes. The five later passes reread 6,021,120,000
+scale bytes in total. Physical storage traffic and latency depend
+on the OS file cache. These timings cover two requests on one
+machine.
+
+[Contract and reproduction](../kernel-agent/contract-pair-hit-serial.md) ·
+[Raw measurements, exclusions and hashes](../benchmarks/results/m5-max-36gb-pair-hit-serial-v1.json)

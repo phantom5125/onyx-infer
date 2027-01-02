@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with two 32×32 grids [reuse DiT projection buffers on modulation cache hits](docs/OPTIMIZATION_CAMPAIGN.md#serial-projection-buffers-on-two-reference-modulation-cache-hits) through 2,216 combined tokens. Sampled peaks fell 1.22–1.23 GiB and wall time fell 3.90–4.04% across two requests. Reuse adds 6,021,120,000 logical scale bytes per hit.
+
 - On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with two 32×32 grids [index the modulation table](docs/OPTIMIZATION_CAMPAIGN.md#indexed-modulation-for-two-references-with-caching-disabled) through 2,216 combined tokens with `--no-modulation-cache`. Full wall time fell 2.54–2.98% and DiT physical peaks fell 313–374 MiB in two measured edits.
 
 - On M5 Max 36 GiB, 1024² H3 W4 low-memory edits with two 32×32 grids [reuse DiT projection buffers](docs/OPTIMIZATION_CAMPAIGN.md#serial-buffers-for-two-references-with-modulation-caching-disabled) through 2,216 combined tokens with `--no-modulation-cache`. Sampled process-tree peaks fell 14.83–14.88% and wall time fell 3.73–3.85%. Each edit reads 6,021,120,000 additional logical scale bytes.
