@@ -51,7 +51,7 @@ inline bool bounded_dit_reference(const std::vector<ReferenceGrid>& grids, int64
   return single_dit_reference_grid(grids) && tokens <= 1185;
 }
 
-// Performance fills and hits share this bound with uncached low-memory reuse.
+// Performance projections and low-memory buffer reuse share this pair bound.
 inline bool bounded_dit_reference_pair(const std::vector<ReferenceGrid>& grids, int64_t tokens) {
   return grids.size() == 2 && grids[0] == ReferenceGrid{32, 32} &&
       grids[1] == ReferenceGrid{32, 32} && tokens <= 2216;
@@ -80,12 +80,13 @@ inline bool allows_serial_dit_reuse(const std::vector<ReferenceGrid>& grids, int
                                     std::string_view cache_status) {
   if (cache_status != "hit" && cache_status != "miss" && cache_status != "disabled") return false;
   return grids.empty() || (single_dit_reference_grid(grids) && tokens <= 1536) ||
-      (cache_status == "disabled" && bounded_dit_reference_pair(grids, tokens));
+      ((cache_status == "hit" || cache_status == "disabled") && bounded_dit_reference_pair(grids, tokens));
 }
 
 inline bool allows_serial_reference_indexing(const std::vector<ReferenceGrid>& grids,
                                               int64_t tokens, std::string_view cache_status) {
-  return (grids.size() == 1 || grids.size() == 2) &&
+  // Two-reference hits reuse projection buffers but still gather modulation rows.
+  return (grids.size() == 1 || (grids.size() == 2 && cache_status == "disabled")) &&
       allows_serial_dit_reuse(grids, tokens, cache_status);
 }
 
